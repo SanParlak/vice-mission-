@@ -48,7 +48,8 @@ export function moves(me) {
     .map(f => ({ f, d: km(me, center(f)) })).filter(v => v.d < 12).sort((a, b) => a.d - b.d);
   for (const { f } of near) {
     if (out.length >= 3) break;
-    const A = ANCH[f.id], R = A.filter(a => likes.has(miniSpec(a.c)[1])), a = (R[0] || A[0]);
+    const A = ANCH[f.id].filter(a => !a.n.toLowerCase().includes(f.properties.n.toLowerCase())); if (!A.length) continue;
+    const R = A.filter(a => likes.has(miniSpec(a.c)[1])), a = (R[0] || A[0]);
     const id = 'x:' + f.id + ':' + a.n; if (S.done[id] || S.skip[id] === t) continue;
     out.push(exploreMove(f, a));
   }
