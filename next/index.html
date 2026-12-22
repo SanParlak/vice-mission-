@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VICE MISSION</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#07080d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VICE MISSION">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="map"></div>
+
+<header id="hud">
+  <button id="me-btn" class="round" aria-label="Profile"><img src="logo-64.png" alt=""></button>
+  <button id="dist-pill" class="pill" aria-label="Districts unlocked"><span id="dist-n">0</span><small> districts</small></button>
+</header>
+
+<div id="banner" class="banner" hidden></div>
+
+<div id="side">
+  <button id="locate" class="round" aria-label="Center on me"><svg viewBox="0 0 24 24"><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg></button>
+</div>
+
+<section id="card" aria-live="polite"></section>
+<div id="sheet-bg" hidden></div>
+<section id="sheet" hidden></section>
+<div id="toast" hidden></div>
+<div id="unlock" hidden></div>
+
+<script src="vendor/maplibre-gl.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

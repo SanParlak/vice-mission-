@@ -1,0 +1,176 @@
+{
+ "updated": "2026-12-22",
+ "items": [
+  {
+   "id": "cybercab",
+   "t": "Meet the Cybercab",
+   "h": "Robotaxi rides just opened in Miami",
+   "w": "Tesla opened Cybercab rides in Miami on Dec 10. Stop by the Design District showroom to see what's new, then book a ride in the Robotaxi app.",
+   "p": "Tesla Miami-Design District",
+   "x": -80.19328,
+   "y": 25.81396,
+   "from": "2026-12-10",
+   "to": "2027-01-31",
+   "i": [
+    "tech"
+   ],
+   "st": "news",
+   "src": "https://evwire.com/p/tesla-robotaxi-miami-launch-details"
+  },
+  {
+   "id": "pamm-2sat",
+   "t": "Free day at PAMM",
+   "h": "Second Saturday: free admission all day",
+   "w": "Pérez Art Museum Miami is free on second Saturdays. Walk the bay-side hanging gardens, then the galleries.",
+   "p": "Pérez Art Museum Miami",
+   "x": -80.18634,
+   "y": 25.78603,
+   "from": "2027-01-09",
+   "to": "2027-01-09",
+   "i": [
+    "art"
+   ],
+   "st": "listed",
+   "src": "https://themiamiguide.com/miami-events/january/"
+  },
+  {
+   "id": "wynwood-artwalk",
+   "t": "Wynwood Art Walk",
+   "h": "Galleries open late, the whole district out",
+   "w": "Second-Saturday art walk: gallery openings and street art. Start at Wynwood Walls and wander.",
+   "p": "Wynwood Walls",
+   "x": -80.19966,
+   "y": 25.80114,
+   "from": "2027-01-09",
+   "to": "2027-01-09",
+   "i": [
+    "art",
+    "nightlife"
+   ],
+   "st": "listed",
+   "src": "https://themiamiguide.com/miami-events/january/"
+  },
+  {
+   "id": "mango-strut",
+   "t": "King Mango Strut",
+   "h": "Coconut Grove's famously weird parade",
+   "w": "Free parade through Coconut Grove, starting at 2 PM. Grab a spot near Peacock Park.",
+   "p": "Peacock Park",
+   "x": -80.24073,
+   "y": 25.72576,
+   "from": "2027-01-03",
+   "to": "2027-01-03",
+   "i": [
+    "music",
+    "outdoors"
+   ],
+   "st": "listed",
+   "src": "https://themiamiguide.com/miami-events/january/"
+  },
+  {
+   "id": "art-deco-wknd",
+   "t": "Art Deco Weekend",
+   "h": "50th edition: classic cars, tours, markets",
+   "w": "Free street festival on Ocean Drive: guided Art Deco tours, a classic car show and vintage markets.",
+   "p": "Lummus Park",
+   "x": -80.12989,
+   "y": 25.78061,
+   "from": "2027-01-15",
+   "to": "2027-01-17",
+   "i": [
+    "art",
+    "tech",
+    "shopping"
+   ],
+   "st": "listed",
+   "src": "https://themiamiguide.com/miami-events/january/"
+  },
+  {
+   "id": "wc-night-market",
+   "t": "Worldcenter Night Market",
+   "h": "Free night market downtown",
+   "w": "Food and local makers at Miami Worldcenter. Free to walk in.",
+   "p": "Miami Worldcenter",
+   "x": -80.1915,
+   "y": 25.783,
+   "from": "2027-01-15",
+   "to": "2027-01-22",
+   "days": [
+    "2027-01-15",
+    "2027-01-22"
+   ],
+   "i": [
+    "food",
+    "shopping"
+   ],
+   "st": "listed",
+   "src": "https://themiamiguide.com/miami-events/january/"
+  },
+  {
+   "id": "beaux-arts",
+   "t": "Beaux Arts Festival",
+   "h": "Free outdoor art fair at UM",
+   "w": "Hundreds of artists, live music and food trucks on the University of Miami campus. Free admission.",
+   "p": "University of Miami",
+   "x": -80.2781,
+   "y": 25.7186,
+   "from": "2027-01-16",
+   "to": "2027-01-17",
+   "i": [
+    "art",
+    "music"
+   ],
+   "st": "listed",
+   "src": "https://themiamiguide.com/miami-events/january/"
+  },
+  {
+   "id": "kidney-5k",
+   "t": "Run the Healthy Kidney 5K",
+   "h": "A finish line beats another gym day",
+   "w": "A flat 5K on the bay at Bayfront Park. Run or walk it. Sign up ahead.",
+   "p": "Bayfront Park",
+   "x": -80.18617,
+   "y": 25.77538,
+   "from": "2027-01-23",
+   "to": "2027-01-23",
+   "i": [
+    "fitness"
+   ],
+   "st": "listed",
+   "src": "https://raceraves.com/florida-races-reviews/miami/5k/"
+  },
+  {
+   "id": "tropical-5k",
+   "t": "Tropical 5K",
+   "h": "Marathon weekend, your first medal",
+   "w": "The 5K on Miami Marathon weekend. Check the official race page for start time and entry.",
+   "p": "Bayfront Park",
+   "x": -80.18617,
+   "y": 25.77538,
+   "from": "2027-01-30",
+   "to": "2027-01-30",
+   "i": [
+    "fitness"
+   ],
+   "st": "listed",
+   "src": "https://www.runningintheusa.com/race/list/miami-fl/page-2"
+  },
+  {
+   "id": "marathon-finish",
+   "t": "Cheer the Marathon finish",
+   "h": "Watch thousands finish 26.2 miles",
+   "w": "The Life Time Miami Marathon finishes at Bayfront Park. Go for an hour; leave with a race of your own picked.",
+   "p": "Bayfront Park",
+   "x": -80.18617,
+   "y": 25.77538,
+   "from": "2027-01-31",
+   "to": "2027-01-31",
+   "i": [
+    "fitness",
+    "outdoors"
+   ],
+   "st": "listed",
+   "src": "https://www.letsdothis.com/us/e/2027-life-time-miami-marathon-half-presented-by-fp-movement-260505"
+  }
+ ]
+}
