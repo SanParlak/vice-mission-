@@ -32,7 +32,11 @@ async function boot() {
     paint: { 'fill-extrusion-color': '#1b1d2a', 'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 8], 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0], 'fill-extrusion-opacity': 0.85 } });
   // keep the real points of interest loaded (invisible) so districts can be filled with spots
   style.layers.push({ id: 'poi-data', type: 'circle', source: 'openmaptiles', 'source-layer': 'poi', minzoom: 13, paint: { 'circle-radius': 1, 'circle-opacity': 0 } });
-  map = new maplibregl.Map({ container: 'map', style, center: [me.x, me.y], zoom: 14.3, pitch: 50, bearing: -18, maxPitch: 70,
+  style.projection = { type: 'globe' };
+  style.sky = { 'sky-color': '#050814', 'horizon-color': '#1b2a52', 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.5, 'fog-color': '#0a1022', 'fog-ground-blend': 0.25,
+    'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5, 0.6, 9, 0] };
+  const intro = !sessionStorage.getItem('vm-intro'); sessionStorage.setItem('vm-intro', '1');
+  map = new maplibregl.Map({ container: 'map', style, center: [me.x, me.y], zoom: intro ? 1.4 : 14.3, pitch: intro ? 0 : 50, bearing: intro ? 0 : -18, maxPitch: 70, minZoom: 0.8,
     attributionControl: { compact: true }, pixelRatio: Math.min(devicePixelRatio || 1, 2), fadeDuration: 0 });
   map.on('load', () => {
     addLayers(map, geo);
@@ -43,9 +47,10 @@ async function boot() {
     map.on('idle', () => { refreshMinis(); });
     meMk = new maplibregl.Marker({ element: el('div', 'me' + (me.sim ? ' sim' : '')) }).setLngLat([me.x, me.y]).addTo(map);
     tick(); render();
-    if (!S.onboarded) onboarding();
+    if (intro) setTimeout(() => map.flyTo({ center: [me.x, me.y], zoom: 14.3, pitch: 50, bearing: -18, duration: 4200, curve: 1.6, essential: true }), 600);
+    if (!S.onboarded) setTimeout(onboarding, intro ? 4400 : 0);
   });
-  map.on('zoom', () => document.body.classList.toggle('far', map.getZoom() < 13));
+  map.on('zoom', () => { const z = map.getZoom(); document.body.classList.toggle('far', z < 13); document.body.classList.toggle('space', z < 6); document.body.classList.toggle('mid', z < 11); });
   startGps();
   setInterval(tick, 30000);
   // coming back from Apple Maps: get a fresh fix right away so arrival is checked the moment you open the app
@@ -240,6 +245,7 @@ function profile() {
 }
 $('#me-btn').onclick = profile;
 $('#dist-pill').onclick = profile;
+$('#world').onclick = () => { if (!map) return; const out = map.getZoom() > 5; map.flyTo(out ? { center: [me.x, me.y], zoom: 1.6, pitch: 0, bearing: 0, duration: 2600, essential: true } : { center: [me.x, me.y], zoom: 14.3, pitch: 50, bearing: -18, duration: 3200, curve: 1.6, essential: true }); };
 $('#locate').onclick = () => map && map.flyTo({ center: [me.x, me.y], zoom: 15, pitch: 50, duration: 800 });
 setInterval(() => { const n = unlockedCount(); $('#dist-n').textContent = n; $('#dist-pill small').textContent = n === 1 ? ' district' : ' districts'; }, 1000);
 
