@@ -1,5 +1,5 @@
 /* VICE MISSION offline cache. The app page and data are fetched fresh when online (network first); map tiles are cached once (cache first). */
-const V='vm-20261222164458',SHELL=['./','index.html','director.js','rank.js','config.js','ar-core.js','ar-sim.js','ar-adapters.js','maplibre-gl.js','maplibre-gl.css','font.css','manifest.json','events.json','opps.json','places.json','world.json','labels.json','walk.json','fl.json','inbox.json','icon-180.png','icon-192.png','icon-512.png','logo-64.png'];
+const V='vm-20261222165736',SHELL=['./','index.html','director.js','rank.js','config.js','ar-core.js','ar-sim.js','ar-adapters.js','maplibre-gl.js','maplibre-gl.css','font.css','manifest.json','events.json','opps.json','places.json','world.json','labels.json','walk.json','fl.json','inbox.json','icon-180.png','icon-192.png','icon-512.png','logo-64.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&x!=='vm-tiles').map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;

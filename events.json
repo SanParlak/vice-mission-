@@ -1105,6 +1105,101 @@
      "y": "A theatre crowd is full of creative people worth meeting."
     }
    }
+  },
+  {
+   "id": "miami-marathon",
+   "n": "Life Time Miami Marathon & Half",
+   "cat": "sport",
+   "s": "2027-01-31",
+   "e": "2027-01-31",
+   "v": "Bayfront Park (finish) · 301 Biscayne Blvd, Downtown",
+   "x": -80.1857,
+   "y": 25.7752,
+   "st": "listed",
+   "src": "https://www.letsdothis.com/us/e/2027-life-time-miami-marathon-half-presented-by-fp-movement-260505",
+   "note": "6 AM start, downtown to Miami Beach and back. General entry was listed as sold out (waitlist / charity places).",
+   "a": "fitness",
+   "r": 1500,
+   "prep": null,
+   "go": {
+    "t": "Cheer the Miami Marathon finish",
+    "w": "Stand at the finish for an hour and watch thousands of people do something they trained months for."
+   },
+   "fit": {
+    "fitness": {
+     "h": "See what’s possible",
+     "t": "Cheer the Miami Marathon finish",
+     "w": "Stand at the finish for an hour and watch thousands of people do something they trained months for.",
+     "y": "Watching people finish 26.2 miles is the fastest way to raise your own bar. Pick a race for yourself before you leave."
+    },
+    "any": {
+     "h": "Feel the city",
+     "t": "Miami Marathon morning",
+     "w": "The whole city comes out at sunrise for the marathon. Go cheer the finish at Bayfront Park."
+    }
+   },
+   "lead": 40
+  },
+  {
+   "id": "tropical-5k",
+   "n": "Tropical 5K (Miami Marathon weekend)",
+   "cat": "sport",
+   "s": "2027-01-30",
+   "e": "2027-01-30",
+   "v": "Downtown Miami (marathon weekend)",
+   "x": -80.1857,
+   "y": 25.7752,
+   "st": "listed",
+   "src": "https://www.runningintheusa.com/race/list/miami-fl/page-2",
+   "note": "Listed for Saturday 30 Jan by one source and 31 Jan by another. Check the official race page and start line before you go.",
+   "a": "fitness",
+   "r": 2000,
+   "prep": {
+    "t": "Sign up for the Tropical 5K",
+    "w": "Check the official Miami Marathon site for 5K entry, then put the race in your calendar."
+   },
+   "go": {
+    "t": "Run the Tropical 5K",
+    "w": "Run it at your own pace. Finishing your first race changes how you see yourself."
+   },
+   "fit": {
+    "fitness": {
+     "h": "Your first finish line",
+     "t": "Run the Tropical 5K",
+     "w": "Run it at your own pace with thousands of others on marathon weekend.",
+     "y": "A race date turns “getting fit” into a real goal with a deadline, and a medal at the end."
+    }
+   },
+   "lead": 40
+  },
+  {
+   "id": "kidney-5k",
+   "n": "UAE Healthy Kidney 5K",
+   "cat": "sport",
+   "s": "2027-01-23",
+   "e": "2027-01-23",
+   "v": "Bayfront Park · 301 Biscayne Blvd, Downtown",
+   "x": -80.1857,
+   "y": 25.7752,
+   "st": "listed",
+   "src": "https://raceraves.com/florida-races-reviews/miami/5k/",
+   "note": "Date from race listings. Confirm with the organiser before you go.",
+   "a": "fitness",
+   "r": 2000,
+   "prep": null,
+   "go": {
+    "t": "Run the Healthy Kidney 5K",
+    "w": "A flat 5K downtown on the bay. Run or walk it."
+   },
+   "fit": {
+    "fitness": {
+     "h": "Race, don’t just train",
+     "t": "Run the Healthy Kidney 5K",
+     "w": "A 5K downtown at Bayfront Park. Run or walk it.",
+     "y": "Training with a race on the calendar beats training for nothing. One morning, one finish line."
+    }
+   },
+   "lead": 40
   }
  ]
 }

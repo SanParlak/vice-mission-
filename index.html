@@ -714,6 +714,7 @@ body.moving #card .mp,body.moving #card .mp-b,body.moving .ctl,body.moving heade
 .maplibregl-marker{will-change:transform}
 .wk-tip{display:block;color:#9aa1ab;font-size:12.5px;margin:2px 0}.wk-tip .linkb{display:inline;min-height:0;padding:0 4px;background:none;color:var(--y);font-size:12.5px}
 dialog .week button{min-height:42px!important;padding:4px 0!important}dialog .ex{border-radius:12px!important}dialog .exh{padding:2px 6px 2px 8px!important}dialog .exn{min-height:40px!important;padding:3px 4px 3px 6px!important}dialog .exn b{font-size:15px}dialog .exh small{font-size:12px;margin-top:0}dialog .cb{width:28px!important;height:28px!important;border-radius:8px!important}dialog .ex+.ex{margin-top:-4px}
+.maplibregl-marker.me,.maplibregl-marker.carm.behind{pointer-events:none}.pw{z-index:5}
 </style>
 </head>
 <body>
@@ -829,7 +830,7 @@ function seed0(){
  const c1=M({title:'Finish this week’s coursework',area:'college',origin:'ob',reward:1000,source:'Example obligation: edit to match your classes',why:'Keeps college on track alongside the business.',due:addDays(t,5),example:true});
  const u1=M({title:'Prepare application documents',area:'college',origin:'ob',reward:2500,source:'Illustrative example (brief §26)',why:'Transcripts, statement and references take weeks.',due:addDays(due,-14),activateOn:addDays(due,-60),example:true});
  const u2=M({title:'Review and submit university application',area:'college',origin:'ob',reward:5000,source:'Illustrative example (brief §26)',why:'The final push before the deadline.',due,activateOn:addDays(due,-14),after:u1.id,example:true});
- return {v:4,course:'',goal:'Launch my first validated eBay listing',layers:{vision:'',anti:'',annual:'',monthly:'',constraints:''},
+ return {v:4,course:'',goal:'',layers:{vision:'',anti:'',annual:'',monthly:'',constraints:''},
   missions:[a,b,c,d,e,gymMission(),...readMissions(),f1,f2,c1,u1,u2],custom:{},ledger:[],owned:[],wk:{},pending:[],plan:JSON.parse(JSON.stringify(PLAN0)),me:null,gym:null,ai:{facts:[],history:[]},conn:{},cal:null,
   settings:{sound:true,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,haptic:true,driving:false,unlocks:true}};
 }
@@ -989,7 +990,7 @@ const T=s=>String(s||'').replace(/\{C\}/g,S.course);
 const ME=()=>S.me||ME0;
 /* A mission has a map destination only if it needs one (loc:'place') or the player chose a preferred spot for a digital one. */
 /* a new player's gym is the nearest real gym (OpenStreetMap) until they set their own */
-let ngK='',ngP=null;function nearGym(){const me=ME(),k=me.x.toFixed(2)+','+me.y.toFixed(2);if(k===ngK)return ngP;ngK=k;let b=null,bd=1e9;for(const q of PLACES||[]){if(q.c!=='Gym'||/members|private|condo|residen|village|hotel|resort|apartment|tower|clubhouse|hoa\b|employee|staff/i.test(q.n))continue;const d=km(me,q);if(d<bd){bd=d;b=q}}ngP=b?{n:b.n,s:'Nearest gym'+(b.a?' · '+b.a:''),x:b.x,y:b.y,near:1}:null;return ngP}
+let ngK='',ngP=null;function nearGym(){if(!PLACES||!PLACES.length)return null;const me=ME(),k=me.x.toFixed(2)+','+me.y.toFixed(2);if(k===ngK)return ngP;ngK=k;let b=null,bd=1e9;for(const q of PLACES||[]){if(q.c!=='Gym'||/members|private|condo|residen|village|hotel|resort|apartment|tower|clubhouse|hoa\b|employee|staff/i.test(q.n))continue;const d=km(me,q);if(d<bd){bd=d;b=q}}ngP=b?{n:b.n,s:'Nearest gym'+(b.a?' · '+b.a:''),x:b.x,y:b.y,near:1}:null;return ngP}
 const place=m=>!m||!m.pl||m.pl==='here'?null:m.pl==='gym'?(S.gym||PL.gym||nearGym()):(PL[m.pl]||S.custom[m.pl]||null);
 const gkey=m=>place(m)?m.pl:'a:'+m.id;
 const isAny=k=>k&&k.startsWith('a:');
@@ -1225,6 +1226,55 @@ function fieldTemplates(){const book=S.missions.find(m=>m.reading&&!['done','dis
  if(pt.cardio&&!(w&&w.cardio))L.push({a:'fitness',c:['Beach','Park','Swimming pool'],t:p=>'Today’s cardio at '+p.n,w:p=>'Your scheduled cardio, 20–30 minutes at '+p.n+'. Log it in the workout too.',r:400});
  return L}
 function nextStep(area){return S.missions.filter(m=>m.area===area&&!m.daily&&!m.plan&&!m.reading&&!m.ev&&['active','open'].includes(stat(m))).sort((a,b)=>(stat(b)==='active')-(stat(a)==='active')||(a.example-b.example))[0]}
+/* Discoveries: up to 3 fresh missions a day at real places near you (OpenStreetMap), picked for your goals.
+   Each one says what going does for your life. They rotate every day, and places you've seen recently are skipped. */
+const DISC={
+ fitness:[
+  {k:'class',c:['Sports & fitness','Fitness studio'],re:/box|climb|martial|jiu|jitsu|karate|muay|dance|yoga|pilates|crossfit|spin|cycle|mma|taekwondo|judo|barre|boulder|kickbox|tennis|padel/i,t:p=>'Try a first class at '+p.n,h:'Learn a new move',y:'A new sport is how training stays fun past week two. This could be the one you stick with.',w:'Walk in and ask about a first or trial class. Stay for one full session.',d:45,r:900},
+  {k:'sunrise',c:['Beach'],t:p=>'Sunrise run at '+p.n,h:'Win the morning',y:'Training before 8 AM means the rest of the day is already a win.',w:'Run or walk fast on the sand for 20 minutes, then get in the water.',d:20,r:600},
+  {k:'circuit',c:['Park'],t:p=>'Outdoor circuit at '+p.n,h:'Train free, outside',y:'No gym fee, fresh air, and people around you who also chose to move today.',w:'3 rounds: 15 push-ups, 20 squats, a 30-second plank, a 2-minute jog.',d:25,r:500},
+  {k:'swim',c:['Swimming pool'],t:p=>'Swim laps at '+p.n,h:'Build an engine',y:'Swimming builds endurance with zero impact on your joints. Check lap hours before you go.',w:'20 minutes of laps, any stroke. Rest at the wall when you need to.',d:30,r:700}],
+ film:[
+  {k:'museum',c:['Museum'],t:p=>'An hour at '+p.n,h:'Feed your eye',y:'The ideas in your next project come from what you see this week, not from your feed.',w:'Find 3 pieces that stop you. Photograph them and write one line on why.',d:45,r:700},
+  {k:'cinema',c:['Cinema'],t:p=>'See a film at '+p.n,h:'Study the big screen',y:'Watching with a crowd shows you what actually lands. Pick something you would never stream.',w:'Write down the moment the room reacted most, and why it worked.',d:90,r:800},
+  {k:'golden',c:['Beach','Park'],t:p=>'Golden hour at '+p.n,h:'Shoot something real',y:'One hour of shooting beats a week of planning. You come home with footage.',w:'Arrive 40 minutes before sunset. Shoot 10 frames: wide, close, silhouette.',d:30,r:700},
+  {k:'board',c:['Community center','College'],t:p=>'Find your crew at '+p.n,h:'Meet your people',y:'Classes, clubs and calls for crew get posted at places like this. Your next collaborator could be one ask away.',w:'Ask at the front desk what creative classes or clubs are on this month.',d:15,r:600}],
+ reading:[
+  {k:'shop',c:['Bookstore'],t:p=>'Pick your next book at '+p.n,h:'Find your next obsession',y:'Shelves show you books no algorithm would. The right one changes how you think.',w:'Read the first page of 5 books. Leave with the one you can’t stop thinking about.',d:30,r:600},
+  {k:'card',c:['Library'],t:p=>'Library card at '+p.n,h:'Free books for life',y:'A library card is unlimited books, free. Best deal in the city.',w:'Sign up (bring ID) and borrow one book today.',d:15,r:500},
+  {k:'outside',c:['Park','Beach'],t:p=>'Read 30 pages at '+p.n,h:'Read without your phone',y:'Reading outside with your phone away is how a book actually gets finished.',w:'Phone in your bag. 30 pages, then look up and enjoy where you are.',d:40,r:500}],
+ business:[
+  {k:'owner',c:['Coffee'],t:p=>'Ask an owner at '+p.n,h:'Learn from someone doing it',y:'Every owner started where you are. One honest question can save you months.',w:'Buy something, then ask the owner or manager: how did you get your first customers?',d:15,r:800},
+  {k:'lib',c:['Library'],t:p=>'Business hour at '+p.n,h:'Build it, phone away',y:'An hour of focused work outside the house moves a business more than a week of thinking about it.',w:'45 minutes on your business. Ask a librarian what free business resources they have.',d:45,r:700},
+  {k:'campus',c:['College'],t:p=>'Find the founders at '+p.n,h:'Get in the room',y:'Campuses run pitch nights, clubs and talks where founders meet. Most are open to visitors.',w:'Check the event boards or ask at the student center what’s on for entrepreneurs.',d:20,r:700}],
+ career:[
+  {k:'campus',c:['College'],t:p=>'Career events at '+p.n,h:'Get in the room',y:'Talks and job fairs put you in front of people who hire. Showing up is most of it.',w:'Ask at the career office or check the boards for talks and fairs this month.',d:20,r:700},
+  {k:'cc',c:['Community center','Library'],t:p=>'Free workshop at '+p.n,h:'Level up for free',y:'Resume help, classes and workshops are often free here. One skill can change your next job.',w:'Ask the front desk what workshops or classes are coming up.',d:15,r:600}],
+ skill:[
+  {k:'cc',c:['Community center'],t:p=>'Find a class at '+p.n,h:'Learn it in person',y:'You learn ten times faster in a room with a teacher than from videos.',w:'Ask what classes run here this month and sign up for one.',d:15,r:600},
+  {k:'lib',c:['Library'],t:p=>'Learn something at '+p.n,h:'Level up for free',y:'Libraries run free classes and lend more than books. Ask what they offer.',w:'Ask the desk about free classes, then spend 30 minutes learning your skill there.',d:40,r:500},
+  {k:'class',c:['Sports & fitness','Fitness studio'],re:/dance|music|art|cook|martial|climb|yoga/i,t:p=>'Try a class at '+p.n,h:'Try something new',y:'A new skill picked up in person sticks. And you meet people who love it.',w:'Ask about a first or trial class and stay for one session.',d:45,r:800}],
+ any:[
+  {k:'museum',c:['Museum'],t:p=>'An afternoon at '+p.n,h:'Expand your vision',y:'One hour somewhere new beats a day of scrolling. You come back with something to talk about.',w:'Walk it slowly. Find one thing you didn’t know yesterday.',d:45,r:600},
+  {k:'beach',c:['Beach'],t:p=>'Sunset at '+p.n,h:'Reset your head',y:'Twenty minutes at the water with your phone away is the cheapest reset there is.',w:'Phone in your pocket. Watch the whole sunset.',d:20,r:400},
+  {k:'shop',c:['Bookstore'],t:p=>'Browse '+p.n,h:'Find your next obsession',y:'You’ll find something here you’d never have searched for.',w:'Pick up 5 books you’d never choose. Leave with one.',d:25,r:400}]};
+const DAREA={film:'film',fitness:'fitness',reading:'read',business:'business',career:'college',skill:'fun',any:'fun'};
+const DRAD={walk:1.5,near:10,metro:25,all:60};
+/* a name listed twice in the map data is ambiguous (often a private pool or a misplaced point): skip it */
+let DDUP=null;const discDup=()=>{if(!DDUP){DDUP={};for(const q of PLACES)DDUP[q.n]=(DDUP[q.n]||0)+1}return DDUP};
+function discover(){if(!PLACES||!PLACES.length||!S.dirOn)return;const t=today();if(S.discOn===t)return;
+ S.missions=S.missions.filter(m=>!(m.disc&&m.disc!==t&&!['done','active'].includes(m.status)));
+ const goals=myGoals().filter(g=>DISC[g]),pool=goals.length?goals:['any'],R=rng(t+'|'+(S.uidSeed=S.uidSeed||uid())),me=ME(),maxK=DRAD[(S.profile||{}).radius]||12;
+ S.discSeen=(S.discSeen||[]).filter(x=>x.d>=addDays(t,-14));const seen=new Set(S.discSeen.map(x=>x.n)),used=new Set(),made=[];
+ const order=[],st=Math.floor(R()*pool.length);for(let i=0;i<3;i++)order.push(pool[(st+i)%pool.length]);
+ for(const g of order){const T0=DISC[g].slice().sort(()=>R()-.5);
+  for(const tp of T0){if(used.has(g+tp.k))continue;
+   const cand=PLACES.filter(p=>tp.c.includes(p.c)&&discDup()[p.n]===1&&(!tp.re||tp.re.test(p.n))&&!seen.has(p.n)&&!/members|private|condo|residen|hoa\b|employee|staff|village|apartment|,/i.test(p.n)&&(typeof goodPlace!=='function'||goodPlace(p))).map(p=>({p,k:km(me,p)})).filter(x=>x.k<maxK&&x.k>.15).sort((a,b)=>a.k-b.k).slice(0,8);
+   if(!cand.length)continue;const p=cand[Math.floor(R()*cand.length)].p,key='d_'+uid();used.add(g+tp.k);seen.add(p.n);
+   S.custom[key]={n:p.n,s:p.c+(p.a?' · '+p.a:''),x:p.x,y:p.y};S.discSeen.push({n:p.n,d:t});
+   made.push(M({title:tp.t(p).slice(0,60),why:tp.w,hook:tp.h,whyYou:tp.y,area:DAREA[g],kind:'side',origin:'sug',disc:t,dg:g,loc:'place',pl:key,verify:'gps',dwell:tp.d,reward:tp.r,status:'open',source:'Discovery · real place from OpenStreetMap · check their hours · new picks tomorrow'}));break}}
+ for(const k in S.custom)if(k.startsWith('d_')&&!S.missions.some(m=>m.pl===k)&&!made.some(m=>m.pl===k))delete S.custom[k];
+ S.missions.push(...made);S.discOn=t;save()}
 /* Daily missions: built from your real goals and today's plan. Mostly anywhere; a place only when the task needs one (cardio). */
 function genDaily(force){const t=today();if(window.DIR&&S.dirOn){/* V10 pacing: no auto-generated daily drops */if(S.dailyOn!==t||force){S.missions=S.missions.filter(m=>!(m.daily&&m.status!=='done'&&m.status!=='active'));S.dailyOn=t;S.genV=5}return}if(S.dailyOn===t&&S.genV>=5&&!force)return;
  S.missions=S.missions.filter(m=>!(m.daily&&m.status!=='done'&&!(m.daily===t&&m.status==='active'&&S.genV>=5)));for(const k in S.custom)if(k[0]==='f'&&k[1]==='_'&&!S.missions.some(m=>m.pl===k))delete S.custom[k];
@@ -1610,7 +1660,7 @@ function evSheet(id){const e=evById(id);if(!e)return;const d=evd(e),ph=evPhase(e
 /* map markers for upcoming events whose venue quest isn't on the map yet */
 let evMk={};
 function renderEvents(){if(!map)return;const z=map.getZoom(),t=today(),lim=addDays(t,HZ),g=groups(),by={};
- for(const e of EVENTS){const d=evd(e);if(!d.s||d.e<t||d.s>lim||(S.evHide||[]).includes(e.id)||g['ev_'+e.id]||!evShown(e))continue;if(z<9.5){const pt=map.project([e.x,e.y]);let hit=null;for(const k in by){const c=by[k];if(Math.hypot(c.px-pt.x,c.py-pt.y)<80){hit=k;break}}if(hit)by[hit].push(e);else{const k='f'+e.id;by[k]=[e];by[k].px=pt.x;by[k].py=pt.y}}else{const k=e.x.toFixed(3)+','+e.y.toFixed(3);(by[k]=by[k]||[]).push(e)}}
+ for(const e of EVENTS){const d=evd(e);if(!d.s||d.e<t||d.s>(e.lead?addDays(t,e.lead):lim)||(S.evHide||[]).includes(e.id)||g['ev_'+e.id]||!evShown(e))continue;if(z<9.5){const pt=map.project([e.x,e.y]);let hit=null;for(const k in by){const c=by[k];if(Math.hypot(c.px-pt.x,c.py-pt.y)<80){hit=k;break}}if(hit)by[hit].push(e);else{const k='f'+e.id;by[k]=[e];by[k].px=pt.x;by[k].py=pt.y}}else{const k=e.x.toFixed(3)+','+e.y.toFixed(3);(by[k]=by[k]||[]).push(e)}}
  for(const k in evMk)if(!by[k]){evMk[k].remove();delete evMk[k]}
  for(const k in by){const L=by[k].sort((a,b)=>evd(a).s.localeCompare(evd(b).s)),e=L[0],d=evd(e),ph=evPhase(e),c=ECAT[e.cat]||ECAT.fest;let mk=evMk[k];
   const grp=k[0]==='f'&&L.length>1,cx=L.reduce((a,x)=>a+x.x,0)/L.length,cy=L.reduce((a,x)=>a+x.y,0)/L.length;
@@ -2207,7 +2257,7 @@ function arArrive(id,fix){const m=byId(id);if(!m)return {ok:false,msg:'Mission n
  if(m.plan){const w=W();if(w.checkin)return {ok:true,msg:'Already checked in today'};w.checkin={at:Date.now(),d:Math.round(d)};drawCash(true);save();return {ok:true,msg:'Gym check-in verified · +'+money(m.checkinReward||0)}}
  if(m.verify==='gps'){finish(m,'GPS arrival (AR) at '+g.n,'verified');return {ok:true,msg:'Verified arrival'}}
  return {ok:true,msg:'You’re there. Finish it on your phone.'}}
-window.SMK={_sampleTest:s=>{sample=s},aiWhy:()=>aiWhy(),_aiGen:st=>aiGenerate(st),tripCheck:()=>tripCheck(),_frTest:(o,ids)=>{FR=o;S.friends=ids;renderFriends()},cardStep:d=>cardStep(d),spotFor:()=>{},fieldChallenge,nPlaces:()=>PLACES.length,addTicket,M,uid,save,sheet,closeSheet,celebrate,queueUnlock,finish,award,detail,missions,focusStart,focusOn:id=>!!(S.focus&&S.focus.id===id),gymMission,seed,setS:d=>{S=d;sel=null;way=null;save()},W,dayDone,planFor,ymd,startLive:l=>startLive(l),stopLive,sample:()=>sample,render,drawCash,B,esc,icon,tile,money,T,fmtD,today,addDays,dBetween,AREAS,gpsFix,GEO_R,km,sfx,toast,pay,cineOn,sheetIs:t=>D.open&&$('dialog h2').textContent===t};
+window.SMK={discover:()=>discover(),_sampleTest:s=>{sample=s},aiWhy:()=>aiWhy(),_aiGen:st=>aiGenerate(st),tripCheck:()=>tripCheck(),_frTest:(o,ids)=>{FR=o;S.friends=ids;renderFriends()},cardStep:d=>cardStep(d),spotFor:()=>{},fieldChallenge,nPlaces:()=>PLACES.length,addTicket,M,uid,save,sheet,closeSheet,celebrate,queueUnlock,finish,award,detail,missions,focusStart,focusOn:id=>!!(S.focus&&S.focus.id===id),gymMission,seed,setS:d=>{S=d;sel=null;way=null;save()},W,dayDone,planFor,ymd,startLive:l=>startLive(l),stopLive,sample:()=>sample,render,drawCash,B,esc,icon,tile,money,T,fmtD,today,addDays,dBetween,AREAS,gpsFix,GEO_R,km,sfx,toast,pay,cineOn,sheetIs:t=>D.open&&$('dialog h2').textContent===t};
 SMK.pins=()=>Object.keys(pinMarkers);
 window.SM={get S(){return S},byId,stat,place,physical,ME,km,money,T,AREAS,today,GEO_R,tierOf,KIND,
  map:()=>map,live:()=>({fix:liveFix,heading,on:liveW!=null,denied:liveDenied,hi:liveHi}),startLive:()=>startLive(true),stopLive,setLiveMode,askCompass,

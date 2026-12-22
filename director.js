@@ -203,11 +203,12 @@ function looseMains(skipIds){const s=S(),campT=new Set(s.missions.filter(m=>m.ca
 /* Three layers (2026-12-20): a WORLD mission happens at a real place that is the point of it (an event, an opportunity,
    your gym, a scouted venue). Everything else is a HOME item: a checklist around your home, small XP. */
 function isWorld(m){if(!m)return false;if(m.ev||m.plan||m.charge)return true;if(m.spotSug||m.chal)return false;return !!SM.place(m)&&(m.loc==='place'||!!m.opp||!!m.trip)}
-const LANES=[['pin','Your call'],['tgoal','Trip'],['tgoal2','Trip'],['tour','Tour guide'],['tour2','Tour guide'],['local','Only here'],['story','Story'],['goal','Goal'],['goal2','Goal'],['gym','Gym'],['event','Event'],['event2','Event'],['challenge','Challenge'],['side','Side'],['hustle','Hustle'],['active','Active']];
+const LANES=[['pin','Your call'],['tgoal','Trip'],['tgoal2','Trip'],['tour','Tour guide'],['tour2','Tour guide'],['local','Only here'],['story','Story'],['goal','Goal'],['goal2','Goal'],['gym','Gym'],['event','Event'],['event2','Event'],['disc','Discover'],['disc2','Discover'],['disc3','Discover'],['challenge','Challenge'],['side','Side'],['hustle','Hustle'],['active','Active']];
 let LANE={};
 const laneName=id=>{const l=LANE[id];if(!l)return '';const x=LANES.find(z=>z[0]===l);return x?x[1]:''};
 function feed(){const s=S(),t=today();let F=s.feed;if(!F||F.d!==t||!F.v12)F=s.feed={d:t,v10:1,v11:1,v12:1,main:null,opt:[],skip:[],ex:[],by:'director',gen:0,seen:(F&&F.d===t&&F.seen)||[],done:(F&&F.d===t&&F.done)||[]};
  F.seen=F.seen||[];F.done=F.done||[];
+ try{K.discover&&K.discover()}catch(e){}
  const allPins=pinsFor(t);sweepOpps();
  const bad=id=>F.skip.includes(id)||F.ex.includes(id),open=id=>{const m=SM.byId(id);return !!m&&!bad(id)&&OK.includes(SM.stat(m))};
  const R0=ranked(F.ex.concat(F.skip).map(id=>(SM.byId(id)||{}).opp).filter(Boolean)),info={};
@@ -244,6 +245,8 @@ function feed(){const s=S(),t=today();let F=s.feed;if(!F||F.d!==t||!F.v12)F=s.fe
  // Challenge: a real deadline you can act on this week, every other day; otherwise a field challenge near you
  const odd=(+t.slice(8))%2===1,dl=O.find(v=>oppOk(v)&&v.days!=null&&v.days<=45);
  
+ // Discover: fresh real places for your goals, new every day
+ const dsc=s.missions.filter(m=>m.disc&&open(m.id)).sort((a,b)=>(SM.stat(b)==='active')-(SM.stat(a)==='active')).map(m=>m.id);take('disc',dsc);take('disc2',dsc);take('disc3',dsc);
  take('challenge',(odd&&dl?[useOpp(dl)]:[]));/* field challenges at random spots are gone (2026-12-20) */
  // Side: reading
  take('side',s.missions.filter(m=>m.reading).sort((a,b)=>(SM.stat(b)==='active')-(SM.stat(a)==='active')||((b.reading.page||0)-(a.reading.page||0))).map(m=>m.id).concat(ofT('reading')));
