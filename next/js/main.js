@@ -48,6 +48,8 @@ async function boot() {
   map.on('zoom', () => document.body.classList.toggle('far', map.getZoom() < 13));
   startGps();
   setInterval(tick, 30000);
+  // coming back from Apple Maps: get a fresh fix right away so arrival is checked the moment you open the app
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && navigator.geolocation && !qs.get('sim')) navigator.geolocation.getCurrentPosition(p => { me = { x: p.coords.longitude, y: p.coords.latitude, acc: p.coords.accuracy || 50, sim: false }; tick(); }, () => tick(), { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }); });
 }
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
 
