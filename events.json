@@ -1,0 +1,1110 @@
+{
+ "updated": "2026-12-19",
+ "events": [
+  {
+   "id": "superblue",
+   "n": "Superblue Miami: Es Devlin + James Turrell",
+   "cat": "art",
+   "s": "2025-11-01",
+   "e": "2027-03-31",
+   "v": "Superblue Miami · 1101 NW 23rd St, Allapattah",
+   "x": -80.2125,
+   "y": 25.7975,
+   "st": "confirmed",
+   "src": "https://ocula.com/institutions/superblue-miami/exhibitions/",
+   "note": "Es Devlin’s show runs to 31 Mar 2027; Turrell’s “Blue Sea Sky” runs to Sep 2028.",
+   "a": "film",
+   "r": 1200,
+   "go": {
+    "t": "Light study at Superblue",
+    "w": "Walk the Es Devlin and Turrell rooms with your phone camera. Capture 10 frames that use light and colour in a way you could steal for your next short film."
+   },
+   "prep": null,
+   "fit": {
+    "film": {
+     "h": "Train your eye",
+     "t": "Light study at Superblue",
+     "w": "Walk the Es Devlin and Turrell rooms with your phone camera. Capture 10 frames that use light and colour in a way you could steal for your next short film.",
+     "y": "Seeing light used at room scale gives you lighting ideas no tutorial will."
+    },
+    "any": {
+     "h": "Expand your vision",
+     "t": "Walk inside Superblue",
+     "w": "Rooms built out of light and mirrors by Es Devlin and James Turrell. You can’t get this on a screen: go, stay 45 minutes, and notice what it does to how you see."
+    }
+   }
+  },
+  {
+   "id": "renfest",
+   "n": "Florida Renaissance Festival",
+   "cat": "fest",
+   "s": "2027-02-06",
+   "e": "2027-03-28",
+   "v": "Quiet Waters Park · 401 S Powerline Rd, Deerfield Beach",
+   "x": -80.1408,
+   "y": 26.3133,
+   "st": "confirmed",
+   "src": "https://www.ren-fest.com/",
+   "note": "Weekends only.",
+   "a": "film",
+   "r": 1500,
+   "go": {
+    "t": "Costume & character b-roll at Ren Fest",
+    "w": "Period costumes, crowds and performers on a weekend. Shoot a 60-second b-roll reel practising handheld movement."
+   },
+   "prep": {
+    "t": "Shot list for Ren Fest",
+    "w": "Write a 10-shot list (wide, medium, detail) for a weekend at the festival so you shoot with intent."
+   },
+   "fit": {
+    "film": {
+     "h": "Free production value",
+     "t": "Costume & character b-roll at Ren Fest",
+     "w": "Period costumes, crowds and performers on a weekend. Shoot a 60-second b-roll reel practising handheld movement.",
+     "y": "Hundreds of people in costume: free production value you could never afford to stage."
+    }
+   }
+  },
+  {
+   "id": "mibs",
+   "n": "Miami International Boat Show",
+   "cat": "motor",
+   "s": "2027-02-10",
+   "e": "2027-02-14",
+   "v": "Miami Beach Convention Center & Pride Park",
+   "x": -80.134,
+   "y": 25.7954,
+   "st": "confirmed",
+   "src": "https://www.miamiboatshow.com/press/tickets-on-sale-for-the-2027-discover-boating-miami-international-boat-show/",
+   "note": "",
+   "a": "business",
+   "r": 2000,
+   "go": {
+    "t": "Market research at the Boat Show",
+    "w": "Walk the accessories and electronics halls. Note 5 products with resale potential, their price and who sells them, then check them against your course criteria."
+   },
+   "prep": {
+    "t": "Plan your Boat Show research",
+    "w": "List the product categories you’ll check (marine electronics, gear, apparel) and what a good resale margin looks like for each."
+   },
+   "fit": {
+    "business": {
+     "h": "See what sells",
+     "t": "Market research at the Boat Show",
+     "w": "Walk the accessories and electronics halls. Note 5 products with resale potential, their price and who sells them, then check them against your course criteria."
+    },
+    "career": {
+     "h": "Get in the room",
+     "t": "Meet the marine industry",
+     "w": "Hundreds of exhibitors in one place. Ask 3 people how they got into the industry and what they hire for."
+    }
+   }
+  },
+  {
+   "id": "inter",
+   "n": "Inter Miami home opener vs FC Cincinnati",
+   "cat": "sport",
+   "s": "2027-02-19",
+   "e": "2027-02-19",
+   "v": "Nu Stadium · Miami Freedom Park",
+   "x": -80.254,
+   "y": 25.7905,
+   "st": "confirmed",
+   "src": "https://www.intermiamicf.com/news/inter-miami-cf-s-2027-mls-sprint-season-schedule-unveiled",
+   "note": "MLS sprint season runs to 8 May.",
+   "a": "film",
+   "r": 1500,
+   "go": {
+    "t": "Crowd energy reel: Inter Miami opener",
+    "w": "Capture the matchday atmosphere outside and inside the stadium. Cut a 30-second reel that night."
+   },
+   "prep": {
+    "t": "Plan opener-night shots",
+    "w": "Decide your 3 must-get shots (arrival, crowd, light at kickoff) and how you’ll get them on a phone."
+   },
+   "fit": {
+    "fitness": {
+     "h": "Watch pros up close",
+     "t": "Inter Miami home opener",
+     "w": "See elite athletes warm up, sprint and recover live. Watch one player for 10 minutes and bring one habit back to your training."
+    },
+    "film": {
+     "h": "Real crowd energy",
+     "t": "Crowd energy reel: Inter Miami opener",
+     "w": "Capture the matchday atmosphere outside and inside the stadium. Cut a 30-second reel that night.",
+     "y": "Real crowd energy is the hardest thing to fake on screen. Learn to capture it here."
+    },
+    "any": {
+     "h": "Feel the city",
+     "t": "Inter Miami home opener",
+     "w": "Opening night at the new stadium. A packed home crowd is something you have to feel in person."
+    }
+   }
+  },
+  {
+   "id": "fe",
+   "n": "Formula E Miami E-Prix",
+   "cat": "motor",
+   "s": "2027-02-20",
+   "e": "2027-02-20",
+   "v": "Miami International Autodrome · Hard Rock Stadium",
+   "x": -80.2389,
+   "y": 25.958,
+   "st": "confirmed",
+   "src": "https://www.fiaformulae.com/en/news/races/formula-e-and-fia-unveil-record-breaking-21-race-2026-27-calendar-for-gen4-era",
+   "note": "Electric single-seaters. (E1 electric powerboats have no 2027 Miami date yet.)",
+   "a": "film",
+   "r": 1800,
+   "go": {
+    "t": "Speed b-roll at the Miami E-Prix",
+    "w": "Practise panning shots on fast cars from public areas. Keep 10 clean clips for your library."
+   },
+   "prep": {
+    "t": "Learn panning shots before the E-Prix",
+    "w": "Watch one tutorial on panning/shutter for moving cars and test it on Collins Ave traffic."
+   },
+   "fit": {
+    "film": {
+     "h": "Speed on camera",
+     "t": "Speed b-roll at the Miami E-Prix",
+     "w": "Practise panning shots on fast cars from public areas. Keep 10 clean clips for your library.",
+     "y": "Fast cars are the best way to practise tracking and panning shots."
+    }
+   }
+  },
+  {
+   "id": "daytona",
+   "n": "Daytona 500",
+   "cat": "motor",
+   "s": "2027-02-21",
+   "e": "2027-02-21",
+   "v": "Daytona International Speedway · Daytona Beach",
+   "x": -81.0705,
+   "y": 29.1852,
+   "st": "confirmed",
+   "src": "https://www.daytonainternationalspeedway.com/2025/10/22/daytona-international-speedway-announces-2027-daytona-500-date/",
+   "note": "Green flag 2:30 PM. About 4.5 hours’ drive north.",
+   "a": "film",
+   "r": 3000,
+   "go": {
+    "t": "Road-trip doc: Daytona 500",
+    "w": "Turn the trip into a mini-documentary: drive, arrival, the start, one interview. Edit a 2-minute piece that week."
+   },
+   "prep": {
+    "t": "Plan the Daytona 500 trip",
+    "w": "Work out travel, budget and timing for the drive to Daytona. Tickets and payments are yours to handle; SANMODE never pays for anything."
+   },
+   "fit": {
+    "film": {
+     "h": "A story on the road",
+     "t": "Road-trip doc: Daytona 500",
+     "w": "Turn the trip into a mini-documentary: drive, arrival, the start, one interview. Edit a 2-minute piece that week.",
+     "y": "A trip with a clear start, climax and ending is a ready-made short documentary."
+    }
+   }
+  },
+  {
+   "id": "concours",
+   "n": "Miami Concours (10th edition)",
+   "cat": "motor",
+   "s": "2027-02-21",
+   "e": "2027-02-21",
+   "v": "Miami Design District",
+   "x": -80.1925,
+   "y": 25.813,
+   "st": "listed",
+   "src": "https://tickettree.us/events/miami-concours/miami-concours-2027-10-years-2027-02-21",
+   "note": "Same day as the Daytona 500. Date from a ticket listing.",
+   "a": "film",
+   "r": 1500,
+   "go": {
+    "t": "Car-detail photo set at Miami Concours",
+    "w": "Shoot a 20-photo set of classic and hyper cars in the Design District: badges, interiors, reflections."
+   },
+   "prep": null,
+   "fit": {
+    "film": {
+     "h": "Free beautiful subjects",
+     "t": "Car-detail photo set at Miami Concours",
+     "w": "Shoot a 20-photo set of classic and hyper cars in the Design District: badges, interiors, reflections.",
+     "y": "Rare cars standing still: perfect subjects to practise detail and reflection shots."
+    }
+   }
+  },
+  {
+   "id": "sobewff",
+   "n": "South Beach Wine & Food Festival (25th)",
+   "cat": "fest",
+   "s": "2027-02-25",
+   "e": "2027-02-28",
+   "v": "Lummus Park · South Beach",
+   "x": -80.1305,
+   "y": 25.779,
+   "st": "confirmed",
+   "src": "https://corporate.sobewff.org/news/the-south-beach-wine-food-festival-turns-25-tickets-now-on-sale-for-the-biggest-celebration-yet/",
+   "note": "",
+   "a": "business",
+   "r": 1500,
+   "go": {
+    "t": "Network at SOBEWFF",
+    "w": "Introduce yourself to 3 vendors or creators and ask how they sell online. Write down one idea you can use."
+   },
+   "prep": {
+    "t": "Prepare your 20-second intro",
+    "w": "Write and practise a short intro about what you do for festival conversations."
+   },
+   "fit": {
+    "business": {
+     "h": "Meet people who sell",
+     "t": "Network at SOBEWFF",
+     "w": "Introduce yourself to 3 vendors or creators and ask how they sell online. Write down one idea you can use."
+    },
+    "career": {
+     "h": "Get in the room",
+     "t": "Meet chefs and brands at SOBEWFF",
+     "w": "Chefs, brands and hospitality people in one place for four days. Talk to 3 of them about how they started."
+    }
+   }
+  },
+  {
+   "id": "moda",
+   "n": "ModaMiami Concours",
+   "cat": "motor",
+   "s": "2027-02-26",
+   "e": "2027-02-28",
+   "v": "The Biltmore · Coral Gables",
+   "x": -80.2793,
+   "y": 25.7212,
+   "st": "listed",
+   "src": "https://whatsmycarworth.com/modamiami-concours-car-show/",
+   "note": "Dates from a car-show listing.",
+   "a": "film",
+   "r": 1500,
+   "go": {
+    "t": "Golden-hour cars at the Biltmore",
+    "w": "Classic cars plus the Biltmore’s architecture. Shoot at golden hour and pick your 5 best frames."
+   },
+   "prep": null,
+   "fit": {
+    "film": {
+     "h": "Golden-hour practice",
+     "t": "Golden-hour cars at the Biltmore",
+     "w": "Classic cars plus the Biltmore’s architecture. Shoot at golden hour and pick your 5 best frames.",
+     "y": "Golden-hour light on classic cars teaches you more about exposure than any video."
+    }
+   }
+  },
+  {
+   "id": "mopen",
+   "n": "Miami Open (tennis)",
+   "cat": "sport",
+   "s": "2027-03-14",
+   "e": "2027-03-28",
+   "v": "Hard Rock Stadium · 347 Don Shula Dr, Miami Gardens",
+   "x": -80.2389,
+   "y": 25.958,
+   "st": "confirmed",
+   "src": "https://www.miamiopen.com/tournament/schedule/",
+   "note": "Finals 27–28 March.",
+   "a": "fitness",
+   "r": 1500,
+   "go": {
+    "t": "Watch the pros at the Miami Open",
+    "w": "Watch a practice court for 30 minutes: footwork, warm-ups and recovery. Bring one habit back to your training."
+   },
+   "prep": null,
+   "fit": {
+    "fitness": {
+     "h": "Study the pros",
+     "t": "Watch the pros at the Miami Open",
+     "w": "Watch a practice court for 30 minutes: footwork, warm-ups and recovery. Bring one habit back to your training."
+    },
+    "any": {
+     "h": "Expand your vision",
+     "t": "See world-class tennis live",
+     "w": "The best players in the world, a short drive away. Watching elite focus in person resets your idea of what effort looks like."
+    }
+   }
+  },
+  {
+   "id": "ultra",
+   "n": "Ultra Music Festival",
+   "cat": "fest",
+   "s": "2027-03-26",
+   "e": "2027-03-28",
+   "v": "Bayfront Park · 301 Biscayne Blvd",
+   "x": -80.1863,
+   "y": 25.7753,
+   "st": "confirmed",
+   "src": "https://help.ultramusicfestival.com/portal/en/kb/articles/when-is-ultra-music-festival-18-2-2021",
+   "note": "",
+   "a": "film",
+   "r": 2000,
+   "go": {
+    "t": "Night-light b-roll around Ultra",
+    "w": "Downtown is lit up all weekend. Shoot low-light city b-roll around Bayfront Park; no festival ticket needed."
+   },
+   "prep": {
+    "t": "Low-light settings test before Ultra",
+    "w": "Test your phone’s night mode and exposure lock on a downtown street so you’re ready."
+   },
+   "fit": {
+    "film": {
+     "h": "A lit-up city",
+     "t": "Night-light b-roll around Ultra",
+     "w": "Downtown is lit up all weekend. Shoot low-light city b-roll around Bayfront Park; no festival ticket needed.",
+     "y": "A whole downtown lit up at night is the best low-light practice you’ll get."
+    }
+   }
+  },
+  {
+   "id": "mff",
+   "n": "Miami Film Festival (44th)",
+   "cat": "art",
+   "s": "2027-04-01",
+   "e": "2027-04-11",
+   "v": "Olympia Theater · 174 E Flagler St (main venue)",
+   "x": -80.1906,
+   "y": 25.7741,
+   "st": "confirmed",
+   "src": "https://miamifilmfestival.com/",
+   "note": "Screenings run across several venues.",
+   "a": "film",
+   "r": 2500,
+   "go": {
+    "t": "Screen a film and meet filmmakers",
+    "w": "See one screening with a Q&A. Ask one question and introduce yourself to one filmmaker afterwards."
+   },
+   "prep": {
+    "t": "Plan your Miami Film Festival",
+    "w": "Pick 2 films from the line-up that match your interests and draft a one-line pitch of your own film."
+   },
+   "fit": {
+    "film": {
+     "h": "Meet your people",
+     "t": "Screen a film and meet filmmakers",
+     "w": "See one screening with a Q&A. Ask one question and introduce yourself to one filmmaker afterwards.",
+     "y": "The fastest way into film is meeting people who already make them."
+    },
+    "career": {
+     "h": "Get in the room",
+     "t": "Q&A at the Miami Film Festival",
+     "w": "Festivals put working creatives in front of an audience. Ask one question at a Q&A and introduce yourself afterwards."
+    }
+   }
+  },
+  {
+   "id": "f1",
+   "n": "Formula 1 Miami Grand Prix",
+   "cat": "motor",
+   "s": "2027-04-30",
+   "e": "2027-05-02",
+   "v": "Miami International Autodrome · Hard Rock Stadium",
+   "x": -80.2389,
+   "y": 25.958,
+   "st": "confirmed",
+   "src": "https://f1miamigp.com/news/press-release/2027-formula-1-calendar-announced/",
+   "note": "",
+   "a": "film",
+   "r": 3000,
+   "go": {
+    "t": "F1 week: city b-roll and fan zones",
+    "w": "F1 week takes over Miami. Capture fan events, supercars on the street and race-day atmosphere; cut a 60-second F1-week reel."
+   },
+   "prep": {
+    "t": "Plan your F1 week",
+    "w": "Map out which free fan events, car meets and race-day spots you’ll hit, and your shot list. Tickets are your call."
+   },
+   "fit": {
+    "film": {
+     "h": "The city at full speed",
+     "t": "F1 week: city b-roll and fan zones",
+     "w": "F1 week takes over Miami. Capture fan events, supercars on the street and race-day atmosphere; cut a 60-second F1-week reel.",
+     "y": "The city at its most cinematic: crowds, cars and spectacle for free b-roll."
+    },
+    "any": {
+     "h": "Feel the city",
+     "t": "F1 week in Miami",
+     "w": "The whole city changes for race week: fan zones, cars, crowds. Go see one free fan event."
+    }
+   }
+  },
+  {
+   "id": "rl",
+   "n": "Rolling Loud (moved to Orlando)",
+   "cat": "fest",
+   "s": "2027-05-07",
+   "e": "2027-05-09",
+   "v": "Camping World Stadium · Orlando",
+   "x": -81.4029,
+   "y": 28.5392,
+   "st": "listed",
+   "src": "https://musicfestguide.com/festivals/rolling-loud-miami/",
+   "note": "Rolling Loud has left Miami; 2027 is listed for Orlando.",
+   "a": "film",
+   "r": 2500,
+   "go": {
+    "t": "Festival doc: Rolling Loud",
+    "w": "Document the trip and the crowd for a 90-second recap."
+   },
+   "prep": null,
+   "fit": {
+    "film": {
+     "h": "A story on the road",
+     "t": "Festival doc: Rolling Loud",
+     "w": "Document the trip and the crowd for a 90-second recap.",
+     "y": "A trip plus a crowd gives you a story with a built-in arc."
+    }
+   }
+  },
+  {
+   "id": "flair",
+   "n": "Fort Lauderdale Air Show",
+   "cat": "fest",
+   "s": "2027-05-15",
+   "e": "2027-05-16",
+   "v": "Fort Lauderdale Beach",
+   "x": -80.1035,
+   "y": 26.1224,
+   "st": "listed",
+   "src": "https://air.show/fortlauderdale/",
+   "note": "Organiser lists 15–16 May; another listing says 20–21 May. Check before you go.",
+   "a": "film",
+   "r": 1800,
+   "go": {
+    "t": "Jets over the beach",
+    "w": "Practise tracking fast aircraft with your phone. Keep your 5 sharpest clips."
+   },
+   "prep": null,
+   "fit": {
+    "film": {
+     "h": "Track fast motion",
+     "t": "Jets over the beach",
+     "w": "Practise tracking fast aircraft with your phone. Keep your 5 sharpest clips.",
+     "y": "Tracking a jet at full speed makes every other moving shot feel easy."
+    },
+    "any": {
+     "h": "Look up for once",
+     "t": "Air show on Fort Lauderdale Beach",
+     "w": "Jets flying low over the sand, free from the beach. Put the phone down for the passes."
+    }
+   }
+  },
+  {
+   "id": "airsea",
+   "n": "Hyundai Air & Sea Show",
+   "cat": "sport",
+   "s": "2027-05-29",
+   "e": "2027-05-30",
+   "v": "Miami Beach · around 12th–14th St",
+   "x": -80.129,
+   "y": 25.786,
+   "st": "confirmed",
+   "src": "https://www.miamiandbeaches.com/event/hyundai-air-and-sea-show/14531",
+   "note": "",
+   "a": "film",
+   "r": 1800,
+   "go": {
+    "t": "Air & Sea Show from the sand",
+    "w": "Military jets over South Beach. Shoot wide establishing shots with people in the foreground for scale."
+   },
+   "prep": null,
+   "fit": {
+    "film": {
+     "h": "Scale and spectacle",
+     "t": "Air & Sea Show from the sand",
+     "w": "Military jets over South Beach. Shoot wide establishing shots with people in the foreground for scale.",
+     "y": "Huge scale with people in the frame: the kind of shot that makes a film feel big."
+    },
+    "any": {
+     "h": "Look up for once",
+     "t": "Air & Sea Show from the sand",
+     "w": "Military jets over South Beach, free from the sand. One of the few things that makes the whole beach stop."
+    }
+   }
+  },
+  {
+   "id": "swim",
+   "n": "Miami Swim Week",
+   "cat": "art",
+   "s": "2027-06-02",
+   "e": "2027-06-06",
+   "v": "Miami Beach (venues vary)",
+   "x": -80.1225,
+   "y": 25.813,
+   "st": "listed",
+   "src": "https://miamiswimweekshows.com/miami-swim-week-shows/",
+   "note": "The Shows list 2–6 June; PARAISO lists 3–6 June.",
+   "a": "business",
+   "r": 1800,
+   "go": {
+    "t": "Trend scouting at Swim Week",
+    "w": "Note 5 swimwear or accessory trends and check sold prices for similar items on eBay that night."
+   },
+   "prep": null,
+   "fit": {
+    "business": {
+     "h": "Spot trends early",
+     "t": "Trend scouting at Swim Week",
+     "w": "Note 5 swimwear or accessory trends and check sold prices for similar items on eBay that night."
+    },
+    "career": {
+     "h": "Get in the room",
+     "t": "Meet the fashion crowd at Swim Week",
+     "w": "Designers, models, buyers and photographers in one week. Talk to 2 people about how they got their first job."
+    }
+   }
+  },
+  {
+   "id": "autoshow",
+   "n": "Miami International Auto Show",
+   "cat": "motor",
+   "s": "2027-09-25",
+   "e": "2027-10-04",
+   "v": "Miami Beach Convention Center",
+   "x": -80.134,
+   "y": 25.7954,
+   "st": "listed",
+   "src": "https://canvas.miami/event/miami-international-auto-show-2027-2027-09-25",
+   "note": "The 2026 show was cancelled; 2027 dates come from one listing.",
+   "a": "film",
+   "r": 2000,
+   "go": {
+    "t": "Auto Show car-reveal shots",
+    "w": "Shoot new-model reveals with dramatic lighting. Build a 20-clip car library for future edits."
+   },
+   "prep": null,
+   "fit": {
+    "film": {
+     "h": "New models, free subjects",
+     "t": "Auto Show car-reveal shots",
+     "w": "Shoot new-model reveals with dramatic lighting. Build a 20-clip car library for future edits.",
+     "y": "New car reveals are staged with pro lighting you can learn from for free."
+    }
+   }
+  },
+  {
+   "id": "flibs",
+   "n": "Fort Lauderdale International Boat Show",
+   "cat": "motor",
+   "s": "2027-10-27",
+   "e": "2027-10-31",
+   "v": "Bahia Mar & six other venues · Fort Lauderdale",
+   "x": -80.105,
+   "y": 26.113,
+   "st": "listed",
+   "src": "https://www.yachtcharterfleet.com/events/fort-lauderdale-international-boat-show-flibs-2027-2392.htm",
+   "note": "Listed 27–31 Oct by several boating sites; check flibs.com.",
+   "a": "business",
+   "r": 2000,
+   "go": {
+    "t": "Superyacht market research at FLIBS",
+    "w": "Find 5 accessory or gear products that resell well and compare their show price with eBay sold listings."
+   },
+   "prep": null,
+   "fit": {
+    "business": {
+     "h": "See what sells",
+     "t": "Superyacht market research at FLIBS",
+     "w": "Find 5 accessory or gear products that resell well and compare their show price with eBay sold listings."
+    }
+   }
+  },
+  {
+   "id": "designmiami",
+   "n": "Design Miami",
+   "cat": "art",
+   "s": "2027-12-01",
+   "e": "2027-12-05",
+   "v": "Next to Miami Beach Convention Center",
+   "x": -80.1328,
+   "y": 25.7962,
+   "st": "listed",
+   "src": "https://www.miamibeachconvention.com/events/design-miami-2027",
+   "note": "Dates from the convention centre listing.",
+   "a": "business",
+   "r": 1800,
+   "go": {
+    "t": "Design sourcing at Design Miami",
+    "w": "Note 5 design objects and the brands behind them; look for affordable versions with resale potential."
+   },
+   "prep": null,
+   "fit": {
+    "business": {
+     "h": "Find products and makers",
+     "t": "Design sourcing at Design Miami",
+     "w": "Note 5 design objects and the brands behind them; look for affordable versions with resale potential."
+    },
+    "career": {
+     "h": "Get in the room",
+     "t": "Meet designers at Design Miami",
+     "w": "Designers and galleries show their best work here. Ask 2 of them what they look for in people they work with."
+    }
+   }
+  },
+  {
+   "id": "artbasel",
+   "n": "Art Basel Miami Beach",
+   "cat": "art",
+   "s": "2027-12-03",
+   "e": "2027-12-05",
+   "v": "Miami Beach Convention Center",
+   "x": -80.134,
+   "y": 25.7954,
+   "st": "confirmed",
+   "src": "https://www.artbasel.com/miami-beach",
+   "note": "Anchor of Miami Art Week.",
+   "a": "film",
+   "r": 3000,
+   "go": {
+    "t": "Art Week visual research",
+    "w": "See the fair or the free satellite shows. Save 10 images for a mood board and talk to one artist about their process."
+   },
+   "prep": {
+    "t": "Plan your Art Week route",
+    "w": "Pick the fair days and free satellite shows you’ll hit."
+   },
+   "fit": {
+    "film": {
+     "h": "Feed your eye",
+     "t": "Art Week visual research",
+     "w": "See the fair or the free satellite shows. Save 10 images for a mood board and talk to one artist about their process.",
+     "y": "A week of the world’s best visual art is a mood board for years of work."
+    },
+    "business": {
+     "h": "Meet buyers and makers",
+     "t": "Art Basel: how art sells",
+     "w": "The biggest art market in the Americas. Watch how galleries pitch, price and close. Ask one gallerist how they found their artists."
+    },
+    "any": {
+     "h": "Expand your vision",
+     "t": "See Art Basel week",
+     "w": "The whole art world comes to Miami for a week. Even the free satellite shows will change what you think art can be."
+    }
+   }
+  },
+  {
+   "id": "artweek",
+   "n": "Miami Art Week",
+   "cat": "art",
+   "s": null,
+   "e": null,
+   "v": "Citywide: Miami Beach, Wynwood, Design District",
+   "x": -80.1994,
+   "y": 25.801,
+   "st": "tba",
+   "src": "https://www.artbasel.com/miami-beach",
+   "note": "Runs the week of Art Basel (3–5 Dec 2027); exact programme not out yet.",
+   "a": "film",
+   "r": 2000,
+   "fit": {
+    "any": {
+     "h": "Expand your vision",
+     "t": "Miami Art Week",
+     "w": "Galleries, murals and pop-ups across the city, much of it free."
+    }
+   }
+  },
+  {
+   "id": "time2drive",
+   "n": "Time To Drive: Art Unframed",
+   "cat": "motor",
+   "s": null,
+   "e": null,
+   "v": "New venue TBA (2026: Mana Wynwood)",
+   "x": -80.1994,
+   "y": 25.801,
+   "st": "tba",
+   "src": "https://timetodrivefest.com/",
+   "note": "Returning in 2027 at a new venue; dates not announced.",
+   "a": "film",
+   "r": 2000,
+   "fit": {
+    "film": {
+     "h": "Free beautiful subjects",
+     "t": "Cars as art at Time To Drive",
+     "w": "Cars shown like gallery pieces. Shoot 10 detail frames: light on paint, badges, reflections.",
+     "y": "Cars shown like art teach you how to light and frame an object."
+    }
+   }
+  },
+  {
+   "id": "polo",
+   "n": "Miami Beach Polo World Cup",
+   "cat": "sport",
+   "s": null,
+   "e": null,
+   "v": "Miami Beach (on the sand)",
+   "x": -80.128,
+   "y": 25.7915,
+   "st": "tba",
+   "src": "https://worldpologuide.com/tournaments/united-states/miami-beach-polo-world-cup",
+   "note": "2026 was 24–26 April; 2027 not announced.",
+   "a": "film",
+   "r": 1500,
+   "fit": {
+    "fitness": {
+     "h": "Watch athletes on sand",
+     "t": "Polo on the beach",
+     "w": "Horses and riders playing on the sand. Watch the conditioning it takes."
+    }
+   }
+  },
+  {
+   "id": "e1",
+   "n": "E1 Miami Grand Prix (electric powerboats)",
+   "cat": "motor",
+   "s": null,
+   "e": null,
+   "v": "Biscayne Bay",
+   "x": -80.172,
+   "y": 25.77,
+   "st": "tba",
+   "src": "https://www.e1series.com/miami",
+   "note": "Last raced in Miami in November 2026; 2027 calendar not published.",
+   "a": "film",
+   "r": 2000,
+   "fit": {
+    "film": {
+     "h": "Speed on camera",
+     "t": "Powerboats on Biscayne Bay",
+     "w": "Electric race boats on the bay. Practise tracking fast motion from the shore; keep 5 clean clips.",
+     "y": "Fast boats on open water are hard, rewarding practice for tracking shots."
+    }
+   }
+  },
+  {
+   "id": "spacex",
+   "n": "SpaceX launch from Cape Canaveral",
+   "cat": "motor",
+   "s": null,
+   "e": null,
+   "v": "Space Coast viewing: Jetty Park, Port Canaveral",
+   "x": -80.5933,
+   "y": 28.4071,
+   "st": "tba",
+   "src": "https://www.spacex.com/launches/",
+   "note": "Launches are frequent and move often. Add a date when you see one you can make.",
+   "a": "film",
+   "r": 2500,
+   "fit": {
+    "any": {
+     "h": "See something huge",
+     "t": "Watch a rocket launch",
+     "w": "A real launch, visible from the Space Coast. It’s a once-in-a-while feeling you can’t get on a screen."
+    }
+   }
+  },
+  {
+   "id": "ufc",
+   "n": "UFC Miami",
+   "cat": "sport",
+   "s": null,
+   "e": null,
+   "v": "Kaseya Center · 601 Biscayne Blvd",
+   "x": -80.187,
+   "y": 25.7814,
+   "st": "tba",
+   "src": "https://www.ufc.com/events",
+   "note": "No 2027 Miami card announced yet.",
+   "a": "fitness",
+   "r": 1500,
+   "fit": {
+    "fitness": {
+     "h": "Study the pros",
+     "t": "UFC Miami",
+     "w": "Elite fighters, live. Watch how they move between rounds and how they recover."
+    }
+   }
+  },
+  {
+   "id": "boxing",
+   "n": "Major boxing in Miami",
+   "cat": "sport",
+   "s": null,
+   "e": null,
+   "v": "Kaseya Center / Hard Rock Stadium",
+   "x": -80.187,
+   "y": 25.7814,
+   "st": "tba",
+   "src": "https://www.kaseyacenter.com/events",
+   "note": "Add a fight date when one is announced.",
+   "a": "fitness",
+   "r": 1500,
+   "fit": {
+    "fitness": {
+     "h": "Study the pros",
+     "t": "Big fight night",
+     "w": "Watch elite footwork and conditioning live. Bring one drill back to your training."
+    }
+   }
+  },
+  {
+   "id": "heat",
+   "n": "Miami Heat special events",
+   "cat": "sport",
+   "s": null,
+   "e": null,
+   "v": "Kaseya Center · 601 Biscayne Blvd",
+   "x": -80.187,
+   "y": 25.7814,
+   "st": "tba",
+   "src": "https://www.nba.com/heat/schedule",
+   "note": "Theme nights and big games: add the one you want.",
+   "a": "film",
+   "r": 1200,
+   "fit": {
+    "fitness": {
+     "h": "Study the pros",
+     "t": "Miami Heat game",
+     "w": "Watch the warm-ups: they show how pros prepare. Arrive early."
+    },
+    "film": {
+     "h": "Real crowd energy",
+     "t": "Miami Heat night",
+     "w": "A packed arena on a big night. Capture the crowd before tip-off and cut a 20-second reel.",
+     "y": "A packed arena teaches you to capture energy, not just images."
+    }
+   }
+  },
+  {
+   "id": "gables-clue",
+   "n": "Clue · After Hours late show",
+   "cat": "movie",
+   "s": "2026-12-19",
+   "e": "2026-12-19",
+   "v": "Coral Gables Art Cinema · 260 Aragon Ave, Coral Gables",
+   "x": -80.2601,
+   "y": 25.7503,
+   "st": "listed",
+   "src": "https://gablescinema.com/events/",
+   "note": "Listed for 10 PM in the cinema’s December After Hours series. Confirm the time on the cinema’s site before you go.",
+   "a": "film",
+   "r": 900,
+   "go": {
+    "t": "Late show: study the ensemble",
+    "w": "Clue keeps a whole cast clear in one house. Write down 3 tricks it uses that you could use in your script."
+   },
+   "prep": null,
+   "fit": {
+    "film": {
+     "h": "Study the craft",
+     "t": "Late show: study the ensemble",
+     "w": "Clue keeps a whole cast clear in one house. Write down 3 tricks it uses that you could use in your script.",
+     "y": "Watching a whole cast handled in one house is a lesson in blocking."
+    }
+   }
+  },
+  {
+   "id": "gables-diehard",
+   "n": "Die Hard · After Hours late show",
+   "cat": "movie",
+   "s": "2026-12-26",
+   "e": "2026-12-26",
+   "v": "Coral Gables Art Cinema · 260 Aragon Ave, Coral Gables",
+   "x": -80.2601,
+   "y": 25.7503,
+   "st": "listed",
+   "src": "https://gablescinema.com/events/",
+   "note": "Listed for 10 PM on the cinema’s events page. Confirm before you go.",
+   "a": "film",
+   "r": 900,
+   "go": {
+    "t": "Die Hard: count the payoffs",
+    "w": "Write down every setup and its payoff as you watch. Aim for 8. Then find one in your own script."
+   },
+   "prep": null,
+   "fit": {
+    "film": {
+     "h": "Study the craft",
+     "t": "Die Hard: count the payoffs",
+     "w": "Write down every setup and its payoff as you watch. Aim for 8. Then find one in your own script.",
+     "y": "Die Hard is a textbook in setups and payoffs. Watch it like a writer."
+    }
+   }
+  },
+  {
+   "id": "the-debut",
+   "n": "The Debut (Jesse Eisenberg)",
+   "cat": "movie",
+   "s": "2026-12-25",
+   "e": "2027-01-14",
+   "v": "Coral Gables Art Cinema · 260 Aragon Ave, Coral Gables",
+   "x": -80.2601,
+   "y": 25.7503,
+   "st": "listed",
+   "src": "https://www.miaminewtimes.com/arts-culture/best-movies-you-can-only-see-in-miami-in-december-2026-40600236/",
+   "note": "A film about a New Jersey community theatre, opening Christmas Day. The end date is a placeholder: the cinema sets the run.",
+   "a": "film",
+   "r": 1000,
+   "go": {
+    "t": "The Debut: stage meets screen",
+    "w": "A film about a community theatre: your two worlds in one story. Write one paragraph on how it moves between stage and screen."
+   },
+   "prep": null,
+   "fit": {
+    "film": {
+     "h": "Your two worlds",
+     "t": "The Debut: stage meets screen",
+     "w": "A film about a community theatre: your two worlds in one story. Write one paragraph on how it moves between stage and screen.",
+     "y": "A film about theatre shows how stage and screen storytelling differ."
+    }
+   }
+  },
+  {
+   "id": "animation-sos",
+   "n": "Animation Show of Shows (23rd)",
+   "cat": "movie",
+   "s": "2026-12-25",
+   "e": "2026-12-25",
+   "v": "O Cinema South Beach · 1130 Washington Ave, Miami Beach",
+   "x": -80.1335,
+   "y": 25.7823,
+   "st": "listed",
+   "src": "https://www.o-cinema.org/",
+   "note": "Listed for 4 PM on Christmas Day: 14 short films from 9 countries.",
+   "a": "film",
+   "r": 900,
+   "go": {
+    "t": "Shorts masterclass",
+    "w": "14 shorts in one sitting. Time how fast each one hooks you and note the fastest. That’s your bar for your next short."
+   },
+   "prep": null,
+   "fit": {
+    "film": {
+     "h": "Learn from 14 shorts",
+     "t": "Shorts masterclass",
+     "w": "14 shorts in one sitting. Time how fast each one hooks you and note the fastest. That’s your bar for your next short.",
+     "y": "14 shorts in one sitting shows you how fast a great short hooks you."
+    }
+   }
+  },
+  {
+   "id": "ica-basquiat",
+   "n": "Basquiat: A Hidden World",
+   "cat": "art",
+   "s": "2026-12-19",
+   "e": "2027-02-15",
+   "v": "ICA Miami · 61 NE 41st St, Design District",
+   "x": -80.1926,
+   "y": 25.8131,
+   "st": "listed",
+   "src": "https://icamiami.org/exhibitions/",
+   "note": "On view now (listed through Feb 15, 2027). Check hours and entry on the museum’s site.",
+   "a": "film",
+   "r": 1000,
+   "go": {
+    "t": "Basquiat: steal the energy",
+    "w": "Spend 45 minutes. Pick 5 works whose energy you would put on screen and write one line each on how you’d shoot it."
+   },
+   "prep": null,
+   "fit": {
+    "film": {
+     "h": "Steal the energy",
+     "t": "Basquiat: steal the energy",
+     "w": "Spend 45 minutes. Pick 5 works whose energy you would put on screen and write one line each on how you’d shoot it.",
+     "y": "Raw energy on a canvas is something you can learn to put on screen."
+    },
+    "any": {
+     "h": "Expand your vision",
+     "t": "Basquiat at ICA Miami",
+     "w": "Work by an artist who broke every rule and changed art at 20. See it in person, not on a feed."
+    }
+   }
+  },
+  {
+   "id": "pamm-pkm",
+   "n": "Picasso, Klee, Matisse",
+   "cat": "art",
+   "s": "2026-10-29",
+   "e": "2027-02-28",
+   "v": "PAMM · 1103 Biscayne Blvd, Downtown",
+   "x": -80.1863,
+   "y": 25.7859,
+   "st": "listed",
+   "src": "https://www.artadvisors.org/apaa-blog/karen-boyer-miami-city-and-holiday-guide-mim5f",
+   "note": "Listed Oct 29, 2026 – Feb 28, 2027. Confirm on pamm.org.",
+   "a": "film",
+   "r": 1000,
+   "go": {
+    "t": "Composition study at PAMM",
+    "w": "Photograph 6 paintings (where allowed) and sketch each one’s composition as a film frame: where the eye goes first."
+   },
+   "prep": null,
+   "fit": {
+    "film": {
+     "h": "Train your eye",
+     "t": "Composition study at PAMM",
+     "w": "Photograph 6 paintings (where allowed) and sketch each one’s composition as a film frame: where the eye goes first.",
+     "y": "Masters of composition: every painting is a lesson in framing a shot."
+    },
+    "any": {
+     "h": "Expand your vision",
+     "t": "Picasso, Klee and Matisse at PAMM",
+     "w": "Three artists who changed how we see, in one building, until February."
+    }
+   }
+  },
+  {
+   "id": "christmas-carol",
+   "n": "A Christmas Carol, The Musical",
+   "cat": "stage",
+   "s": "2026-12-01",
+   "e": "2026-12-20",
+   "v": "Actors’ Playhouse · 280 Miracle Mile, Coral Gables",
+   "x": -80.26,
+   "y": 25.7496,
+   "st": "listed",
+   "src": "https://www.broadwayworld.com/miami/regionalshows/actors-playhouse-fl",
+   "note": "Listed through Dec 20. Confirm showtimes with the theatre.",
+   "a": "film",
+   "r": 1000,
+   "go": {
+    "t": "Watch the stagecraft",
+    "w": "Watch how they change scenes without cuts. Note 3 transitions you could copy as edits in film."
+   },
+   "prep": null,
+   "fit": {
+    "film": {
+     "h": "Study the craft",
+     "t": "Watch the stagecraft",
+     "w": "Watch how they change scenes without cuts. Note 3 transitions you could copy as edits in film.",
+     "y": "Theatre changes scenes without cuts. Steal the tricks for your edits."
+    },
+    "reading": {
+     "h": "The book, on stage",
+     "t": "A Christmas Carol on stage",
+     "w": "Dickens’ story as a live musical. Read the first stave, then see what the stage version keeps."
+    }
+   }
+  },
+  {
+   "id": "arsht-beautifulnoise",
+   "n": "A Beautiful Noise (Neil Diamond musical)",
+   "cat": "stage",
+   "s": "2027-01-12",
+   "e": "2027-01-17",
+   "v": "Arsht Center · 1300 Biscayne Blvd, Downtown",
+   "x": -80.1897,
+   "y": 25.7877,
+   "st": "listed",
+   "src": "https://admin.arshtcenter.org/subscription-series/broadway-in-miami/broadway-in-miami-2026-27/",
+   "note": "Broadway in Miami series, listed Jan 12–17, 2027. Confirm dates with the Arsht Center.",
+   "a": "film",
+   "r": 1200,
+   "go": {
+    "t": "Broadway night: talk to someone",
+    "w": "Go to the show and talk to one person in the lobby about what they do. Theatre crowds are your network."
+   },
+   "prep": null,
+   "fit": {
+    "film": {
+     "h": "Meet your people",
+     "t": "Broadway night: talk to someone",
+     "w": "Go to the show and talk to one person in the lobby about what they do. Theatre crowds are your network.",
+     "y": "A theatre crowd is full of creative people worth meeting."
+    }
+   }
+  }
+ ]
+}

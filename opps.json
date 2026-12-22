@@ -1,0 +1,573 @@
+{
+ "checked": "2026-12-14",
+ "note": "Hand-curated seed, researched from public pages on the date above (no live research in this build). Dates and fees change: SANMODE shows the source and asks you to confirm before paying or applying. Nothing here was invented; unknowns are marked unknown, and listings not confirmed by the organizer are labelled.",
+ "items": [
+  {
+   "id": "miff-2027",
+   "type": "festival",
+   "goals": [
+    "film"
+   ],
+   "title": "Miami Film Festival 2027 · short film submissions",
+   "org": "Miami Film Festival (44th edition)",
+   "where": "Miami · festival April 1–11, 2027",
+   "deadlines": [
+    {
+     "d": "2026-12-15",
+     "label": "Late deadline",
+     "fee": "$80 (reported)"
+    },
+    {
+     "d": "2027-01-08",
+     "label": "Extended deadline",
+     "fee": "$110 (reported)"
+    }
+   ],
+   "notify": "2027-02-19",
+   "needs": [
+    "film:cut"
+   ],
+   "fit": "Shorts 30 minutes or less; for competition, world premiere no earlier than January 1, 2026.",
+   "why": "Your home-city festival. A local screening is the easiest way to get your short seen by Miami programmers and crews.",
+   "confidence": "Dates and fees come from the FilmFreeway listing and festival trackers; one tracker says the extended date wasn’t on an official page yet. Confirm on FilmFreeway before paying.",
+   "sources": [
+    {
+     "n": "FilmFreeway · Miami Film Festival",
+     "u": "https://filmfreeway.com/MiamiFilmFestival"
+    },
+    {
+     "n": "Miami Film Festival · Call for entries",
+     "u": "https://miamifilmfestival.com/call-for-entries/"
+    },
+    {
+     "n": "Asian Film Festivals · call for entry 2027",
+     "u": "https://asianfilmfestivals.com/2026/07/21/miami-film-festival-call-for-entry-2027/"
+    }
+   ],
+   "action": {
+    "label": "Open the submission page",
+    "u": "https://filmfreeway.com/MiamiFilmFestival",
+    "kind": "submit"
+   },
+   "category": "festival",
+   "confidence_level": "listed",
+   "region": "miami"
+  },
+  {
+   "id": "verobeach-2027",
+   "type": "festival",
+   "goals": [
+    "film"
+   ],
+   "title": "Vero Beach Film Festival · call for entries",
+   "org": "Vero Beach Film Festival",
+   "where": "Vero Beach, FL",
+   "deadlines": [
+    {
+     "d": "2027-02-01",
+     "label": "Final deadline",
+     "fee": "unknown: check the listing"
+    }
+   ],
+   "needs": [
+    "film:cut"
+   ],
+   "fit": "Florida festival with a later deadline, useful if your cut isn’t locked before January.",
+   "why": "Gives you a realistic second target after Miami: more time to finish properly.",
+   "confidence": "Final deadline from the festival’s FilmFreeway listing. Fee not checked.",
+   "sources": [
+    {
+     "n": "FilmFreeway · Vero Beach Film Festival",
+     "u": "https://filmfreeway.com/festivals/7455"
+    }
+   ],
+   "action": {
+    "label": "Open the submission page",
+    "u": "https://filmfreeway.com/festivals/7455",
+    "kind": "submit"
+   },
+   "category": "festival",
+   "confidence_level": "listed",
+   "region": "miami"
+  },
+  {
+   "id": "sarasota-2027",
+   "type": "festival",
+   "goals": [
+    "film"
+   ],
+   "title": "Sarasota Film Festival 2027 (29th) · deadline not published",
+   "org": "Sarasota Film Festival",
+   "where": "Sarasota, FL · usually April",
+   "deadlines": [],
+   "watch": true,
+   "needs": [
+    "film:cut"
+   ],
+   "fit": "The listing says films must be available to screen by March 1, 2027.",
+   "why": "Another Florida option for spring 2027. Worth watching, not acting on yet.",
+   "confidence": "No 2027 submission deadline was published when checked. Don’t plan around a date until it’s posted.",
+   "sources": [
+    {
+     "n": "FilmFreeway · Sarasota Film Festival",
+     "u": "https://filmfreeway.com/Sarasotafilmfestival"
+    }
+   ],
+   "action": {
+    "label": "Check the listing",
+    "u": "https://filmfreeway.com/Sarasotafilmfestival",
+    "kind": "open"
+   },
+   "category": "festival",
+   "confidence_level": "listed",
+   "region": "miami"
+  },
+  {
+   "id": "oolite-cinematic-2028",
+   "type": "funding",
+   "goals": [
+    "film"
+   ],
+   "title": "Oolite Arts Cinematic Residency · $50,000 production grant",
+   "org": "Oolite Arts",
+   "where": "Miami Beach",
+   "deadlines": [],
+   "watch": true,
+   "expected": "June–July 2027 (the 2027 cycle ran June 1 – July 31, 2026; next cycle not announced)",
+   "needs": [
+    "film:cut"
+   ],
+   "fit": "For first-time feature filmmakers who live in South Florida, are 21+, and have completed a short film in a key creative role.",
+   "why": "Finishing your short is the entry ticket: a completed short is an eligibility requirement for a $50K feature grant in your own city.",
+   "confidence": "Program details from Oolite’s Submittable page. The next cycle’s dates are an expectation from past timing, not an announcement.",
+   "sources": [
+    {
+     "n": "Oolite Arts · Submittable",
+     "u": "https://oolitearts.submittable.com/submit/356110/2027-oolite-arts-cinematic-residency-program"
+    },
+    {
+     "n": "Palm Beach Film · residency announcement",
+     "u": "https://www.pbfilm.com/news/2027-oolite-arts-cinematic-residency-presents-50k-opportunity"
+    }
+   ],
+   "action": {
+    "label": "Read the eligibility rules",
+    "u": "https://oolitearts.submittable.com/submit/356110/2027-oolite-arts-cinematic-residency-program",
+    "kind": "open"
+   },
+   "category": "grant",
+   "confidence_level": "listed",
+   "region": "miami"
+  },
+  {
+   "id": "score-miamidade",
+   "type": "mentoring",
+   "goals": [
+    "business"
+   ],
+   "title": "Free business mentor · SCORE Miami-Dade",
+   "org": "SCORE Miami-Dade (SBA resource partner)",
+   "where": "Online or in Miami",
+   "deadlines": [],
+   "rolling": true,
+   "cost": "Free mentoring",
+   "fit": "Any stage. Mentoring is free for the life of your business; workshops are free or low-cost.",
+   "why": "A free mentor can check your product choice and eBay pricing before you spend money on inventory.",
+   "confidence": "From SCORE Miami-Dade’s own site. Workshop dates change; check the events page.",
+   "sources": [
+    {
+     "n": "SCORE Miami-Dade",
+     "u": "https://miamidade.score.org/"
+    }
+   ],
+   "action": {
+    "label": "Request a mentor",
+    "u": "https://miamidade.score.org/",
+    "kind": "contact"
+   },
+   "category": "program",
+   "confidence_level": "confirmed",
+   "price": 0,
+   "online": true,
+   "region": "miami"
+  },
+  {
+   "id": "ideacenter-buildup",
+   "type": "program",
+   "goals": [
+    "business"
+   ],
+   "title": "Build Up · free early-stage founder program",
+   "org": "The Idea Center at Miami Dade College",
+   "where": "Miami",
+   "deadlines": [],
+   "rolling": true,
+   "cost": "Free",
+   "fit": "Early-stage founders in Miami-Dade: six-week bootcamp, then a year of mentorship.",
+   "why": "Structure and mentors for the stage you’re at: turning a first product into a real business.",
+   "confidence": "Program description from the Idea Center’s site. The next cohort’s dates weren’t listed when checked.",
+   "sources": [
+    {
+     "n": "The Idea Center · Build Up",
+     "u": "https://theideacenter.co/programs/build-up/"
+    }
+   ],
+   "action": {
+    "label": "See the next cohort",
+    "u": "https://theideacenter.co/programs/build-up/",
+    "kind": "apply"
+   },
+   "category": "program",
+   "confidence_level": "listed",
+   "price": 0,
+   "region": "miami"
+  },
+  {
+   "id": "ebay-upandrunning-2027",
+   "type": "funding",
+   "goals": [
+    "business"
+   ],
+   "title": "eBay Up & Running Grant · 2027 round not announced",
+   "org": "eBay (with Hello Alice)",
+   "where": "Online · US sellers",
+   "deadlines": [],
+   "watch": true,
+   "expected": "Not announced. One tracker estimates around May 2027, based on past rounds.",
+   "needs": [
+    "business:list"
+   ],
+   "fit": "Past rounds were for active US eBay sellers in good standing; the 2026 round was restructured, so terms may change.",
+   "why": "Your first live listing is what makes you an eBay seller, which past rounds required.",
+   "confidence": "No official 2027 dates. The May estimate is a third-party guess, shown only so you know when to look.",
+   "sources": [
+    {
+     "n": "Nav · small business grants",
+     "u": "https://www.nav.com/resource/small-business-grants/"
+    },
+    {
+     "n": "Winagrant · estimate",
+     "u": "https://winagrant.com/grants/program/ebay-up-running-grants"
+    }
+   ],
+   "action": {
+    "label": "Read about past rounds",
+    "u": "https://www.nav.com/resource/small-business-grants/",
+    "kind": "apply"
+   },
+   "category": "grant",
+   "confidence_level": "listed",
+   "online": true,
+   "region": "miami"
+  },
+  {
+   "id": "fliff-2027",
+   "type": "festival",
+   "goals": [
+    "film"
+   ],
+   "title": "Fort Lauderdale International Film Festival 2027",
+   "org": "FLIFF",
+   "where": "Fort Lauderdale · Feb 19–27, 2027",
+   "deadlines": [
+    {
+     "d": "2026-12-01",
+     "label": "Late deadline",
+     "fee": "unknown"
+    }
+   ],
+   "needs": [
+    "film:cut"
+   ],
+   "why": "Kept on file: deadline passed. SANMODE hides it automatically.",
+   "confidence": "From the festival’s FilmFreeway listing.",
+   "sources": [
+    {
+     "n": "FilmFreeway · FLIFF",
+     "u": "https://filmfreeway.com/FortLauderdaleInternationalFilmFestival"
+    }
+   ],
+   "action": {
+    "label": "Open listing",
+    "u": "https://filmfreeway.com/FortLauderdaleInternationalFilmFestival",
+    "kind": "submit"
+   },
+   "category": "festival",
+   "confidence_level": "listed",
+   "region": "miami"
+  },
+  {
+   "id": "floridaff-2027",
+   "type": "festival",
+   "goals": [
+    "film"
+   ],
+   "title": "Florida Film Festival 2027",
+   "org": "Enzian · Florida Film Festival",
+   "where": "Maitland (Orlando) · April 9–18, 2027",
+   "deadlines": [
+    {
+     "d": "2026-12-09",
+     "label": "Extended late deadline",
+     "fee": "unknown"
+    }
+   ],
+   "needs": [
+    "film:cut"
+   ],
+   "why": "Kept on file: deadline passed. SANMODE hides it automatically.",
+   "confidence": "From the festival’s FilmFreeway listing.",
+   "sources": [
+    {
+     "n": "FilmFreeway · Florida Film Festival",
+     "u": "https://filmfreeway.com/FloridaFilmFestival"
+    }
+   ],
+   "action": {
+    "label": "Open listing",
+    "u": "https://filmfreeway.com/FloridaFilmFestival",
+    "kind": "submit"
+   },
+   "category": "festival",
+   "confidence_level": "listed",
+   "region": "miami"
+  },
+  {
+   "id": "score-clarity-2027-01-07",
+   "type": "workshop",
+   "category": "workshop",
+   "goals": [
+    "business"
+   ],
+   "region": "miami",
+   "title": "Clarity Before Action · free SCORE Miami-Dade workshop",
+   "org": "SCORE Miami-Dade",
+   "where": "Online · live, 1 hour",
+   "online": true,
+   "date": "2027-01-07",
+   "time": "18:00",
+   "price": 0,
+   "cost": "Free",
+   "deadlines": [],
+   "fit": "For owners in their first years of business: setting priorities and getting unstuck.",
+   "why": "A free hour with SCORE on deciding what to do first. Useful before you list or launch, and SCORE can pair you with a free mentor afterwards.",
+   "confidence": "Listed on SCORE’s Miami-Dade page (found Dec 14, 2026). Register on the page; the date and time come from that listing.",
+   "confidence_level": "listed",
+   "sources": [
+    {
+     "n": "SCORE Miami-Dade · Clarity Before Action",
+     "u": "https://www.score.org/fl/miami-dade-puerto-rico/business-education/clarity-before-action-how-to-overcome-procrastination-and-move-your-business-fo/"
+    }
+   ],
+   "action": {
+    "label": "Register (free)",
+    "u": "https://www.score.org/fl/miami-dade-puerto-rico/business-education/clarity-before-action-how-to-overcome-procrastination-and-move-your-business-fo/",
+    "kind": "register"
+   }
+  },
+  {
+   "id": "mdc-scholarships-2027",
+   "type": "scholarship",
+   "category": "scholarship",
+   "goals": [
+    "career",
+    "skill"
+   ],
+   "region": "miami",
+   "title": "MDC scholarship application · 2027 cycle",
+   "org": "Miami Dade College",
+   "where": "Online application",
+   "online": true,
+   "price": 0,
+   "cost": "Free to apply",
+   "deadlines": [
+    {
+     "d": "2027-01-06",
+     "label": "Application opens",
+     "fee": "none"
+    },
+    {
+     "d": "2027-05-01",
+     "label": "Application deadline",
+     "fee": "none"
+    }
+   ],
+   "eligibility": {
+    "student": true,
+    "note": "Currently enrolled MDC students; FAFSA required for MAGIC program scholarships."
+   },
+   "fit": "One MDC application matches you with 300+ scholarships.",
+   "why": "One application, many possible awards. It opens January 6 and closes May 1, 2027, so there is time to do it well.",
+   "confidence": "Dates from MDC’s MAGIC scholarships page; the general MDC page still showed last cycle’s dates on Dec 14, 2026. Confirm on mdc.edu when it opens.",
+   "confidence_level": "listed",
+   "sources": [
+    {
+     "n": "MDC MAGIC · Scholarships",
+     "u": "https://magic.mdc.edu/scholarships-and-career/"
+    },
+    {
+     "n": "MDC Financial Aid · Scholarships",
+     "u": "https://www.mdc.edu/financialaid/scholarships/"
+    }
+   ],
+   "action": {
+    "label": "Open MDC scholarships",
+    "u": "https://www.mdc.edu/financialaid/scholarships/",
+    "kind": "apply"
+   }
+  },
+  {
+   "id": "mdca-art-grant-spring-2027",
+   "type": "funding",
+   "category": "grant",
+   "goals": [
+    "film"
+   ],
+   "region": "miami",
+   "title": "Artist Access (ART) grant · spring 2027 cycle",
+   "org": "Miami-Dade County Department of Cultural Affairs",
+   "where": "Miami-Dade County",
+   "price": 0,
+   "cost": "Free to apply",
+   "deadlines": [
+    {
+     "d": "2027-04-26",
+     "label": "Spring cycle closes",
+     "fee": "none"
+    }
+   ],
+   "eligibility": {
+    "resident": "miami",
+    "note": "Practicing professional artists living in Miami-Dade, any discipline. A pre-application staff consultation is required. Past awardees wait one year."
+   },
+   "fit": "Small project grants for individual artists in any medium, film included.",
+   "why": "County money for a working artist’s project. The required staff consultation is the first concrete step and costs nothing.",
+   "confidence": "From the Department of Cultural Affairs program page as found Dec 14, 2026.",
+   "confidence_level": "listed",
+   "sources": [
+    {
+     "n": "Miami-Dade Arts · Artist Access (ART) Grants",
+     "u": "https://miamidadearts.org/artist-access-art-grants-program"
+    }
+   ],
+   "action": {
+    "label": "Book the staff consultation",
+    "u": "https://miamidadearts.org/artist-access-art-grants-program",
+    "kind": "contact"
+   }
+  },
+  {
+   "id": "sib-fullmoon-yoga-2026-12",
+   "type": "event",
+   "category": "experience",
+   "goals": [
+    "fitness"
+   ],
+   "region": "miami",
+   "title": "Full Moon Beach Yoga · Samson Oceanfront Park",
+   "org": "City of Sunny Isles Beach (recurring)",
+   "where": "Samson Oceanfront Park, 17425 Collins Ave",
+   "loc": {
+    "n": "Samson Oceanfront Park",
+    "s": "17425 Collins Ave, Sunny Isles Beach",
+    "x": -80.12089,
+    "y": 25.93753
+   },
+   "date": "2026-12-23",
+   "time": "17:30",
+   "price": 0,
+   "cost": "Free",
+   "deadlines": [],
+   "fit": "All levels; bring a mat or towel. The city usually asks you to register online.",
+   "why": "A free outdoor class minutes from you, and a low-effort way to train with other people.",
+   "confidence": "The Dec 23 time comes from third-party listings (Eventbrite, Venunite), not the city calendar. Check sibfl.gov events before you go.",
+   "confidence_level": "unconfirmed",
+   "sources": [
+    {
+     "n": "Venunite · Full Moon Beach Yoga, Samson Oceanfront Park",
+     "u": "https://venunite.com/events/full-moon-beach-yoga"
+    },
+    {
+     "n": "City of Sunny Isles Beach · Event calendar",
+     "u": "https://www.sibfl.gov/Parks-Recreation/Events/Event-Calendar"
+    }
+   ],
+   "action": {
+    "label": "Check the city calendar",
+    "u": "https://www.sibfl.gov/Parks-Recreation/Events/Event-Calendar",
+    "kind": "navigate"
+   }
+  },
+  {
+   "id": "mdpl-aventura-programs",
+   "type": "program",
+   "category": "workshop",
+   "goals": [
+    "reading",
+    "skill"
+   ],
+   "region": "miami",
+   "title": "Free programs at Northeast Dade–Aventura Library",
+   "org": "Miami-Dade Public Library System",
+   "where": "2930 NE 199th St, Aventura · 305-931-5512",
+   "loc": {
+    "n": "Northeast Dade–Aventura Branch Library",
+    "s": "2930 NE 199th St, Aventura",
+    "x": -80.14257,
+    "y": 25.96049
+   },
+   "rolling": true,
+   "price": 0,
+   "cost": "Free (many need registration)",
+   "deadlines": [],
+   "fit": "Book groups, technology classes, English conversation, homework help.",
+   "why": "Your nearest big library runs free classes and reading groups. Check this month’s calendar and pick one.",
+   "confidence": "Program types are from past branch event pages; this month’s dates were not checked. See mdpls.org.",
+   "confidence_level": "listed",
+   "sources": [
+    {
+     "n": "Miami-Dade Public Library · events",
+     "u": "https://mdpls.org/event/12212186"
+    }
+   ],
+   "action": {
+    "label": "See branch events",
+    "u": "https://mdpls.org/",
+    "kind": "open"
+   }
+  },
+  {
+   "id": "careersource-sfl-fairs",
+   "type": "career",
+   "category": "career",
+   "goals": [
+    "career"
+   ],
+   "region": "miami",
+   "title": "CareerSource South Florida · hiring events",
+   "org": "CareerSource South Florida",
+   "where": "Miami-Dade career centers",
+   "watch": true,
+   "price": 0,
+   "cost": "Free",
+   "deadlines": [],
+   "expected": "announced a few weeks ahead",
+   "fit": "Public job fairs and recruitment events; past fairs were held with Miami Dade College.",
+   "why": "Free hiring events with employers in the room. No January 2027 fair was announced on Dec 14, 2026; SANMODE watches for the next one.",
+   "confidence": "No upcoming date was posted when checked.",
+   "confidence_level": "listed",
+   "sources": [
+    {
+     "n": "CareerSource South Florida · news",
+     "u": "https://www.careersourcesfl.com/news"
+    }
+   ],
+   "action": {
+    "label": "Open CareerSource news",
+    "u": "https://www.careersourcesfl.com/news",
+    "kind": "open"
+   }
+  }
+ ],
+ "origin": "seed"
+}
