@@ -3,7 +3,7 @@
 // or it's the thing this city is famous for. No filler: if nothing clears that bar, the card says so.
 import { S, day, km, driveMin } from './store.js';
 import { districtAt, dname, miniSpec } from './world.js';
-import { campaignOf } from './campaigns.js';
+import { campaignsOf } from './campaigns.js';
 
 export let SCOUT = [];
 export async function loadScout() {
@@ -68,7 +68,7 @@ export const isLive = (m, now = new Date()) => !m.win || m.win.always || (now >=
 
 /* ---------- the picks ---------- */
 export function moves(me, now = new Date()) {
-  const cp = campaignOf(S), t = day(now), out = [], likes = new Set([...S.interests, ...(cp ? cp.i : [])]), range = S.range || 35;
+  const cps = campaignsOf(S), t = day(now), out = [], likes = new Set([...S.interests, ...cps.flatMap(c => c.i)]), range = S.range || 35;
   const g = gymState(now);
   if (g && !g.done) out.push({
     id: 'gym:' + t, kind: 'gym', ...KIND.gym, k: g.open ? 'Gym window · ' + fmtLeft(g.left) + ' left' : 'Gym window opens ' + g.s + ':00',
@@ -78,7 +78,8 @@ export function moves(me, now = new Date()) {
   const sc = [];
   for (const it of SCOUT) {
     const K = KIND[it.kind]; if (!K) continue;
-    if (cp && !(it.cp || []).some(x => cp.tags.includes(x))) continue;   // only missions for the character you're playing
+    const cp = cps.find(c => (it.cp || []).some(x => c.tags.includes(x)));
+    if (cps.length && !cp) continue;   // only missions for the characters you're playing
     const d = km(me, it); if (driveMin(d) > range) continue;
     const w = windows(it, now).find(w => !S.done['scout:' + it.id + ':' + w.key]); if (!w) continue;
     const id = 'scout:' + it.id + ':' + w.key; if (S.skip[id] === t) continue;
@@ -89,12 +90,12 @@ export function moves(me, now = new Date()) {
     else s += live ? 30 : hrs < 3 ? 22 : hrs < 24 ? 14 : hrs < 72 ? 8 : 3;
     if (!likes.size) s += { run: 3, launch: 3, event: 3, iconic: 2 }[it.kind] || 0;
     const f = districtAt(it.x, it.y);
-    sc.push({ s, m: { id, kind: it.kind, ...K, k: it.kk || K.k, t: it.t, h: it.h, w: it.w, x: it.x, y: it.y, p: it.p, r: it.r,
+    sc.push({ s, m: { id, kind: it.kind, ...K, ...(cp ? { c: cp.c, ic: cp.ic, cp: cp.id } : {}), k: (cp ? cp.short + ' · ' : '') + (it.kk || K.k), t: it.t, h: it.h, w: it.w, x: it.x, y: it.y, p: it.p, r: it.r,
       src: it.src, st: it.st, need: it.need, label: it.label, win: w, soon: !live, did: f && f.id } });
   }
   sc.sort((a, b) => b.s - a.s);
-  const per = {}, picked = new Set();
-  for (const { m } of sc) { if (out.length >= 3) break; if ((per[m.kind] = (per[m.kind] || 0) + 1) > 1) continue; out.push(m); picked.add(m.id); }
+  const per = {}, picked = new Set();   // first pass: one per campaign (or per type), so every character gets a turn
+  for (const { m } of sc) { if (out.length >= 3) break; const key = m.cp || m.kind; if ((per[key] = (per[key] || 0) + 1) > 1) continue; out.push(m); picked.add(m.id); }
   for (const { m } of sc) { if (out.length >= 3) break; if (!picked.has(m.id)) out.push(m); }  // fill if one type dominates
   return out;
 }

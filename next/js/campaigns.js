@@ -26,13 +26,22 @@ export const MORE = [
   ['Car enthusiast', 'car', ['founder']], ['Investor', 'chart', ['founder']], ['Gamer', 'controller', ['founder']],
   ['Writer', 'pen', ['artist', 'filmmaker']], ['Comedian', 'mic', ['musician', 'filmmaker']], ['Designer', 'art', ['artist', 'fashion']],
 ];
+// Character progression: you start with one campaign; passing missions opens more slots (max 4).
+export const SLOTS = [0, 3, 8, 15];
+export const passed = S => Object.keys(S.done).filter(k => /^(scout|gym|mini|x):/.test(k)).length;
+export const slotsOpen = S => SLOTS.filter(n => passed(S) >= n).length;
+export function picks(S) {              // saved campaigns, migrating the single-campaign save
+  if (!S.campaigns) S.campaigns = S.campaign ? [S.campaign] : [];
+  return S.campaigns;
+}
 // What a saved campaign means for mission matching: its own id plus any campaigns it borrows from
-export function campaignOf(S) {
-  const c = S.campaign; if (!c) return null;
+export function resolve(c) {
   const main = CAMPAIGNS.find(x => x.id === c.id);
-  if (main) return { ...main, tags: [main.id] };
+  if (main) return { ...main, short: main.n.replace(/^The /, ''), tags: [main.id] };
   const more = MORE.find(x => x[0] === c.n);
   const base = more ? more[2] : [];
-  return { id: c.id, n: 'The ' + c.n, tag: c.custom ? 'Your own campaign.' : 'Custom campaign.', c: '#ffd23f', ic: more ? more[1] : 'spark',
+  return { id: c.id, n: 'The ' + c.n, short: c.n, tag: c.custom ? 'Your own campaign.' : 'Custom campaign.', c: '#ffd23f', ic: more ? more[1] : 'spark',
     i: base.flatMap(b => (CAMPAIGNS.find(x => x.id === b) || { i: [] }).i), m: [], tags: [c.id, ...base] };
 }
+export const campaignsOf = S => picks(S).map(resolve);
+export const campaignOf = S => campaignsOf(S)[0] || null;

@@ -1,6 +1,6 @@
 import { S, save, reset, day, km, fmtKm, walkMin, howFar, esc } from './store.js';
 import { icon } from './icons.js';
-import { CAMPAIGNS, MORE, campaignOf } from './campaigns.js';
+import { CAMPAIGNS, MORE, SLOTS, campaignOf, campaignsOf, picks, resolve, passed, slotsOpen } from './campaigns.js';
 import { loadWorld, addLayers, DIST, districtAt, isUnlocked, unlock, dname, center, minisFor, miniSpec, setTarget, unlockedCount, ANCH, byId } from './world.js';
 import { loadScout, moves, exploreMove, gymState, WIN, timing, KIND } from './director.js';
 
@@ -51,7 +51,7 @@ async function boot() {
     tick(); render();
     if (intro) setTimeout(() => map.flyTo({ center: [me.x, me.y], zoom: 14.3, pitch: 50, bearing: -18, duration: 4200, curve: 1.6, essential: true }), 600);
     if (!S.onboarded) setTimeout(onboarding, intro ? 4400 : 0);
-    else if (!S.campaign) setTimeout(() => chooseCampaign(() => toast(campaignOf(S).n + ' · campaign started')), intro ? 4400 : 400);
+    else if (!picks(S).length) setTimeout(() => chooseCampaign(() => toast(campaignOf(S).n + ' · campaign started')), intro ? 4400 : 400);
   });
   map.on('zoom', () => { const z = map.getZoom(); document.body.classList.toggle('far', z < 13); document.body.classList.toggle('space', z < 6); document.body.classList.toggle('mid', z < 11); });
   startGps();
@@ -71,7 +71,7 @@ function tick() {
   list = moves(me);
   const ids = list.map(m => m.id).join();
   if (ids !== lastIds) { lastIds = ids; if (sel >= list.length) sel = 0; drawPins(); }
-  arrival(); refreshMinis();
+  arrival(); refreshMinis(); slotCheck();
   route(); render();
 }
 const cur = () => focus && focus.kind === 'mini' ? focus : list[sel];
@@ -92,6 +92,12 @@ function arrival() {
       const L = S.minis[f.id], n = L.filter(z => S.done['mini:' + f.id + ':' + z.n]).length;
       toast('Found ' + s.n + ' · ' + n + '/' + L.length + ' in ' + dname(f)); drawPins(); }
   }
+}
+function slotCheck() {
+  const o = slotsOpen(S); if (S.slotsSeen == null) { S.slotsSeen = o; save(); return; }
+  if (o <= S.slotsSeen) return; S.slotsSeen = o; save();
+  setTimeout(() => { const u = $('#unlock'); u.innerHTML = '<div><small>CHARACTER PROGRESSION</small><b>New campaign slot</b><em>Slot ' + o + ' of 4 · add another character</em></div>'; u.hidden = false; buzz([30, 60, 30]);
+    setTimeout(() => { u.hidden = true; if (picks(S).length < o) chooseCampaign(() => toast(resolve(picks(S)[picks(S).length - 1]).n + ' added'), true, picks(S).length); }, 2700); }, 3200);
 }
 function complete(m) {
   S.done[m.id] = Date.now(); S.visits.push({ id: m.id, n: m.p, x: m.x, y: m.y, at: Date.now() });
@@ -219,14 +225,16 @@ function rangeSheet(after) {
 }
 
 /* ---------------- campaign select (character select) ---------------- */
-function chooseCampaign(after, canClose) {
-  const box = $('#select'); let pick = S.campaign && CAMPAIGNS.find(c => c.id === S.campaign.id) ? S.campaign.id : CAMPAIGNS[0].id, custom = S.campaign && !CAMPAIGNS.some(c => c.id === S.campaign.id) ? S.campaign : null;
+function chooseCampaign(after, canClose, slot = 0) {
+  const P = picks(S), cur = P[slot], taken = new Set(P.filter((_, i) => i !== slot).map(c => c.id));
+  const box = $('#select'), LIST = CAMPAIGNS.filter(c => !taken.has(c.id));
+  let pick = cur && LIST.find(c => c.id === cur.id) ? cur.id : LIST[0].id, custom = cur && !CAMPAIGNS.some(c => c.id === cur.id) ? cur : null;
   const card = c => '<article class="cc" data-id="' + c.id + '" style="--c:' + c.c + '"><div class="art">' + icon(c.ic) + '</div><small>Campaign</small><h2>' + esc(c.n) + '</h2><p>' + esc(c.tag) + '</p>' +
     '<ul>' + c.m.map(x => '<li>' + icon('spark') + esc(x) + '</li>').join('') + '</ul></article>';
   const other = '<article class="cc other" data-id="other" style="--c:#ffd23f"><div class="art">' + icon('search') + '</div><small>Not listed?</small><h2>Something else</h2>' +
     '<input id="cq" type="search" placeholder="Search: DJ, chef, photographer…" autocomplete="off" aria-label="Search campaigns"><div class="res"></div></article>';
-  box.innerHTML = '<header><span>Choose your campaign</span>' + (canClose ? '<button class="x" data-a="close" aria-label="Close">×</button>' : '') + '</header>' +
-    '<div class="rail">' + CAMPAIGNS.map(card).join('') + other + '</div><div class="pips">' + [...CAMPAIGNS, 0].map((_, i) => '<b></b>').join('') + '</div>' +
+  box.innerHTML = '<header><span>' + (slot ? 'Campaign slot ' + (slot + 1) : 'Choose your campaign') + '</span>' + (canClose ? '<button class="x" data-a="close" aria-label="Close">×</button>' : '') + '</header>' +
+    '<div class="rail">' + LIST.map(card).join('') + other + '</div><div class="pips">' + [...LIST, 0].map((_, i) => '<b></b>').join('') + '</div>' +
     '<button class="btn go play" data-a="play"></button>';
   box.hidden = false;
   const rail = box.querySelector('.rail'), cards = [...rail.children], play = box.querySelector('.play'), pips = [...box.querySelectorAll('.pips b')];
@@ -250,7 +258,7 @@ function chooseCampaign(after, canClose) {
   box.onclick = e => { const a = e.target.closest('[data-a]'); if (!a) return;
     if (a.dataset.a === 'close') { box.hidden = true; return; }
     if (a.dataset.a === 'play' && !a.disabled) { const onOther = cards.find(x => x.classList.contains('on')).dataset.id === 'other';
-      S.campaign = onOther ? custom : { id: pick }; save(); buzz(20); box.hidden = true; lastIds = ''; tick(); after && after(); } };
+      P[slot] = onOther ? custom : { id: pick }; S.campaigns = P.filter(Boolean); delete S.campaign; save(); buzz(20); box.hidden = true; lastIds = ''; tick(); after && after(); } };
 }
 let GYMS = null;
 async function gymSheet(after) {
@@ -272,20 +280,26 @@ function workoutSheet() {
   draw();
 }
 function profile() {
-  const cp = campaignOf(S);
+  const CS = campaignsOf(S), pc = passed(S), open = slotsOpen(S);
   const wk = S.logs.filter(l => Date.now() - l.at < 7 * 864e5).length, spots = S.visits.filter(v => v.id.startsWith('mini:')).length;
   const U = Object.keys(S.unlocked).map(byId).filter(Boolean);
-  sheet('<h2>' + esc(cp ? cp.n : 'You') + '</h2><div class="stats"><div class="stat"><b>' + U.length + '</b><small>districts</small></div><div class="stat"><b>' + spots + '</b><small>spots found</small></div><div class="stat"><b>' + wk + '</b><small>workouts this week</small></div></div>' +
+  sheet('<h2>' + (CS.length ? CS.map(c => '<span style="color:' + c.c + '">' + esc(c.short) + '</span>').join(' · ') : 'You') + '</h2><div class="stats"><div class="stat"><b>' + U.length + '</b><small>districts</small></div><div class="stat"><b>' + spots + '</b><small>spots found</small></div><div class="stat"><b>' + wk + '</b><small>workouts this week</small></div></div>' +
+    '<h3>Campaigns · ' + pc + ' missions passed</h3><div class="list">' + SLOTS.map((need, i) => {
+      const c = CS[i];
+      if (c) return '<button class="li" data-a="slot" data-i="' + i + '"><span class="ic" style="color:' + c.c + ';background:' + c.c + '22">' + icon(c.ic) + '</span><span><b>' + esc(c.n) + '</b><small>Slot ' + (i + 1) + ' · tap to swap</small></span></button>';
+      if (i < open) return '<button class="li" data-a="slot" data-i="' + CS.length + '"><span class="ic">' + icon('spark') + '</span><span><b>Add a campaign</b><small>Slot ' + (i + 1) + ' is open</small></span></button>';
+      return '<div class="li locked"><span class="ic">' + icon('lock') + '</span><span><b>Slot ' + (i + 1) + ' locked</b><small>Pass ' + need + ' missions to unlock · ' + Math.min(pc, need) + '/' + need + '</small></span><span class="bar"><i style="width:' + Math.round(Math.min(pc, need) / need * 100) + '%"></i></span></div>';
+    }).join('') + '</div>' +
     '<h3>Friends</h3><p class="note">Friends on your map, and seeing where they’re heading, switch on once accounts are connected.</p>' +
     '<h3>Unlocked</h3><div class="list">' + (U.length ? U.map(f => { const L = S.minis[f.id] || []; return '<button class="li" data-a="d" data-d="' + f.id + '"><span class="ic">' + icon('map') + '</span><span><b>' + esc(dname(f)) + '</b><small>' + L.filter(s => S.done['mini:' + f.id + ':' + s.n]).length + '/' + L.length + ' spots found</small></span></button>'; }).join('') : '<p class="note">None yet. Your first move unlocks one.</p>') + '</div>' +
-    '<h3>Settings</h3><div class="list"><button class="li" data-a="camp"><span class="ic">' + icon(cp ? cp.ic : 'spark') + '</span><span><b>Campaign · ' + esc(cp ? cp.n : 'None') + '</b><small>Switch character</small></span></button>' +
+    '<h3>Settings</h3><div class="list">' +
     '<button class="li" data-a="int"><span class="ic">' + icon('car') + '</span><span><b>Range</b><small>' + (RANGES.find(r => r[0] === (S.range || 35)) || [0, '30 min'])[1] + ' drive</small></span></button>' +
     '<button class="li" data-a="gym"><span class="ic">' + icon('gym') + '</span><span><b>Gym & window</b><small>' + esc(S.gym ? S.gym.n + ' · ' + S.win : 'Not set') + '</small></span></button>' +
     '<button class="li" data-a="reset"><span class="ic">' + icon('reset') + '</span><span><b>Start over</b><small>Clears everything on this device</small></span></button></div>' +
     '<p class="note">Places: © OpenStreetMap contributors. Districts: City of Miami GIS, Miami-Dade County GIS.</p>',
     (a, b) => {
       if (a === 'd') { closeSheet(); const f = byId(b.dataset.d); map.fitBounds([[f.bb[0], f.bb[1]], [f.bb[2], f.bb[3]]], { padding: 80 }); showDistrict(f); }
-      else if (a === 'camp') { closeSheet(); chooseCampaign(null, true); }
+      else if (a === 'slot') { closeSheet(); const i = +b.dataset.i; chooseCampaign(() => toast(resolve(picks(S)[i]).n + (i ? ' added' : ' · campaign set')), true, i); }
       else if (a === 'int') { rangeSheet(() => { closeSheet(); lastIds = ''; tick(); }); }
       else if (a === 'gym') gymSheet(() => { closeSheet(); lastIds = ''; tick(); });
       else if (a === 'reset') { if (confirm('Start over? This clears your districts and progress on this device.')) reset(); }
