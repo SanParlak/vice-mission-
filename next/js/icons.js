@@ -1,5 +1,15 @@
 // One drawn icon set for the whole app (no emoji). 24×24 line icons, coloured by CSS.
 const P = {
+  glove: '<path d="M7 10V7a4 4 0 0 1 4-4h3a5 5 0 0 1 5 5v5a5 5 0 0 1-5 5h-5a2 2 0 0 1-2-2zM7 13H5.5A2.5 2.5 0 0 1 3 10.5v0A2.5 2.5 0 0 1 5.5 8H7M8 18v3h9v-3M11 9h5"/>',
+  hanger: '<path d="M12 7a2 2 0 1 1 2-2M12 7v2L3 16a1 1 0 0 0 .6 1.8h16.8A1 1 0 0 0 21 16l-9-7"/>',
+  briefcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',
+  camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  controller: '<path d="M7 8h10a4 4 0 0 1 4 4l1 4a2.5 2.5 0 0 1-4.4 2L15.5 16h-7L6.4 18A2.5 2.5 0 0 1 2 16l1-4a4 4 0 0 1 4-4zM8 11v3M6.5 12.5h3M15.5 12h.01M17.5 14h.01"/>',
+  pen: '<path d="M4 20l4-1L19 8a2.1 2.1 0 0 0-3-3L5 16zM14 7l3 3"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/>',
+  chart: '<path d="M4 20V4M4 20h16M8 16l4-5 3 3 5-6"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   run: '<circle cx="14.5" cy="4.5" r="2"/><path d="M8.5 21l3-5.5 3 2.5v4.5M6.5 11.5l3.5-3.5 4 1 2.5 3.5 3 .5M10 8l2 7.5"/>',
   launch: '<path d="M14.5 4.5c3-1 5-.5 5-.5s.5 2-.5 5l-6 6-4.5-4.5z"/><path d="M9 10.5l-3.5-.5L4 12l4 1.5M13.5 15l.5 3.5-2 1.5-1.5-4M5 19c.8-2.4 1.8-3.4 3.5-4"/><circle cx="15.5" cy="8.5" r="1.2"/>',
   event: '<path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14.5 7v2M14.5 11v2M14.5 15v2"/>',

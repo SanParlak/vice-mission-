@@ -3,6 +3,56 @@
  "note": "Every item is real and sourced. Times are Miami local. When sources disagree, the card says so.",
  "items": [
   {
+   "id": "social-fight-night",
+   "kind": "event",
+   "cp": [
+    "fighter"
+   ],
+   "t": "The Social Fight Night",
+   "h": "Live pro boxing at Gulfstream Park",
+   "w": "A boxing card at the Sport of Kings Club inside Gulfstream Park, 7 PM. Get there early, watch how the fighters warm up and work the corners. Third-party listings showed tickets from about $74; check the venue before you buy.",
+   "p": "Sport of Kings Club, Gulfstream Park",
+   "x": -80.1405,
+   "y": 25.978,
+   "r": 0.4,
+   "at": "2027-01-16T19:00",
+   "end": "2027-01-16T23:30",
+   "early": 60,
+   "i": [
+    "sports",
+    "events"
+   ],
+   "st": "listed",
+   "need": "Tickets",
+   "src": "https://miamievents.org/sports/january/",
+   "kk": "Fight night"
+  },
+  {
+   "id": "kruer-perez-fn2",
+   "kind": "event",
+   "cp": [
+    "fighter"
+   ],
+   "t": "Fight Night 2: 9 MMA fights",
+   "h": "Kruer Perez Promotions, Miccosukee Casino",
+   "w": "A nine-fight MMA card in Miami, starting 8 PM. Ticket details weren't listed; check the promotion or the casino first.",
+   "p": "Miccosukee Casino & Resort",
+   "x": -80.4836,
+   "y": 25.7612,
+   "r": 0.5,
+   "at": "2027-01-09T20:00",
+   "end": "2027-01-09T23:59",
+   "early": 60,
+   "i": [
+    "sports",
+    "events"
+   ],
+   "st": "listed",
+   "need": "Tickets",
+   "src": "https://www.tapology.com/fightcenter/events/151587-fight-night-2",
+   "kk": "Fight night"
+  },
+  {
    "id": "brickell-run",
    "kind": "run",
    "t": "Brickell Run Club",
@@ -26,7 +76,11 @@
    ],
    "st": "listed",
    "need": "Free",
-   "src": "https://www.gobrightline.com/things-to-do/brickell-run-club"
+   "src": "https://www.gobrightline.com/things-to-do/brickell-run-club",
+   "cp": [
+    "athlete",
+    "fighter"
+   ]
   },
   {
    "id": "nye-bayfront",
@@ -48,7 +102,12 @@
    ],
    "st": "listed",
    "need": "Free · RSVP",
-   "src": "https://secretmiami.com/afrojack-sean-paul-mario-miami-new-years-eve-bayfront-park/"
+   "src": "https://secretmiami.com/afrojack-sean-paul-mario-miami-new-years-eve-bayfront-park/",
+   "cp": [
+    "musician",
+    "filmmaker",
+    "fashion"
+   ]
   },
   {
    "id": "orange-bowl",
@@ -69,7 +128,10 @@
    ],
    "st": "listed",
    "need": "Tickets",
-   "src": "https://www.orangebowl.org/capital-one-orange-bowl-cfp-semifinal-set-for-primetime-on-january-14-2027/"
+   "src": "https://www.orangebowl.org/capital-one-orange-bowl-cfp-semifinal-set-for-primetime-on-january-14-2027/",
+   "cp": [
+    "athlete"
+   ]
   },
   {
    "id": "tropical-5k",
@@ -91,7 +153,10 @@
    ],
    "st": "listed",
    "need": "Register",
-   "src": "https://www.themiamimarathon.com/tropical-5k/"
+   "src": "https://www.themiamimarathon.com/tropical-5k/",
+   "cp": [
+    "athlete"
+   ]
   },
   {
    "id": "marathon-cheer",
@@ -116,7 +181,11 @@
    ],
    "st": "news",
    "need": "Free to watch",
-   "src": "https://www.nbcmiami.com/news/local/the-2027-life-time-miami-marathon-and-half-is-sold-out/3841808/"
+   "src": "https://www.nbcmiami.com/news/local/the-2027-life-time-miami-marathon-and-half-is-sold-out/3841808/",
+   "cp": [
+    "athlete",
+    "filmmaker"
+   ]
   },
   {
    "id": "bal-harbour-west",
@@ -136,7 +205,10 @@
    ],
    "st": "news",
    "src": "https://www.costar.com/article/1277679032/as-sales-approach-1-billion-one-of-south-floridas-most-luxurious-shopping-malls-opens-new-wing",
-   "label": "Opened November 2026"
+   "label": "Opened November 2026",
+   "cp": [
+    "fashion"
+   ]
   },
   {
    "id": "cybercab",
@@ -155,7 +227,11 @@
    ],
    "st": "news",
    "src": "https://evwire.com/p/tesla-robotaxi-miami-launch-details",
-   "label": "Rides started Dec 10"
+   "label": "Rides started Dec 10",
+   "cp": [
+    "founder",
+    "filmmaker"
+   ]
   },
   {
    "id": "joes",
@@ -174,7 +250,10 @@
    ],
    "st": "iconic",
    "src": "https://www.miamiandbeaches.com/restaurants/restaurants-in-miami-25-years-or-older",
-   "label": "Stone crab season · Oct 15 – May 15"
+   "label": "Stone crab season · Oct 15 – May 15",
+   "cp": [
+    "foodie"
+   ]
   },
   {
    "id": "versailles",
@@ -190,7 +269,11 @@
     "food"
    ],
    "st": "iconic",
-   "src": "https://www.timeout.com/miami/restaurants/versailles"
+   "src": "https://www.timeout.com/miami/restaurants/versailles",
+   "cp": [
+    "foodie",
+    "filmmaker"
+   ]
   },
   {
    "id": "art-deco-wknd",
@@ -211,7 +294,12 @@
    ],
    "st": "listed",
    "need": "Free",
-   "src": "https://themiamiguide.com/miami-events/january/"
+   "src": "https://themiamiguide.com/miami-events/january/",
+   "cp": [
+    "artist",
+    "filmmaker",
+    "fashion"
+   ]
   },
   {
    "id": "wynwood-artwalk",
@@ -232,7 +320,12 @@
    ],
    "st": "listed",
    "need": "Free",
-   "src": "https://themiamiguide.com/miami-events/january/"
+   "src": "https://themiamiguide.com/miami-events/january/",
+   "cp": [
+    "artist",
+    "filmmaker",
+    "fashion"
+   ]
   },
   {
    "id": "wc-night-market",
@@ -253,7 +346,11 @@
    ],
    "st": "listed",
    "need": "Free",
-   "src": "https://themiamiguide.com/miami-events/january/"
+   "src": "https://themiamiguide.com/miami-events/january/",
+   "cp": [
+    "foodie",
+    "founder"
+   ]
   },
   {
    "id": "mango-strut",
@@ -274,7 +371,11 @@
    ],
    "st": "listed",
    "need": "Free",
-   "src": "https://themiamiguide.com/miami-events/january/"
+   "src": "https://themiamiguide.com/miami-events/january/",
+   "cp": [
+    "filmmaker",
+    "musician"
+   ]
   },
   {
    "id": "beaux-arts",
@@ -295,7 +396,11 @@
    ],
    "st": "listed",
    "need": "Free",
-   "src": "https://themiamiguide.com/miami-events/january/"
+   "src": "https://themiamiguide.com/miami-events/january/",
+   "cp": [
+    "artist",
+    "musician"
+   ]
   }
  ]
 }
