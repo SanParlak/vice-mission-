@@ -29,7 +29,8 @@ export const MORE = [
 // Character progression: you start with one campaign; passing missions opens more slots (max 4).
 export const SLOTS = [0, 3, 8, 15];
 export const passed = S => Object.keys(S.done).filter(k => /^(scout|gym|mini|x):/.test(k)).length;
-export const slotsOpen = S => SLOTS.filter(n => passed(S) >= n).length;
+import { TEST } from './store.js';
+export const slotsOpen = S => TEST ? 4 : SLOTS.filter(n => passed(S) >= n).length;
 export function picks(S) {              // saved campaigns, migrating the single-campaign save
   if (!S.campaigns) S.campaigns = S.campaign ? [S.campaign] : [];
   return S.campaigns;

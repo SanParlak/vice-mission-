@@ -1,4 +1,4 @@
-import { S, save, reset, day, km, fmtKm, walkMin, howFar, esc } from './store.js';
+import { S, save, reset, day, km, fmtKm, walkMin, howFar, esc, TEST as FRESH } from './store.js';
 import { icon } from './icons.js';
 import { CAMPAIGNS, MORE, SLOTS, campaignOf, campaignsOf, picks, resolve, passed, slotsOpen } from './campaigns.js';
 import { loadWorld, addLayers, DIST, districtAt, isUnlocked, unlock, dname, center, minisFor, miniSpec, setTarget, unlockedCount, ANCH, byId } from './world.js';
@@ -295,14 +295,14 @@ function profile() {
     '<h3>Settings</h3><div class="list">' +
     '<button class="li" data-a="int"><span class="ic">' + icon('car') + '</span><span><b>Range</b><small>' + (RANGES.find(r => r[0] === (S.range || 35)) || [0, '30 min'])[1] + ' drive</small></span></button>' +
     '<button class="li" data-a="gym"><span class="ic">' + icon('gym') + '</span><span><b>Gym & window</b><small>' + esc(S.gym ? S.gym.n + ' · ' + S.win : 'Not set') + '</small></span></button>' +
-    '<button class="li" data-a="reset"><span class="ic">' + icon('reset') + '</span><span><b>Start over</b><small>Clears everything on this device</small></span></button></div>' +
+    '<button class="li" data-a="reset"><span class="ic">' + icon('reset') + '</span><span><b>Start over</b><small>' + (FRESH ? 'Test mode: every launch is a new save' : 'Clears everything on this device') + '</small></span></button></div>' +
     '<p class="note">Places: © OpenStreetMap contributors. Districts: City of Miami GIS, Miami-Dade County GIS.</p>',
     (a, b) => {
       if (a === 'd') { closeSheet(); const f = byId(b.dataset.d); map.fitBounds([[f.bb[0], f.bb[1]], [f.bb[2], f.bb[3]]], { padding: 80 }); showDistrict(f); }
       else if (a === 'slot') { closeSheet(); const i = +b.dataset.i; chooseCampaign(() => toast(resolve(picks(S)[i]).n + (i ? ' added' : ' · campaign set')), true, i); }
       else if (a === 'int') { rangeSheet(() => { closeSheet(); lastIds = ''; tick(); }); }
       else if (a === 'gym') gymSheet(() => { closeSheet(); lastIds = ''; tick(); });
-      else if (a === 'reset') { if (confirm('Start over? This clears your districts and progress on this device.')) reset(); }
+      else if (a === 'reset') { if (FRESH || confirm('Start over? This clears your districts and progress on this device.')) reset(); }
     });
 }
 $('#me-btn').onclick = profile;

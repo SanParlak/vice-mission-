@@ -14,7 +14,10 @@ const fresh = () => ({
   logs: [],               // workouts {at,parts,min,gym}
   way: null,              // mission id with the waypoint set
 });
+// Test mode (while you're testing): every launch is a brand-new save, and all 4 campaign slots are open.
+export const TEST = true;
 function load() {
+  if (TEST) { localStorage.removeItem(KEY); return fresh(); }
   try { return Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch { return fresh(); }
 }
 export const S = load();
