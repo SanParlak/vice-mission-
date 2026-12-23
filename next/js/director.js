@@ -21,14 +21,11 @@ export const KIND = {
 
 export const WIN = { morning: [6, 10], midday: [11, 14], evening: [17, 21] };
 export function gymState(now = new Date()) {
-  if (!S.gym || !S.win) return null;
-  const [s, e] = WIN[S.win] || WIN.morning, h = now.getHours() + now.getMinutes() / 60;
+  if (!S.gym) return null;
   const done = S.logs.some(l => day(new Date(l.at)) === day(now));
-  if (done) return { done: true };
-  if (h < s - 1 || h >= e) return null;
-  const left = Math.max(0, (e - h) * 60);
-  return { open: h >= s, left: Math.round(left), s, e };
+  return done ? { done: true } : { open: true };
 }
+const today_ = S => S.prog.days[(S.prog.next || 0) % S.prog.days.length];
 export const fmtLeft = m => m >= 60 ? Math.floor(m / 60) + 'h' + (m % 60 >= 1 ? ' ' + Math.round(m % 60) + 'm' : '') : Math.max(1, Math.round(m)) + 'm';
 
 /* ---------- time windows ---------- */
@@ -40,7 +37,7 @@ function windows(it, now) {
   const push = (go, e, key) => out.push({ s: new Date(go - early), go, e, key });
   if (it.rec) {
     for (let i = -1; i <= 14; i++) { const d = new Date(now); d.setDate(d.getDate() + i);
-      if (it.rec.dow.includes(d.getDay())) { const go = at(d, it.rec.at); push(go, new Date(+go + it.rec.dur * 6e4), day(d)); } }
+      for (const r of [].concat(it.rec)) if (r.dow.includes(d.getDay())) { const go = at(d, r.at); push(go, new Date(+go + r.dur * 6e4), day(d)); } }
   } else if (it.at) {
     push(new Date(it.at), new Date(it.end || +new Date(it.at) + 3 * 36e5), 'x');
   } else if (it.from) {           // multi-day: open for the whole span (optionally only between hrs)
@@ -69,12 +66,12 @@ export const isLive = (m, now = new Date()) => !m.win || m.win.always || (now >=
 /* ---------- the picks ---------- */
 export function moves(me, now = new Date()) {
   const cps = campaignsOf(S), t = day(now), out = [], likes = new Set([...S.interests, ...cps.flatMap(c => c.i)]), range = S.range || 35;
-  const g = gymState(now);
-  if (g && !g.done) out.push({
-    id: 'gym:' + t, kind: 'gym', ...KIND.gym, k: g.open ? 'Gym window · ' + fmtLeft(g.left) + ' left' : 'Gym window opens ' + g.s + ':00',
-    t: 'Train at ' + S.gym.n, h: (S.prog ? 'Today: ' + S.prog.days[(S.prog.next || 0) % S.prog.days.length].n + ' · ' : '') + (g.open ? 'Window closing. Go now.' : 'Window opens soon.'),
-    w: 'Get there and you check in automatically. Then start your workout and log each set.', x: S.gym.x, y: S.gym.y, p: S.gym.n
-  });
+  const g = gymState(now), lead = cps[0];
+  const GT = { fighter: ['Fight camp', 'Bag rounds and strength. Build the engine before fight night.'], athlete: ['Training day', 'Power and speed work, then the lifts.'] };
+  if (g && !g.done) { const [gk, gh] = (lead && GT[lead.id]) || ['Training day', 'Today’s session is ready. Get in, log every set.'];
+    out.push({ id: 'gym:' + t, kind: 'gym', role: 'main', state: 'live', ...KIND.gym, ...(lead ? { c: lead.c, ic: lead.id === 'fighter' ? 'glove' : 'gym' } : {}),
+      k: (lead ? lead.short + ' · ' : '') + gk, t: S.prog ? today_(S).n + ' at ' + S.gym.n : 'Train at ' + S.gym.n, h: gh,
+      w: 'Walk in and you’re checked in. Then start the workout and log each set.', x: S.gym.x, y: S.gym.y, p: S.gym.n, pr: 90 }); }
   const sc = [];
   for (const it of SCOUT) {
     const K = KIND[it.kind]; if (!K || S.hidden[it.id]) continue;
@@ -83,22 +80,21 @@ export function moves(me, now = new Date()) {
     const d = km(me, it); if (driveMin(d) > range) continue;
     const w = windows(it, now).find(w => !S.done['scout:' + it.id + ':' + w.key]); if (!w) continue;
     const id = 'scout:' + it.id + ':' + w.key; if (S.skip[id] === t) continue;
-    const live = now >= w.s && now <= w.e, hrs = (w.go - now) / 36e5;
-    const hit = (it.i || []).filter(i => likes.has(i)).length;
-    let s = hit * 6 - driveMin(d) / 8;
-    if (w.always) s += 2; else if (w.span) s += live ? 7 : 1;
-    else s += live ? 30 : hrs < 3 ? 22 : hrs < 24 ? 14 : hrs < 72 ? 8 : 3;
-    if (!w.always && !live) s -= Math.max(0, hrs / 24 - 3) * 0.8;   // sooner beats someday
-    if (!likes.size) s += { run: 3, launch: 3, event: 3, iconic: 2 }[it.kind] || 0;
+    const live = w.always || (now >= w.s && now <= w.e), hrs = (w.go - now) / 36e5;
     const f = districtAt(it.x, it.y), o = (cp && it.per && it.per[cp.id]) || {};   // the same event reads differently per character
-    sc.push({ s, m: { id, sid: it.id, kind: it.kind, ...K, ...(cp ? { c: cp.c, ic: cp.ic, cp: cp.id } : {}), k: (cp ? cp.short + ' · ' : '') + (it.kk || K.k), t: o.t || it.t, h: o.h || it.h, w: o.w || it.w, x: it.x, y: it.y, p: it.p, r: it.r,
+    const role = o.side || it.side ? 'side' : 'main', state = live ? 'live' : hrs < 3 ? 'soon' : 'up';
+    const hit = (it.i || []).filter(i => likes.has(i)).length;
+    let s = hit - driveMin(d) / 10 + (state === 'live' ? (role === 'main' ? 100 : 60) : state === 'soon' ? 50 : 20 - hrs / 24);
+    sc.push({ s, m: { id, sid: it.id, kind: it.kind, ...K, ...(cp ? { c: cp.c, ic: cp.ic, cp: cp.id } : {}), k: (cp ? cp.short + ' · ' : '') + (o.kk || it.kk || K.k), role, state, ...(state === 'up' ? { cc: cp ? cp.c : K.c, c: '#80858f' } : {}), t: o.t || it.t, h: o.h || it.h, w: o.w || it.w, x: it.x, y: it.y, p: it.p, r: it.r,
       src: it.src, srcn: it.srcn, ver: it.ver, chk: it.chk, st: it.st, need: it.need, label: it.label, win: w, soon: !live, did: f && f.id } });
   }
   sc.sort((a, b) => b.s - a.s);
-  const per = {}, picked = new Set();   // first pass: one per campaign (or per type), so every character gets a turn
-  for (const { m } of sc) { if (out.length >= 3) break; const key = m.cp || m.kind; if ((per[key] = (per[key] || 0) + 1) > 1) continue; out.push(m); picked.add(m.id); }
-  for (const { m } of sc) { if (out.length >= 3) break; if (!picked.has(m.id)) out.push(m); }  // fill if one type dominates
-  return out;
+  const N = 5, per = {}, picked = new Set();   // live things first, every character gets a turn, then what's coming up
+  for (const { m } of sc) { if (out.length >= N) break; const key = (m.cp || m.kind) + m.state; if ((per[key] = (per[key] || 0) + 1) > 1) continue; out.push(m); picked.add(m.id); }
+  for (const { m } of sc) { if (out.length >= N) break; if (!picked.has(m.id)) out.push(m); }
+  if (out.some(m => m.kind !== 'gym' && m.state === 'live' && m.role === 'main')) out.forEach(m => { if (m.kind === 'gym') m.role = 'side'; });   // one main mission at a time
+  const rank = m => m.pr || (m.state === 'live' ? (m.role === 'main' ? 100 : 60) : m.state === 'soon' ? 50 : 10);
+  return out.sort((a, b) => rank(b) - rank(a));
 }
 
 // Only used when you tap a locked district and ask for a reason to go: its best-known real spot.

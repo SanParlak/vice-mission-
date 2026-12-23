@@ -220,7 +220,8 @@
     "filmmaker": {
      "t": "Film a ride with no driver",
      "h": "Cybercab · $5 flat · Design District",
-     "w": "Objective: one shot from the back seat showing the empty front. Book in the Robotaxi app, $5 a ride. Early riders report waits of up to an hour, so plan for it."
+     "w": "Objective: one shot from the back seat showing the empty front. Book in the Robotaxi app, $5 a ride. Early riders report waits of up to an hour, so plan for it.",
+     "side": true
     },
     "founder": {
      "t": "Ride the future, $5",
@@ -260,6 +261,193 @@
    "early": 0,
    "srcn": "Official event page",
    "ver": "2026-12-23"
+  },
+  {
+   "id": "dune3-aventura",
+   "kind": "event",
+   "kk": "In theaters",
+   "cp": [
+    "filmmaker"
+   ],
+   "t": "Study Dune: Part Three on the big screen",
+   "h": "AMC Aventura 24 · laser IMAX screen",
+   "w": "Objective: watch it on the biggest screen near you, then write down 3 shots you'd steal and why. AMC Aventura lists Dune: Part Three on its laser IMAX screen with showings through the day. Pick a showtime in the AMC app or Fandango.",
+   "p": "AMC Aventura 24, Aventura Mall",
+   "x": -80.1424,
+   "y": 25.9565,
+   "r": 0.3,
+   "rec": {
+    "dow": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "at": "09:00",
+    "dur": 900
+   },
+   "early": 0,
+   "i": [
+    "film"
+   ],
+   "need": "Ticket",
+   "src": "https://www.fandango.com/amc-aventura-24-aairq/theater-page?format=all",
+   "srcn": "Theater showtimes",
+   "ver": "2026-12-23",
+   "chk": "Showtimes change daily. Pick one in the AMC app before you go."
+  },
+  {
+   "id": "moca-holder",
+   "kind": "event",
+   "kk": "Museum show",
+   "cp": [
+    "artist"
+   ],
+   "t": "Geoffrey Holder: Black Magic",
+   "h": "MOCA North Miami · first museum survey of his art",
+   "w": "Objective: pick one painting and sketch its composition in 5 minutes. The first museum survey of Geoffrey Holder's visual art, on until April 5, 2027. $10, free for kids under 12 and North Miami residents.",
+   "p": "MOCA North Miami, 770 NE 125th St",
+   "x": -80.1846,
+   "y": 25.8907,
+   "r": 0.2,
+   "rec": [
+    {
+     "dow": [
+      3
+     ],
+     "at": "12:00",
+     "dur": 420
+    },
+    {
+     "dow": [
+      4,
+      5,
+      6,
+      0
+     ],
+     "at": "10:00",
+     "dur": 420
+    }
+   ],
+   "early": 0,
+   "i": [
+    "art"
+   ],
+   "need": "$10",
+   "src": "https://www.artrabbit.com/events/geoffrey-holder-black-magic",
+   "srcn": "Exhibition listing",
+   "ver": "2026-12-23",
+   "chk": "Closed Mon–Tue. Holiday hours may differ around Dec 24–25 and 31; check mocanomi.org."
+  },
+  {
+   "id": "consign-times",
+   "kind": "iconic",
+   "kk": "Hidden luxury",
+   "cp": [
+    "fashion"
+   ],
+   "t": "Hunt Chanel and Hermès, pre-owned",
+   "h": "Consign of the Times · Miami Beach",
+   "w": "Objective: try on one piece you'd never buy new. A luxury consignment boutique off West Avenue carrying pre-owned Chanel and Hermès bags and designer pieces. Open Mon–Sat 10–6, Sun 11–5.",
+   "p": "Consign of the Times, 1935 West Ave #105",
+   "x": -80.1419,
+   "y": 25.7948,
+   "r": 0.15,
+   "rec": [
+    {
+     "dow": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "at": "10:00",
+     "dur": 480
+    },
+    {
+     "dow": [
+      0
+     ],
+     "at": "11:00",
+     "dur": 360
+    }
+   ],
+   "early": 0,
+   "i": [
+    "shopping"
+   ],
+   "need": "Free to browse",
+   "src": "https://www.consignofthetimes.com/",
+   "srcn": "Store's own site",
+   "ver": "2026-12-23",
+   "chk": "Holiday hours may differ this week."
+  },
+  {
+   "id": "nike-brickell",
+   "kind": "run",
+   "kk": "Run club",
+   "cp": [
+    "athlete"
+   ],
+   "t": "Nike Run Club Brickell",
+   "h": "Wednesdays · 2–3 miles · all levels",
+   "w": "Check in from 6:30, the run leaves at 7:00 PM: 2–3 miles through Brickell, back to the store for snacks and drinks. Free. You can't leave bags in the store during the run.",
+   "p": "Nike Well Collective, 701 S Miami Ave",
+   "x": -80.1932,
+   "y": 25.7668,
+   "r": 0.2,
+   "rec": {
+    "dow": [
+     3
+    ],
+    "at": "19:00",
+    "dur": 90
+   },
+   "early": 30,
+   "i": [
+    "running"
+   ],
+   "need": "Free",
+   "src": "https://www.nike.com/experiences/events/details/68666",
+   "srcn": "Nike event page",
+   "ver": "2026-12-23",
+   "chk": "Holiday week: confirm in the Nike app that this week's run is on."
+  },
+  {
+   "id": "sobe-run",
+   "kind": "run",
+   "kk": "Run club",
+   "cp": [
+    "athlete"
+   ],
+   "t": "South Beach Run Club",
+   "h": "Thursdays 7:01 PM · 150+ runners",
+   "w": "Free, rain or shine, from the Nike store on Lincoln Road. Starts at 7:01, not 7:00. Fill out the club waiver before your first run.",
+   "p": "Nike, 1035 Lincoln Rd",
+   "x": -80.1394,
+   "y": 25.7906,
+   "r": 0.2,
+   "rec": {
+    "dow": [
+     4
+    ],
+    "at": "19:01",
+    "dur": 75
+   },
+   "early": 30,
+   "i": [
+    "running"
+   ],
+   "need": "Free · waiver",
+   "src": "https://www.meetup.com/runclubnetwork/",
+   "srcn": "Club's Meetup page",
+   "ver": "2026-12-23",
+   "chk": "Holiday week: confirm on the Meetup page that this week's run is on."
   }
  ]
 }

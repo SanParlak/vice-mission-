@@ -122,7 +122,7 @@ function drawPins() {
   pinMk.forEach(m => m.remove()); pinMk = [];
   list.forEach((m, i) => {
     const tm = m.win && !m.win.always && !m.win.span ? (new Date() < m.win.go ? pinTime(m) : 'LIVE') : '';
-    const e = el('div', 'pw' + (i === sel && !focus ? ' main sel' : i === 0 ? ' main' : '') + (tm === 'LIVE' ? ' live' : ''), '<div class="pin"><span>' + icon(m.ic) + '</span></div>' + (tm ? '<em>' + tm + '</em>' : ''));
+    const e = el('div', 'pw' + (i === sel && !focus ? ' main sel' : i === 0 ? ' main' : '') + (tm === 'LIVE' ? ' live' : '') + (m.state === 'up' ? ' up' : ''), '<div class="pin"><span>' + icon(m.ic) + '</span></div>' + (tm ? '<em>' + tm + '</em>' : ''));
     e.style.setProperty('--c', m.c);
     e.onclick = ev => { ev.stopPropagation(); focus = null; sel = i; S.way = S.way; render(); drawPins(); fly(m); };
     pinMk.push(new maplibregl.Marker({ element: e, anchor: 'bottom' }).setLngLat([m.x, m.y]).addTo(map));
@@ -166,7 +166,8 @@ function render() {
   const go = g ? '<button class="btn go" data-a="log">' + (S.prog ? 'Start workout' : 'Set up your workout') + '</button>'
     : S.way === m.id ? '<button class="btn go" data-a="dir">Directions ↗</button>' : '<button class="btn go" data-a="way">Set waypoint</button>';
   c.style.setProperty('--c', m.c);
-  c.innerHTML = '<div class="k">' + icon(m.ic, 'ki') + esc(m.k) + '<span class="r">' + howFar(d) + '</span></div>' +
+  const badge = m.state === 'up' ? 'Upcoming' : m.role === 'side' ? 'Side mission' : 'Main mission';
+  c.innerHTML = '<div class="role ' + (m.state === 'up' ? 'up' : m.role || 'main') + '">' + badge + '</div><div class="k">' + icon(m.ic, 'ki') + esc(m.k) + '<span class="r">' + howFar(d) + '</span></div>' +
     '<div class="t">' + esc(m.t) + '</div><div class="h">' + esc(m.h) + '</div>' +
     (tl ? '<div class="when' + (live ? ' live' : '') + '">' + (live ? '<i></i>' : icon('clock')) + esc(tl) + (m.need ? '<span>' + esc(m.need) + '</span>' : '') + '</div>' : m.need ? '<div class="when">' + esc(m.need) + '</div>' : '') +
     '<div class="more"><div class="w">' + esc(m.w || '') + '</div>' +
@@ -268,39 +269,24 @@ function chooseCampaign(after, canClose, slot = 0) {
 let GYMS = null;
 async function gymSheet(after) {
   GYMS = GYMS || await fetch('data/gyms.json').then(r => r.json()).catch(() => []);
-  const near = GYMS.map(g => ({ ...g, d: km(me, g) })).sort((a, b) => a.d - b.d).slice(0, 8);
-  const ready = S.gym && S.win;
-  const draw = () => sheet('<h2>Your gym</h2><p>Pick the one you actually go to. It becomes a permanent waypoint, whatever campaigns you play.</p>' +
-    '<h3>Gyms nearest you</h3><div class="list">' + near.map((g, i) => '<button class="li' + (S.gym && S.gym.n === g.n ? ' on' : '') + '" data-a="g" data-i="' + i + '"><span class="ic">' + icon('gym') + '</span><span><b>' + esc(g.n) + '</b><small>' + esc(g.a || '') + '</small></span><span class="end">' + (S.gym && S.gym.n === g.n ? icon('check') : fmtKm(g.d)) + '</span></button>').join('') + '</div>' +
-    '<h3>When do you train?</h3><div class="chips">' + Object.keys(WIN).map(k => '<button class="chip' + (S.win === k ? ' on' : '') + '" data-a="w" data-k="' + k + '">' + k[0].toUpperCase() + k.slice(1) + ' ' + WIN[k][0] + '–' + WIN[k][1] + 'h</button>').join('') + '</div>' +
-    '<div class="row"><button class="btn go" data-a="n"' + (S.gym && S.win ? '' : ' disabled') + '>' + (S.gym && S.win ? 'Lock it in' : S.gym ? 'Pick your training time' : 'Pick your gym') + '</button></div>' +
-    '<button class="nh" data-a="none">I don’t train at a gym</button>',
-    (a, b) => { if (a === 'w') { S.win = b.dataset.k; save(); draw(); } else if (a === 'g') { const g = near[+b.dataset.i]; S.gym = { n: g.n, x: g.x, y: g.y, a: g.a }; save(); draw(); }
-      else if (a === 'n' && S.gym && S.win) { toast(S.gym.n + ' locked in'); after(); } else if (a === 'none') { S.gym = null; S.win = null; save(); after(); } });
-  draw();
+  const near = GYMS.map(g => ({ ...g, d: km(me, g) })).filter(g => g.d < 10).sort((a, b) => a.d - b.d).slice(0, 3);
+  sheet('<h2>Set your gym</h2>' + (near.length ? '<div class="list">' + near.map((g, i) => '<button class="li big" data-a="g" data-i="' + i + '"><span class="ic">' + icon('gym') + '</span><span><b>' + esc(g.n) + '</b><small>' + howFar(g.d) + '</small></span></button>').join('') + '</div>' : '<p>No gyms found near you.</p>') +
+    '<button class="nh" data-a="none">I don’t go to a gym</button>',
+    (a, b) => { if (a === 'g') { const g = near[+b.dataset.i]; S.gym = { n: g.n, x: g.x, y: g.y, a: g.a }; save(); buzz(15); after(); } else if (a === 'none') { S.gym = null; save(); after(); } });
 }
-const LV = [['new', 'New to lifting'], ['some', '1–3 years'], ['pro', '3+ years']];
 function programSheet(after) {
-  let days = 4, lv = 'some', prev = null;
-  const show = p => p.days.map(d => '<div class="day"><b>' + esc(d.n) + '</b><small>' + d.ex.map(x => esc(x.n)).join(' · ') + '</small></div>').join('');
-  const draw = () => sheet(prev ? '<h2>' + esc(prev.name) + '</h2><p>' + (prev.src === 'pdf' ? 'Read from your PDF. It stays on this phone only. Fix anything wrong by building one instead, or re-upload.' : 'Built for your campaigns. Standard, proven lifts; your characters decide the extra work.') + '</p><div class="prog">' + show(prev) + '</div>' +
-      '<div class="row"><button class="btn go" data-a="use">Use this program</button><button class="btn sm ghost" data-a="back">Back</button></div>'
-    : '<h2>Your workout</h2><p>So there’s something to do once you’re there: today’s exercises, and every set logged against last time.</p>' +
-      '<div class="opt"><button class="li" data-a="pdf"><span class="ic">' + icon('pen') + '</span><span><b>I have a program</b><small>Upload the PDF. Read on this phone, never uploaded anywhere.</small></span></button></div>' +
-      '<h3>Or build one for me · days a week</h3><div class="chips">' + [2, 3, 4, 5, 6].map(n => '<button class="chip' + (days === n ? ' on' : '') + '" data-a="d" data-k="' + n + '">' + n + '</button>').join('') + '</div>' +
-      '<h3>Experience</h3><div class="chips">' + LV.map(([k, t]) => '<button class="chip' + (lv === k ? ' on' : '') + '" data-a="l" data-k="' + k + '">' + t + '</button>').join('') + '</div>' +
-      '<div class="row"><button class="btn go" data-a="gen">Build my program</button></div><button class="nh" data-a="skip">Skip for now</button><input id="pdf-in" type="file" accept="application/pdf" hidden>',
-    async (a, b) => {
-      if (a === 'd') { days = +b.dataset.k; draw(); } else if (a === 'l') { lv = b.dataset.k; draw(); }
-      else if (a === 'gen') { prev = buildProgram(days, lv); draw(); }
-      else if (a === 'back') { prev = null; draw(); }
-      else if (a === 'use') { S.prog = prev; save(); toast('Program set · ' + prev.days.length + ' days'); after(); }
+  const lead = campaignOf(S);
+  sheet('<h2>Your program</h2><div class="list">' +
+    '<button class="li big" data-a="gen"><span class="ic">' + icon(lead ? lead.ic : 'gym') + '</span><span><b>Build my program</b><small>Made for ' + esc(lead ? lead.n : 'you') + '</small></span></button>' +
+    '<button class="li big" data-a="pdf"><span class="ic">' + icon('pen') + '</span><span><b>Upload my PDF</b><small>Use the program you already follow</small></span></button></div>' +
+    '<button class="nh" data-a="skip">Later</button><input id="pdf-in" type="file" accept="application/pdf" hidden>',
+    (a) => {
+      if (a === 'gen') { S.prog = buildProgram(4, 'some'); save(); toast('Program ready · ' + S.prog.days.length + ' days a week'); after(); }
       else if (a === 'skip') after();
       else if (a === 'pdf') { const inp = $('#pdf-in'); inp.onchange = async () => { const f = inp.files[0]; if (!f) return; toast('Reading your program…');
-          try { const D = await readPdf(f); if (!D.length) { toast('Couldn’t find exercises with sets and reps in that PDF'); return; }
-            prev = { name: f.name.replace(/\.pdf$/i, ''), src: 'pdf', days: D, next: 0, made: Date.now() }; draw(); } catch (e) { toast('Couldn’t read that PDF'); } }; inp.click(); }
+          try { const D = await readPdf(f); if (!D.length) return toast('Couldn’t find sets and reps in that PDF');
+            S.prog = { name: f.name.replace(/\.pdf$/i, ''), src: 'pdf', days: D, next: 0, made: Date.now() }; save(); toast('Program loaded · ' + D.length + ' days'); after(); } catch (e) { toast('Couldn’t read that PDF'); } }; inp.click(); }
     });
-  draw();
 }
 function workoutSheet() {
   const D = today(); if (!D) return programSheet(() => workoutSheet());
@@ -339,7 +325,7 @@ function profile() {
     '<h3>Unlocked</h3><div class="list">' + (U.length ? U.map(f => { const L = S.minis[f.id] || []; return '<button class="li" data-a="d" data-d="' + f.id + '"><span class="ic">' + icon('map') + '</span><span><b>' + esc(dname(f)) + '</b><small>' + L.filter(s => S.done['mini:' + f.id + ':' + s.n]).length + '/' + L.length + ' spots found</small></span></button>'; }).join('') : '<p class="note">None yet. Your first move unlocks one.</p>') + '</div>' +
     '<h3>Settings</h3><div class="list">' +
     '<button class="li" data-a="int"><span class="ic">' + icon('car') + '</span><span><b>Range</b><small>' + (RANGES.find(r => r[0] === (S.range || 35)) || [0, '30 min'])[1] + ' drive</small></span></button>' +
-    '<button class="li" data-a="gym"><span class="ic">' + icon('gym') + '</span><span><b>Gym & window</b><small>' + esc(S.gym ? S.gym.n + ' · ' + S.win : 'Not set') + '</small></span></button>' +
+    '<button class="li" data-a="gym"><span class="ic">' + icon('gym') + '</span><span><b>Your gym</b><small>' + esc(S.gym ? S.gym.n : 'Not set') + '</small></span></button>' +
     '<button class="li" data-a="prog"><span class="ic">' + icon('pen') + '</span><span><b>Your program</b><small>' + esc(S.prog ? S.prog.name + ' · next: ' + today().n : 'Not set') + '</small></span></button>' +
     '<button class="li" data-a="reset"><span class="ic">' + icon('reset') + '</span><span><b>Start over</b><small>' + (FRESH ? 'Test mode: every launch is a new save' : 'Clears everything on this device') + '</small></span></button></div>' +
     '<p class="note">Places: © OpenStreetMap contributors. Districts: City of Miami GIS, Miami-Dade County GIS.</p>',
@@ -347,7 +333,7 @@ function profile() {
       if (a === 'd') { closeSheet(); const f = byId(b.dataset.d); map.fitBounds([[f.bb[0], f.bb[1]], [f.bb[2], f.bb[3]]], { padding: 80 }); showDistrict(f); }
       else if (a === 'slot') { closeSheet(); const i = +b.dataset.i; chooseCampaign(() => toast(resolve(picks(S)[i]).n + (i ? ' added' : ' · campaign set')), true, i); }
       else if (a === 'int') { rangeSheet(() => { closeSheet(); lastIds = ''; tick(); }); }
-      else if (a === 'gym') gymSheet(() => { closeSheet(); lastIds = ''; tick(); });
+      else if (a === 'gym') gymSheet(() => S.gym && !S.prog ? programSheet(() => { closeSheet(); lastIds = ''; tick(); }) : (closeSheet(), lastIds = '', tick()));
       else if (a === 'prog') programSheet(() => { closeSheet(); lastIds = ''; tick(); });
       else if (a === 'reset') { if (FRESH || confirm('Start over? This clears your districts and progress on this device.')) reset(); }
     });

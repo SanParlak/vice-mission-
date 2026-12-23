@@ -164,3 +164,7 @@ body.card-tall #side{bottom:calc(var(--sb) + 262px)}
 #sheet .sets:has(.set.t){flex-direction:row;flex-wrap:wrap}
 #sheet .set.t{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:#ffffff10;color:var(--tx);font:inherit;font-weight:700;display:grid;place-items:center;margin:0}
 #sheet .set.t.on{background:var(--ok);color:#06210f}#sheet .set.t svg{width:18px;height:18px}
+#card .role{font-size:10px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;margin-bottom:8px;color:var(--c)}
+#card .role.side{color:var(--mu)}#card .role.up{color:#80858f}
+.pw.up{filter:saturate(.15) brightness(.85);opacity:.8}.pw.up em{color:#b8bcc6}
+#sheet .li.big{padding:16px 14px}#sheet .li.big b{font-size:17px}
