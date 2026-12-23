@@ -1,5 +1,5 @@
 // Network first for the app, so updates land on the next open; cached copy if you're offline.
-const V='vm2-'+'20261223d';
+const V='vm2-'+'20261223e';
 self.addEventListener('install',e=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET')return;

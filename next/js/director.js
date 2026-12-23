@@ -36,7 +36,7 @@ const at = (d, hm) => { const [h, m] = hm.split(':').map(Number); const x = new 
 const ymd = s => new Date(s + 'T00:00:00');
 // Every upcoming window for an item in the next 14 days: {s,e,go,key} (go = the moment it actually starts)
 function windows(it, now) {
-  const out = [], early = (it.early ?? 20) * 6e4, lim = new Date(now); lim.setDate(lim.getDate() + 14);
+  const out = [], early = (it.early ?? 20) * 6e4, lim = new Date(now); lim.setDate(lim.getDate() + (it.at ? 45 : 14));   // big one-off events: plan up to 45 days out
   const push = (go, e, key) => out.push({ s: new Date(go - early), go, e, key });
   if (it.rec) {
     for (let i = -1; i <= 14; i++) { const d = new Date(now); d.setDate(d.getDate() + i);

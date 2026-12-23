@@ -400,6 +400,29 @@
     "artist",
     "musician"
    ]
+  },
+  {
+   "id": "5th-street-gym",
+   "kind": "iconic",
+   "kk": "Legend gym",
+   "t": "Train where Ali trained",
+   "h": "5th Street Gym, Miami Beach",
+   "w": "Ali trained at the original 5th Street Gym from 1960 under Angelo Dundee; Ali and Dundee cut the ribbon when it reopened in 2010. It's open to the public with day passes and boxing classes. Check the hours before you go.",
+   "p": "5th Street Gym, 555 Washington Ave",
+   "x": -80.1338,
+   "y": 25.7742,
+   "r": 0.15,
+   "i": [
+    "gym",
+    "sports"
+   ],
+   "st": "iconic",
+   "label": "Open to the public · day passes",
+   "need": "Day pass",
+   "src": "https://en.wikipedia.org/wiki/5th_Street_Gym",
+   "cp": [
+    "fighter"
+   ]
   }
  ]
 }
