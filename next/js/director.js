@@ -21,7 +21,7 @@ export const KIND = {
 
 export const WIN = { morning: [6, 10], midday: [11, 14], evening: [17, 21] };
 export function gymState(now = new Date()) {
-  if (!S.gym) return null;
+  if (!S.gym || !S.win) return null;
   const [s, e] = WIN[S.win] || WIN.morning, h = now.getHours() + now.getMinutes() / 60;
   const done = S.logs.some(l => day(new Date(l.at)) === day(now));
   if (done) return { done: true };
@@ -72,12 +72,12 @@ export function moves(me, now = new Date()) {
   const g = gymState(now);
   if (g && !g.done) out.push({
     id: 'gym:' + t, kind: 'gym', ...KIND.gym, k: g.open ? 'Gym window · ' + fmtLeft(g.left) + ' left' : 'Gym window opens ' + g.s + ':00',
-    t: 'Train at ' + S.gym.n, h: g.open ? 'Your window is closing. Go now.' : 'Get ready. Your window starts soon.',
-    w: 'Check in when you get there, then log what you trained.', x: S.gym.x, y: S.gym.y, p: S.gym.n
+    t: 'Train at ' + S.gym.n, h: (S.prog ? 'Today: ' + S.prog.days[(S.prog.next || 0) % S.prog.days.length].n + ' · ' : '') + (g.open ? 'Window closing. Go now.' : 'Window opens soon.'),
+    w: 'Get there and you check in automatically. Then start your workout and log each set.', x: S.gym.x, y: S.gym.y, p: S.gym.n
   });
   const sc = [];
   for (const it of SCOUT) {
-    const K = KIND[it.kind]; if (!K) continue;
+    const K = KIND[it.kind]; if (!K || S.hidden[it.id]) continue;
     const cp = cps.find(c => (it.cp || []).some(x => c.tags.includes(x)));
     if (cps.length && !cp) continue;   // only missions for the characters you're playing
     const d = km(me, it); if (driveMin(d) > range) continue;
@@ -88,10 +88,11 @@ export function moves(me, now = new Date()) {
     let s = hit * 6 - driveMin(d) / 8;
     if (w.always) s += 2; else if (w.span) s += live ? 7 : 1;
     else s += live ? 30 : hrs < 3 ? 22 : hrs < 24 ? 14 : hrs < 72 ? 8 : 3;
+    if (!w.always && !live) s -= Math.max(0, hrs / 24 - 3) * 0.8;   // sooner beats someday
     if (!likes.size) s += { run: 3, launch: 3, event: 3, iconic: 2 }[it.kind] || 0;
-    const f = districtAt(it.x, it.y);
-    sc.push({ s, m: { id, kind: it.kind, ...K, ...(cp ? { c: cp.c, ic: cp.ic, cp: cp.id } : {}), k: (cp ? cp.short + ' · ' : '') + (it.kk || K.k), t: it.t, h: it.h, w: it.w, x: it.x, y: it.y, p: it.p, r: it.r,
-      src: it.src, st: it.st, need: it.need, label: it.label, win: w, soon: !live, did: f && f.id } });
+    const f = districtAt(it.x, it.y), o = (cp && it.per && it.per[cp.id]) || {};   // the same event reads differently per character
+    sc.push({ s, m: { id, sid: it.id, kind: it.kind, ...K, ...(cp ? { c: cp.c, ic: cp.ic, cp: cp.id } : {}), k: (cp ? cp.short + ' · ' : '') + (it.kk || K.k), t: o.t || it.t, h: o.h || it.h, w: o.w || it.w, x: it.x, y: it.y, p: it.p, r: it.r,
+      src: it.src, srcn: it.srcn, ver: it.ver, chk: it.chk, st: it.st, need: it.need, label: it.label, win: w, soon: !live, did: f && f.id } });
   }
   sc.sort((a, b) => b.s - a.s);
   const per = {}, picked = new Set();   // first pass: one per campaign (or per type), so every character gets a turn

@@ -145,3 +145,22 @@ body.card-tall #side{bottom:calc(var(--sb) + 262px)}
 .li.locked{opacity:.75}.li.locked .ic{color:var(--mu)}
 .li .bar{margin-left:auto;width:64px;height:6px;border-radius:3px;background:#ffffff18;overflow:hidden;flex:none}.li .bar i{display:block;height:100%;background:var(--gold)}
 #sheet h2 span{white-space:nowrap}
+#card .chk{display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;font-size:13px;color:#ffd23f}#card .chk svg{width:15px;height:15px;flex:none;margin-top:2px}
+#card .meta a{display:inline-flex;align-items:center;gap:5px}#card .meta a svg{width:13px;height:13px}
+#card .nh{display:block;margin:12px 0 0;padding:0;background:none;border:0;color:var(--mu);font:inherit;font-size:12px;text-decoration:underline;cursor:pointer}
+#sheet .nh{display:block;margin:14px auto 0;background:none;border:0;color:var(--mu);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
+#sheet .li.on{outline:1.5px solid var(--gold)}
+#sheet .btn:disabled{opacity:.45}
+#sheet .prog{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+#sheet .day{background:#ffffff0d;border-radius:14px;padding:12px 14px}#sheet .day b{display:block;margin-bottom:4px}#sheet .day small{color:var(--mu);line-height:1.45}
+#sheet .ex{background:#ffffff0b;border-radius:16px;padding:12px 14px;margin:10px 0}
+#sheet .ex .eh b{display:block}#sheet .ex .eh small{color:var(--mu);font-size:12px}
+#sheet .sets{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+#sheet .set{display:flex;align-items:center;gap:8px}#sheet .set span{color:var(--mu)}
+#sheet .set input{width:76px;padding:10px;border-radius:10px;border:1px solid var(--line);background:#00000055;color:var(--tx);font:inherit;font-size:16px;text-align:center}
+#sheet .set button{margin-left:auto;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:#ffffff10;color:var(--mu);display:grid;place-items:center}
+#sheet .set button svg{width:18px;height:18px}
+#sheet .set.on input{border-color:#5fe0a066}#sheet .set.on button{background:var(--ok);color:#06210f;border-color:transparent}
+#sheet .sets:has(.set.t){flex-direction:row;flex-wrap:wrap}
+#sheet .set.t{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:#ffffff10;color:var(--tx);font:inherit;font-weight:700;display:grid;place-items:center;margin:0}
+#sheet .set.t.on{background:var(--ok);color:#06210f}#sheet .set.t svg{width:18px;height:18px}

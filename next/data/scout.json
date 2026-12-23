@@ -1,6 +1,6 @@
 {
  "updated": "2026-12-23",
- "note": "Every item is real and sourced. Times are Miami local. When sources disagree, the card says so.",
+ "note": "Every item is checked against its organizer or an official listing on the 'ver' date. Anything that can't be confirmed is removed, never guessed. Times are Miami local.",
  "items": [
   {
    "id": "social-fight-night",
@@ -10,7 +10,7 @@
    ],
    "t": "The Social Fight Night",
    "h": "Live pro boxing at Gulfstream Park",
-   "w": "A boxing card at the Sport of Kings Club inside Gulfstream Park, 7 PM. Get there early, watch how the fighters warm up and work the corners. Third-party listings showed tickets from about $74; check the venue before you buy.",
+   "w": "Pro boxing card at the Sport of Kings Club inside Gulfstream Park, 21+. The promoters (Nothing But Sportz with American Dream Presents) list Sat Jan 16, 7 PM; a few resale sites show other dates, so buy from the promoter's listing. Get there early and watch how the corners work.",
    "p": "Sport of Kings Club, Gulfstream Park",
    "x": -80.1405,
    "y": 25.978,
@@ -24,40 +24,18 @@
    ],
    "st": "listed",
    "need": "Tickets",
-   "src": "https://miamievents.org/sports/january/",
-   "kk": "Fight night"
-  },
-  {
-   "id": "kruer-perez-fn2",
-   "kind": "event",
-   "cp": [
-    "fighter"
-   ],
-   "t": "Fight Night 2: 9 MMA fights",
-   "h": "Kruer Perez Promotions, Miccosukee Casino",
-   "w": "A nine-fight MMA card in Miami, starting 8 PM. Ticket details weren't listed; check the promotion or the casino first.",
-   "p": "Miccosukee Casino & Resort",
-   "x": -80.4836,
-   "y": 25.7612,
-   "r": 0.5,
-   "at": "2027-01-09T20:00",
-   "end": "2027-01-09T23:59",
-   "early": 60,
-   "i": [
-    "sports",
-    "events"
-   ],
-   "st": "listed",
-   "need": "Tickets",
-   "src": "https://www.tapology.com/fightcenter/events/151587-fight-night-2",
-   "kk": "Fight night"
+   "src": "https://eventcartel.com/events/sport/the-social-fight-night-miami-fl-sport-of-kings-club-at-gulfstream-casino-tickets-15514",
+   "kk": "Fight night",
+   "srcn": "Promoter's ticket listing",
+   "ver": "2026-12-23",
+   "chk": "Ticketed event: your ticket confirms the date."
   },
   {
    "id": "brickell-run",
    "kind": "run",
    "t": "Brickell Run Club",
    "h": "Hundreds of runners, every Tuesday",
-   "w": "Free 3–3.5 mile group run through Brickell and Downtown, rain or shine. Billed as the largest free weekly run club in the Southeast. Meet outside 1300 Brickell Ave and be there before 7.",
+   "w": "Free 3–3.5 mile group run through Brickell, rain or shine, 300+ runners. Meets in the Fortune International lot at 1300 Brickell Ave. Be there before 7.",
    "p": "1300 Brickell Ave",
    "x": -80.1918,
    "y": 25.7606,
@@ -76,68 +54,20 @@
    ],
    "st": "listed",
    "need": "Free",
-   "src": "https://www.gobrightline.com/things-to-do/brickell-run-club",
+   "src": "https://sweatpals.com/event/south-florida-brickell-run-club-00d1d",
    "cp": [
     "athlete"
-   ]
-  },
-  {
-   "id": "nye-bayfront",
-   "kind": "event",
-   "t": "Countdown Miami",
-   "h": "Free NYE at Bayfront Park, fireworks at midnight",
-   "w": "Afrojack, Sean Paul, Mario, Oscar D'León and Wilfrido Vargas. Free with an RSVP (VIP sold separately). Listings give different door times (5 PM or 8 PM), so check before you go. The free Metromover stops at the park.",
-   "p": "Bayfront Park",
-   "x": -80.1857,
-   "y": 25.7753,
-   "r": 0.4,
-   "at": "2026-12-31T20:00",
-   "end": "2027-01-01T01:00",
-   "early": 180,
-   "i": [
-    "events",
-    "music",
-    "nightlife"
    ],
-   "st": "listed",
-   "need": "Free · RSVP",
-   "src": "https://secretmiami.com/afrojack-sean-paul-mario-miami-new-years-eve-bayfront-park/",
-   "cp": [
-    "musician",
-    "filmmaker",
-    "fashion"
-   ]
-  },
-  {
-   "id": "orange-bowl",
-   "kind": "event",
-   "t": "Orange Bowl: Playoff Semifinal",
-   "h": "College Football Playoff, kickoff 7:30 PM",
-   "w": "A College Football Playoff semifinal at Hard Rock Stadium. The winner plays for the national title. You need a ticket. Get there early for the tailgates.",
-   "p": "Hard Rock Stadium",
-   "x": -80.23885,
-   "y": 25.9579,
-   "r": 0.5,
-   "at": "2027-01-14T19:30",
-   "end": "2027-01-14T23:30",
-   "early": 120,
-   "i": [
-    "events",
-    "sports"
-   ],
-   "st": "listed",
-   "need": "Tickets",
-   "src": "https://www.orangebowl.org/capital-one-orange-bowl-cfp-semifinal-set-for-primetime-on-january-14-2027/",
-   "cp": [
-    "athlete"
-   ]
+   "srcn": "Club listing",
+   "ver": "2026-12-23",
+   "chk": "Meeting spots in Miami sometimes move. Check the club page the week you go."
   },
   {
    "id": "tropical-5k",
    "kind": "run",
    "t": "Miami Tropical 5K",
    "h": "Marathon weekend 5K, starts 7:30 AM",
-   "w": "The 5K of Miami Marathon weekend, starting on Watson Island. Register on the official race page. Organizers say to arrive 1–1.5 hours early and use the shuttles from Jungle Island.",
+   "w": "The 5K of Miami Marathon weekend. Point-to-point course starting on the MacArthur Causeway, east side of Watson Island, 7:30 AM. Register on the official page. Parking is limited: Jungle Island garage, $15 flat from 5:30 AM, fills fast. No shuttles back from the finish.",
    "p": "980 MacArthur Causeway, Watson Island",
    "x": -80.1767,
    "y": 25.7857,
@@ -155,131 +85,16 @@
    "src": "https://www.themiamimarathon.com/tropical-5k/",
    "cp": [
     "athlete"
-   ]
-  },
-  {
-   "id": "marathon-cheer",
-   "kind": "run",
-   "t": "Cheer the Miami Marathon",
-   "h": "The 25th Miami Marathon, sold out",
-   "w": "The Life Time Miami Marathon and Half is sold out, so go see it. Runners finish at Bayfront Park through the morning. Start times are on the official site.",
-   "p": "Bayfront Park",
-   "x": -80.1857,
-   "y": 25.7753,
-   "r": 0.4,
-   "from": "2027-01-31",
-   "to": "2027-01-31",
-   "hrs": [
-    7,
-    13
    ],
-   "early": 0,
-   "i": [
-    "running",
-    "events"
-   ],
-   "st": "news",
-   "need": "Free to watch",
-   "src": "https://www.nbcmiami.com/news/local/the-2027-life-time-miami-marathon-and-half-is-sold-out/3841808/",
-   "cp": [
-    "athlete",
-    "filmmaker"
-   ]
-  },
-  {
-   "id": "bal-harbour-west",
-   "kind": "launch",
-   "t": "Bal Harbour's new West Shops",
-   "h": "A brand-new two-level luxury wing",
-   "w": "Bal Harbour Shops opened its 200,000 sq ft West Shops wing in November, fully leased: Louis Vuitton, Hermès, Celine, Tom Ford and more, with stores still opening through 2028. Walk the new wing.",
-   "p": "Bal Harbour Shops",
-   "x": -80.12498,
-   "y": 25.88822,
-   "r": 0.25,
-   "from": "2026-11-15",
-   "to": "2027-02-28",
-   "i": [
-    "launch",
-    "shopping"
-   ],
-   "st": "news",
-   "src": "https://www.costar.com/article/1277679032/as-sales-approach-1-billion-one-of-south-floridas-most-luxurious-shopping-malls-opens-new-wing",
-   "label": "Opened November 2026",
-   "cp": [
-    "fashion"
-   ]
-  },
-  {
-   "id": "cybercab",
-   "kind": "launch",
-   "t": "Meet the Cybercab",
-   "h": "Robotaxi rides just opened in Miami",
-   "w": "Tesla opened Cybercab rides in Miami on Dec 10. Stop by the Design District showroom to see it, then book a ride in the Robotaxi app.",
-   "p": "Tesla Miami-Design District",
-   "x": -80.19328,
-   "y": 25.81396,
-   "from": "2026-12-10",
-   "to": "2027-01-31",
-   "i": [
-    "launch",
-    "tech"
-   ],
-   "st": "news",
-   "src": "https://evwire.com/p/tesla-robotaxi-miami-launch-details",
-   "label": "Rides started Dec 10",
-   "cp": [
-    "founder",
-    "filmmaker"
-   ]
-  },
-  {
-   "id": "joes",
-   "kind": "iconic",
-   "t": "Stone crabs at Joe's",
-   "h": "Miami Beach's oldest restaurant, 100+ years",
-   "w": "It's stone crab season (Oct 15 to May 15). Joe's doesn't take table reservations, so go early. Check tonight's hours on joesstonecrab.com.",
-   "p": "Joe's Stone Crab",
-   "x": -80.13524,
-   "y": 25.76841,
-   "r": 0.15,
-   "from": "2026-10-15",
-   "to": "2027-05-15",
-   "i": [
-    "food"
-   ],
-   "st": "iconic",
-   "src": "https://www.miamiandbeaches.com/restaurants/restaurants-in-miami-25-years-or-older",
-   "label": "Stone crab season · Oct 15 – May 15",
-   "cp": [
-    "foodie"
-   ]
-  },
-  {
-   "id": "versailles",
-   "kind": "iconic",
-   "t": "Cafecito at Versailles' window",
-   "h": "Little Havana's landmark since 1971",
-   "w": "Order a cafecito and a pastelito at the walk-up window. There's always a line; that's the point. The bakery is next door.",
-   "p": "Versailles Restaurant",
-   "x": -80.25277,
-   "y": 25.76499,
-   "r": 0.15,
-   "i": [
-    "food"
-   ],
-   "st": "iconic",
-   "src": "https://www.timeout.com/miami/restaurants/versailles",
-   "cp": [
-    "foodie",
-    "filmmaker"
-   ]
+   "srcn": "Official race page",
+   "ver": "2026-12-23"
   },
   {
    "id": "art-deco-wknd",
    "kind": "event",
    "t": "Art Deco Weekend",
-   "h": "Ocean Drive turns into a street festival",
-   "w": "Free festival on Ocean Drive: Art Deco tours, a classic car show and vintage markets.",
+   "h": "50th edition on Ocean Drive, free",
+   "w": "The 50th Art Deco Weekend: Ocean Drive and Lummus Park between 5th St and 14th Pl. Free, with some tours and talks ticketed. The full schedule posts on the official site closer to the date.",
    "p": "Lummus Park",
    "x": -80.12989,
    "y": 25.78061,
@@ -293,96 +108,33 @@
    ],
    "st": "listed",
    "need": "Free",
-   "src": "https://themiamiguide.com/miami-events/january/",
+   "src": "https://www.miamiandbeaches.com/event/art-deco-weekend/95",
    "cp": [
     "artist",
-    "filmmaker",
-    "fashion"
-   ]
-  },
-  {
-   "id": "wynwood-artwalk",
-   "kind": "event",
-   "t": "Wynwood Art Walk",
-   "h": "Galleries open late, the whole district out",
-   "w": "Second-Saturday art walk: gallery openings and street art. Start at Wynwood Walls and wander.",
-   "p": "Wynwood Walls",
-   "x": -80.19966,
-   "y": 25.80114,
-   "r": 0.3,
-   "from": "2027-01-09",
-   "to": "2027-01-09",
-   "i": [
-    "events",
-    "art",
-    "nightlife"
+    "filmmaker"
    ],
-   "st": "listed",
-   "need": "Free",
-   "src": "https://themiamiguide.com/miami-events/january/",
-   "cp": [
-    "artist",
-    "filmmaker",
-    "fashion"
-   ]
-  },
-  {
-   "id": "wc-night-market",
-   "kind": "event",
-   "t": "Worldcenter Night Market",
-   "h": "Food and local makers, Friday night",
-   "w": "Food and local makers at Miami Worldcenter. Free to walk in.",
-   "p": "Miami Worldcenter",
-   "x": -80.1915,
-   "y": 25.783,
-   "r": 0.25,
-   "from": "2027-01-15",
-   "to": "2027-01-15",
-   "i": [
-    "events",
-    "food",
-    "shopping"
-   ],
-   "st": "listed",
-   "need": "Free",
-   "src": "https://themiamiguide.com/miami-events/january/",
-   "cp": [
-    "foodie",
-    "founder"
-   ]
-  },
-  {
-   "id": "mango-strut",
-   "kind": "event",
-   "t": "King Mango Strut",
-   "h": "Coconut Grove's famously weird parade",
-   "w": "Free parade through Coconut Grove. Grab a spot near Peacock Park.",
-   "p": "Peacock Park",
-   "x": -80.24073,
-   "y": 25.72576,
-   "r": 0.4,
-   "at": "2027-01-03T14:00",
-   "end": "2027-01-03T17:00",
-   "early": 45,
-   "i": [
-    "events",
-    "music"
-   ],
-   "st": "listed",
-   "need": "Free",
-   "src": "https://themiamiguide.com/miami-events/january/",
-   "cp": [
-    "filmmaker",
-    "musician"
-   ]
+   "srcn": "Official tourism listing",
+   "ver": "2026-12-23",
+   "per": {
+    "filmmaker": {
+     "t": "Shoot the classic car show",
+     "h": "Art Deco Weekend, Ocean Drive",
+     "w": "Objective: come back with a 30-second piece. Ocean Drive's Art Deco fronts and the 2027 classic car show are the shot list: one wide, one detail, one face. Free, Jan 15–17."
+    },
+    "artist": {
+     "t": "Sketch Ocean Drive's Deco",
+     "h": "Art Deco Weekend, 50th edition",
+     "w": "Objective: fill 3 pages. Pick one building, draw it from across the street, then one detail up close. Free, Jan 15–17 on Ocean Drive and Lummus Park."
+    }
+   }
   },
   {
    "id": "beaux-arts",
    "kind": "event",
    "t": "Beaux Arts Festival",
-   "h": "Hundreds of artists, live music, food trucks",
-   "w": "One of Miami's big outdoor art festivals, on the University of Miami campus. Free.",
-   "p": "University of Miami",
+   "h": "76th year · 200+ juried artists · free",
+   "w": "Over 200 juried artists outdoors along Stanford Drive, in front of the Lowe Art Museum on the University of Miami campus. Free. Hours for 2027 aren't posted yet (2026 ran 10 AM–5 PM).",
+   "p": "Lowe Art Museum, University of Miami",
    "x": -80.2781,
    "y": 25.7186,
    "r": 0.5,
@@ -395,34 +147,119 @@
    ],
    "st": "listed",
    "need": "Free",
-   "src": "https://themiamiguide.com/miami-events/january/",
+   "src": "https://beauxartsmiami.org/pages/2027-festival-of-art",
    "cp": [
-    "artist",
-    "musician"
-   ]
+    "artist"
+   ],
+   "srcn": "Official festival page",
+   "ver": "2026-12-23",
+   "per": {
+    "artist": {
+     "t": "Talk to 3 working artists",
+     "h": "Beaux Arts Festival · 76th year · free",
+     "w": "Objective: ask three artists how they price their work and where they sell. 200+ juried artists on Stanford Drive, free, Jan 16–17. Hours aren't posted yet (2026 was 10 AM–5 PM)."
+    }
+   }
   },
   {
-   "id": "5th-street-gym",
-   "kind": "iconic",
-   "kk": "Legend gym",
-   "t": "Train where Ali trained",
-   "h": "5th Street Gym, Miami Beach",
-   "w": "Ali trained at the original 5th Street Gym from 1960 under Angelo Dundee; Ali and Dundee cut the ribbon when it reopened in 2010. It's open to the public with day passes and boxing classes. Check the hours before you go.",
-   "p": "5th Street Gym, 555 Washington Ave",
-   "x": -80.1338,
-   "y": 25.7742,
-   "r": 0.15,
+   "id": "mango-strut",
+   "kind": "event",
+   "t": "King Mango Strut",
+   "h": "Free · theme: The Weird Cup 2027",
+   "w": "Coconut Grove's satirical parade, 2–6 PM, free. This year's theme parodies last summer's World Cup.",
+   "p": "Peacock Park",
+   "x": -80.24073,
+   "y": 25.72576,
+   "r": 0.4,
+   "at": "2027-01-03T14:00",
+   "end": "2027-01-03T18:00",
+   "early": 45,
    "i": [
-    "gym",
-    "sports"
+    "events",
+    "music"
    ],
-   "st": "iconic",
-   "label": "Open to the public · day passes",
-   "need": "Day pass",
-   "src": "https://en.wikipedia.org/wiki/5th_Street_Gym",
+   "st": "listed",
+   "need": "Free",
+   "src": "https://www.wlrn.org/arts-culture/2026-12-11/43rd-annual-king-mango-strut-to-parody-world-cup-frenzy-next-month",
    "cp": [
-    "fighter"
-   ]
+    "filmmaker"
+   ],
+   "srcn": "WLRN",
+   "ver": "2026-12-23",
+   "per": {
+    "filmmaker": {
+     "t": "Film the weirdest parade in Miami",
+     "h": "King Mango Strut · Sun 2–6 PM · free",
+     "w": "Objective: a 60-second recap with sound. Find one character in the parade and follow them. Theme this year: The Weird Cup 2027. Grab a spot near Peacock Park."
+    }
+   }
+  },
+  {
+   "id": "cybercab",
+   "kind": "launch",
+   "t": "Ride a Cybercab",
+   "h": "No steering wheel, $5 flat",
+   "w": "Tesla started public Cybercab rides in Miami on Dec 10: no steering wheel or pedals, every ride $5. The Design District is one of the main pickup areas. Book in the Robotaxi app; early riders report waits of up to an hour.",
+   "p": "Tesla Miami-Design District",
+   "x": -80.19328,
+   "y": 25.81396,
+   "i": [
+    "launch",
+    "tech"
+   ],
+   "st": "news",
+   "src": "https://www.notateslaapp.com/news/5177/tesla-launches-cybercab-rides-in-miami-for-just-5",
+   "label": "Rides started Dec 10",
+   "cp": [
+    "founder",
+    "filmmaker"
+   ],
+   "srcn": "Launch report",
+   "ver": "2026-12-23",
+   "per": {
+    "filmmaker": {
+     "t": "Film a ride with no driver",
+     "h": "Cybercab · $5 flat · Design District",
+     "w": "Objective: one shot from the back seat showing the empty front. Book in the Robotaxi app, $5 a ride. Early riders report waits of up to an hour, so plan for it."
+    },
+    "founder": {
+     "t": "Ride the future, $5",
+     "h": "Tesla Cybercab · Design District",
+     "w": "Objective: take a ride and write down one business this makes possible. No steering wheel, $5 flat, book in the Robotaxi app. Early waits can hit an hour."
+    }
+   }
+  },
+  {
+   "id": "wc-night-market",
+   "kind": "event",
+   "t": "Worldcenter Night Market",
+   "h": "40+ local vendors, every Friday",
+   "w": "Every Friday 5–9 PM on the Worldcenter promenade: 40+ local vendors rotating through food, art and handmade goods. Free, no tickets.",
+   "p": "Miami Worldcenter",
+   "x": -80.1915,
+   "y": 25.783,
+   "r": 0.25,
+   "i": [
+    "events",
+    "food",
+    "shopping"
+   ],
+   "st": "listed",
+   "need": "Free",
+   "src": "https://miamiworldcenter.com/events/night-market/",
+   "cp": [
+    "foodie"
+   ],
+   "rec": {
+    "dow": [
+     5
+    ],
+    "at": "17:00",
+    "dur": 240
+   },
+   "early": 0,
+   "srcn": "Official event page",
+   "ver": "2026-12-23"
   }
  ]
 }

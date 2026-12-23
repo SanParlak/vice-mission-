@@ -9,10 +9,12 @@ const fresh = () => ({
   minis: {},              // districtId -> [{n,c,x,y}]
   visits: [],             // {id,n,x,y,d,at}
   gym: null,              // {n,x,y,a}
-  win: 'morning',         // gym window: morning | midday | evening
+  win: null,              // gym window: morning | midday | evening (you choose; never pre-set)
   range: 35,              // how far you'll go, in minutes of driving
-  logs: [],               // workouts {at,parts,min,gym}
+  logs: [],               // workouts {at, day, sets:{exercise:[{w,r}]}, gym}
+  prog: null,             // your program {name, src:'gen'|'pdf', days:[{n, ex:[{n,s,r,t}]}], next}
   way: null,              // mission id with the waypoint set
+  hidden: {},             // scout id -> reported 'not happening' (on this device until accounts exist)
 });
 // Test mode (while you're testing): every launch is a brand-new save, and all 4 campaign slots are open.
 export const TEST = true;
