@@ -1,6 +1,7 @@
-import { S, save, reset, day, km, fmtKm, walkMin, esc } from './store.js';
+import { S, save, reset, day, km, fmtKm, walkMin, howFar, esc } from './store.js';
+import { icon } from './icons.js';
 import { loadWorld, addLayers, DIST, districtAt, isUnlocked, unlock, dname, center, minisFor, miniSpec, setTarget, unlockedCount, ANCH, byId } from './world.js';
-import { loadScout, moves, exploreMove, gymState, WIN } from './director.js';
+import { loadScout, moves, exploreMove, gymState, WIN, timing, KIND } from './director.js';
 
 const $ = s => document.querySelector(s);
 const qs = new URLSearchParams(location.search);
@@ -74,7 +75,7 @@ function tick() {
 const cur = () => focus && focus.kind === 'mini' ? focus : list[sel];
 
 // GPS arrival: being there is the only way to complete something.
-function near(m) { const r = 0.09 + Math.min(me.acc || 0, 120) / 2000; return !me.sim || TEST || qs.get('sim') ? km(me, m) <= r : false; }
+function near(m) { const r = (m.r || 0.09) + Math.min(me.acc || 0, 120) / 2000; return !me.sim || TEST || qs.get('sim') ? km(me, m) <= r : false; }
 function arrival() {
   for (const m of list) {
     if (!near(m) || S.done[m.id]) continue;
@@ -87,7 +88,7 @@ function arrival() {
     const id = 'mini:' + f.id + ':' + s.n;
     if (!S.done[id] && near(s)) { S.done[id] = Date.now(); S.visits.push({ id, n: s.n, x: s.x, y: s.y, d: f.id, at: Date.now() }); save();
       const L = S.minis[f.id], n = L.filter(z => S.done['mini:' + f.id + ':' + z.n]).length;
-      toast(miniSpec(s.c)[0] + ' Found ' + s.n + ' · ' + n + '/' + L.length + ' in ' + dname(f)); drawPins(); }
+      toast('Found ' + s.n + ' · ' + n + '/' + L.length + ' in ' + dname(f)); drawPins(); }
   }
 }
 function complete(m) {
@@ -111,7 +112,8 @@ let pinMk = [], miniMk = [];
 function drawPins() {
   pinMk.forEach(m => m.remove()); pinMk = [];
   list.forEach((m, i) => {
-    const e = el('div', 'pin' + (i === sel && !focus ? ' main sel' : i === 0 ? ' main' : ''), '<span>' + m.ic + '</span>');
+    const tm = m.win && !m.win.always && !m.win.span ? (new Date() < m.win.go ? pinTime(m) : 'LIVE') : '';
+    const e = el('div', 'pw' + (i === sel && !focus ? ' main sel' : i === 0 ? ' main' : '') + (tm === 'LIVE' ? ' live' : ''), '<div class="pin"><span>' + icon(m.ic) + '</span></div>' + (tm ? '<em>' + tm + '</em>' : ''));
     e.style.setProperty('--c', m.c);
     e.onclick = ev => { ev.stopPropagation(); focus = null; sel = i; S.way = S.way; render(); drawPins(); fly(m); };
     pinMk.push(new maplibregl.Marker({ element: e, anchor: 'bottom' }).setLngLat([m.x, m.y]).addTo(map));
@@ -123,7 +125,7 @@ function drawMinis() {
   miniMk.forEach(m => m.remove()); miniMk = [];
   for (const id of Object.keys(S.unlocked)) for (const s of S.minis[id] || []) {
     const mid = 'mini:' + id + ':' + s.n, sp = miniSpec(s.c);
-    const e = el('div', 'mini' + (S.done[mid] ? ' done' : '') + (focus && focus.id === mid ? ' sel' : ''), sp[0]);
+    const e = el('div', 'mini' + (S.done[mid] ? ' done' : '') + (focus && focus.id === mid ? ' sel' : ''), S.done[mid] ? icon('check') : icon(sp[0]));
     e.style.setProperty('--c', '#3fe0d0');
     e.onclick = ev => { ev.stopPropagation(); focus = { id: mid, kind: 'mini', c: '#3fe0d0', k: dname(byId(id)) + ' · spot', t: sp[2](s.n), h: sp[3], x: s.x, y: s.y, p: s.n, ic: sp[0], did: +id }; render(); drawMinis(); fly(s); };
     miniMk.push(new maplibregl.Marker({ element: e }).setLngLat([s.x, s.y]).addTo(map));
@@ -136,6 +138,8 @@ function refreshMinis() { // fill spots for unlocked districts once their tiles 
   for (const id of Object.keys(S.unlocked)) { const f = byId(id); if (!f) continue; const had = (S.minis[id] || []).length; if (had < 3) { minisFor(f); if ((S.minis[id] || []).length !== had) changed = true; } }
   if (changed) drawMinis();
 }
+function pinTime(m) { const g = m.win.go, now = new Date(); const h = g.toLocaleTimeString(undefined, { hour: 'numeric', minute: g.getMinutes() ? '2-digit' : undefined });
+  return day(g) === day(now) ? h : g.toLocaleDateString(undefined, { weekday: 'short' }) + ' ' + h; }
 function fly(p) { map.flyTo({ center: [p.x, p.y], zoom: Math.max(map.getZoom(), 15), offset: [0, -90], duration: 900 }); }
 
 /* ---------------- waypoint ---------------- */
@@ -147,15 +151,17 @@ function render() {
   const c = $('#card'), m = cur();
   if (!S.onboarded) { c.innerHTML = ''; return; }
   if (focus && focus.kind === 'district') return;
-  if (!m) { c.innerHTML = '<div class="k"><i></i>All caught up</div><div class="t">You cleared what’s near you</div><div class="h">New things land here as they come up. Zoom out and tap a dark district to explore it.</div>'; return; }
+  if (!m) { c.style.setProperty('--c', '#9aa0ae'); c.innerHTML = '<div class="k">' + icon('spark', 'ki') + 'Nothing worth the trip right now</div><div class="t">No filler. We’ll ping you.</div><div class="h">Only timed events, launches, big runs and iconic spots within ' + (S.range || 35) + ' min show up here. Widen your range in your profile.</div>'; return; }
   const d = km(me, m), g = m.kind === 'gym' && S.checkin && S.checkin.d === day();
+  const tl = timing(m), live = tl && tl.startsWith('Live');
   const go = g ? '<button class="btn go" data-a="log">Log workout</button>'
     : S.way === m.id ? '<button class="btn go" data-a="dir">Directions ↗</button>' : '<button class="btn go" data-a="way">Set waypoint</button>';
   c.style.setProperty('--c', m.c);
-  c.innerHTML = '<div class="k"><i></i>' + esc(m.k) + '<span class="r">' + (me.sim && !TEST ? fmtKm(d) : walkMin(d) + ' min walk') + '</span></div>' +
+  c.innerHTML = '<div class="k">' + icon(m.ic, 'ki') + esc(m.k) + '<span class="r">' + howFar(d) + '</span></div>' +
     '<div class="t">' + esc(m.t) + '</div><div class="h">' + esc(m.h) + '</div>' +
+    (tl ? '<div class="when' + (live ? ' live' : '') + '">' + (live ? '<i></i>' : icon('clock')) + esc(tl) + (m.need ? '<span>' + esc(m.need) + '</span>' : '') + '</div>' : m.need ? '<div class="when">' + esc(m.need) + '</div>' : '') +
     '<div class="more"><div class="w">' + esc(m.w || '') + '</div>' +
-    '<div class="meta"><span>📍 ' + esc(m.p) + ' · ' + fmtKm(d) + '</span>' + (m.src ? '<a href="' + esc(m.src) + '" target="_blank" rel="noopener">' + (m.st === 'news' ? 'News source' : 'Listing · check before you go') + ' ↗</a>' : '') + '</div></div>' +
+    '<div class="meta"><span>' + icon('pin') + esc(m.p) + ' · ' + fmtKm(d) + '</span>' + (m.src ? '<a href="' + esc(m.src) + '" target="_blank" rel="noopener">' + (m.st === 'news' ? 'News source' : m.st === 'iconic' ? 'Why it’s iconic' : 'Listing · check before you go') + ' ↗</a>' : '') + '</div></div>' +
     '<div class="row">' + go + (focus ? '<button class="btn sm ghost" data-a="back">Back</button>' : (list.length > 1 ? '<button class="btn sm ghost" data-a="next" aria-label="Next">›</button>' : '')) + '</div>' +
     (!focus && list.length > 1 ? '<div class="dots">' + list.map((_, i) => '<b class="' + (i === sel ? 'on' : '') + '"></b>').join('') + '</div>' : '');
 }
@@ -164,7 +170,7 @@ $('#card').addEventListener('click', e => {
   if (!a) { $('#card').classList.toggle('open'); return; }
   const act = a.dataset.a;
   if (act === 'way') { S.way = m.id; save(); route(); render(); fly(m); toast('Waypoint set'); }
-  else if (act === 'dir') window.open('https://maps.apple.com/?daddr=' + m.y + ',' + m.x + '&dirflg=w', '_blank');
+  else if (act === 'dir') window.open('https://maps.apple.com/?daddr=' + m.y + ',' + m.x + '&dirflg=' + (km(me, m) < 1.2 ? 'w' : 'd'), '_blank');
   else if (act === 'next') { sel = (sel + 1) % list.length; drawPins(); render(); fly(list[sel]); }
   else if (act === 'back') { focus = null; render(); drawMinis(); }
   else if (act === 'log') workoutSheet();
@@ -197,12 +203,15 @@ function sheet(html, onClick) {
 function closeSheet() { $('#sheet').hidden = true; $('#sheet-bg').hidden = true; }
 $('#sheet-bg').onclick = () => { if (S.onboarded) closeSheet(); };
 
-const INTERESTS = [['food', '🍦 Food spots'], ['art', '🎨 Art & museums'], ['fitness', '🏋️ Fitness'], ['shopping', '🛍️ Shopping'], ['nightlife', '🍸 Nightlife'], ['music', '🎵 Music & shows'], ['tech', '🚗 Cars & tech'], ['outdoors', '🌴 Outdoors'], ['film', '🎬 Film']];
+const INTERESTS = [['running', 'run', 'Run clubs & races'], ['launch', 'launch', 'New launches & openings'], ['food', 'iconic', 'Iconic food'], ['events', 'event', 'Big events'], ['sports', 'sports', 'Games'], ['nightlife', 'bar', 'Nightlife'], ['shopping', 'shop', 'Shopping'], ['art', 'art', 'Art'], ['music', 'music', 'Live music'], ['tech', 'car', 'Cars & tech']];
+const RANGES = [[15, '15 min'], [35, '30 min'], [50, '45 min'], [120, 'Anywhere']];
+const chipsI = () => '<div class="chips">' + INTERESTS.map(([k, ic, t]) => '<button class="chip' + (S.interests.includes(k) ? ' on' : '') + '" data-a="i" data-k="' + k + '">' + icon(ic) + t + '</button>').join('') + '</div>';
+const chipsR = () => '<div class="chips">' + RANGES.map(([v, t]) => '<button class="chip' + ((S.range || 35) === v ? ' on' : '') + '" data-a="r" data-k="' + v + '">' + t + '</button>').join('') + '</div>';
 function onboarding(step = 0) {
   if (step === 0) return sheet('<h2>Your city is the map.</h2><p>Real places, real events. Go somewhere, unlock that district, then find the spots inside it.</p><p class="note">No checklists. You’ll see one move at a time.</p><div class="row"><button class="btn go" data-a="n">Start</button></div>', () => onboarding(1));
   if (step === 1) {
-    const draw = () => sheet('<h2>What gets you out?</h2><p>Pick a few. It shapes what shows up.</p><div class="chips">' + INTERESTS.map(([k, t]) => '<button class="chip' + (S.interests.includes(k) ? ' on' : '') + '" data-a="i" data-k="' + k + '">' + t + '</button>').join('') + '</div><div class="row"><button class="btn go" data-a="n">' + (S.interests.length ? 'Next' : 'Skip') + '</button></div>',
-      (a, b) => { if (a === 'i') { const k = b.dataset.k; S.interests = S.interests.includes(k) ? S.interests.filter(x => x !== k) : [...S.interests, k]; save(); draw(); } else onboarding(2); });
+    const draw = () => sheet('<h2>What gets you out?</h2><p>Pick a few. Only real, timed things show up: no filler.</p>' + chipsI() + '<h3>How far will you go?</h3>' + chipsR() + '<div class="row"><button class="btn go" data-a="n">' + (S.interests.length ? 'Next' : 'Skip') + '</button></div>',
+      (a, b) => { if (a === 'i') { const k = b.dataset.k; S.interests = S.interests.includes(k) ? S.interests.filter(x => x !== k) : [...S.interests, k]; save(); draw(); } else if (a === 'r') { S.range = +b.dataset.k; save(); draw(); } else onboarding(2); });
     return draw();
   }
   if (step === 2) return gymSheet(() => { S.onboarded = true; save(); closeSheet(); lastIds = ''; tick(); toast('Go get your first district'); });
@@ -213,7 +222,7 @@ async function gymSheet(after) {
   const near = GYMS.map(g => ({ ...g, d: km(me, g) })).sort((a, b) => a.d - b.d).slice(0, 8);
   const draw = () => sheet('<h2>Your gym</h2><p>We’ll nudge you when your training window is closing.</p>' +
     '<h3>When do you train?</h3><div class="chips">' + Object.keys(WIN).map(k => '<button class="chip' + (S.win === k ? ' on' : '') + '" data-a="w" data-k="' + k + '">' + k[0].toUpperCase() + k.slice(1) + ' ' + WIN[k][0] + '–' + WIN[k][1] + (WIN[k][1] > 12 ? 'h' : 'h') + '</button>').join('') + '</div>' +
-    '<h3>Nearest gyms</h3><div class="list">' + near.map((g, i) => '<button class="li" data-a="g" data-i="' + i + '"><span class="ic">🏋️</span><span><b>' + esc(g.n) + '</b><small>' + esc(g.a || '') + '</small></span><span class="end">' + (S.gym && S.gym.n === g.n ? '✓' : fmtKm(g.d)) + '</span></button>').join('') + '</div>' +
+    '<h3>Nearest gyms</h3><div class="list">' + near.map((g, i) => '<button class="li" data-a="g" data-i="' + i + '"><span class="ic">' + icon('gym') + '</span><span><b>' + esc(g.n) + '</b><small>' + esc(g.a || '') + '</small></span><span class="end">' + (S.gym && S.gym.n === g.n ? icon('check') : fmtKm(g.d)) + '</span></button>').join('') + '</div>' +
     '<div class="row"><button class="btn go" data-a="n">' + (S.gym ? 'Done' : 'No gym, skip') + '</button></div>',
     (a, b) => { if (a === 'w') { S.win = b.dataset.k; save(); draw(); } else if (a === 'g') { const g = near[+b.dataset.i]; S.gym = { n: g.n, x: g.x, y: g.y, a: g.a }; save(); draw(); } else if (a === 'n') after(); });
   draw();
@@ -231,14 +240,14 @@ function profile() {
   const U = Object.keys(S.unlocked).map(byId).filter(Boolean);
   sheet('<h2>You</h2><div class="stats"><div class="stat"><b>' + U.length + '</b><small>districts</small></div><div class="stat"><b>' + spots + '</b><small>spots found</small></div><div class="stat"><b>' + wk + '</b><small>workouts this week</small></div></div>' +
     '<h3>Friends</h3><p class="note">Friends on your map, and seeing where they’re heading, switch on once accounts are connected.</p>' +
-    '<h3>Unlocked</h3><div class="list">' + (U.length ? U.map(f => { const L = S.minis[f.id] || []; return '<button class="li" data-a="d" data-d="' + f.id + '"><span class="ic">🗺️</span><span><b>' + esc(dname(f)) + '</b><small>' + L.filter(s => S.done['mini:' + f.id + ':' + s.n]).length + '/' + L.length + ' spots found</small></span></button>'; }).join('') : '<p class="note">None yet. Your first move unlocks one.</p>') + '</div>' +
-    '<h3>Settings</h3><div class="list"><button class="li" data-a="int"><span class="ic">✨</span><span><b>What you’re into</b><small>' + (S.interests.join(', ') || 'Nothing picked') + '</small></span></button>' +
-    '<button class="li" data-a="gym"><span class="ic">🏋️</span><span><b>Gym & window</b><small>' + esc(S.gym ? S.gym.n + ' · ' + S.win : 'Not set') + '</small></span></button>' +
-    '<button class="li" data-a="reset"><span class="ic">↺</span><span><b>Start over</b><small>Clears everything on this device</small></span></button></div>' +
-    '<p class="note">Places: © OpenStreetMap contributors. Districts: City of Miami GIS.</p>',
+    '<h3>Unlocked</h3><div class="list">' + (U.length ? U.map(f => { const L = S.minis[f.id] || []; return '<button class="li" data-a="d" data-d="' + f.id + '"><span class="ic">' + icon('map') + '</span><span><b>' + esc(dname(f)) + '</b><small>' + L.filter(s => S.done['mini:' + f.id + ':' + s.n]).length + '/' + L.length + ' spots found</small></span></button>'; }).join('') : '<p class="note">None yet. Your first move unlocks one.</p>') + '</div>' +
+    '<h3>Settings</h3><div class="list"><button class="li" data-a="int"><span class="ic">' + icon('spark') + '</span><span><b>What you’re into · range</b><small>' + (S.interests.map(k => (INTERESTS.find(x => x[0] === k) || [0, 0, k])[2]).join(', ') || 'Nothing picked') + ' · ' + (RANGES.find(r => r[0] === (S.range || 35)) || [0, '30 min'])[1] + '</small></span></button>' +
+    '<button class="li" data-a="gym"><span class="ic">' + icon('gym') + '</span><span><b>Gym & window</b><small>' + esc(S.gym ? S.gym.n + ' · ' + S.win : 'Not set') + '</small></span></button>' +
+    '<button class="li" data-a="reset"><span class="ic">' + icon('reset') + '</span><span><b>Start over</b><small>Clears everything on this device</small></span></button></div>' +
+    '<p class="note">Places: © OpenStreetMap contributors. Districts: City of Miami GIS, Miami-Dade County GIS.</p>',
     (a, b) => {
       if (a === 'd') { closeSheet(); const f = byId(b.dataset.d); map.fitBounds([[f.bb[0], f.bb[1]], [f.bb[2], f.bb[3]]], { padding: 80 }); showDistrict(f); }
-      else if (a === 'int') { const draw = () => sheet('<h2>What gets you out?</h2><div class="chips">' + INTERESTS.map(([k, t]) => '<button class="chip' + (S.interests.includes(k) ? ' on' : '') + '" data-a="i" data-k="' + k + '">' + t + '</button>').join('') + '</div><div class="row"><button class="btn go" data-a="n">Done</button></div>', (x, y) => { if (x === 'i') { const k = y.dataset.k; S.interests = S.interests.includes(k) ? S.interests.filter(z => z !== k) : [...S.interests, k]; save(); draw(); } else { closeSheet(); lastIds = ''; tick(); } }); draw(); }
+      else if (a === 'int') { const draw = () => sheet('<h2>What gets you out?</h2>' + chipsI() + '<h3>How far will you go?</h3>' + chipsR() + '<div class="row"><button class="btn go" data-a="n">Done</button></div>', (x, y) => { if (x === 'i') { const k = y.dataset.k; S.interests = S.interests.includes(k) ? S.interests.filter(z => z !== k) : [...S.interests, k]; save(); draw(); } else if (x === 'r') { S.range = +y.dataset.k; save(); draw(); } else { closeSheet(); lastIds = ''; tick(); } }); draw(); }
       else if (a === 'gym') gymSheet(() => { closeSheet(); lastIds = ''; tick(); });
       else if (a === 'reset') { if (confirm('Start over? This clears your districts and progress on this device.')) reset(); }
     });
@@ -249,6 +258,7 @@ $('#world').onclick = () => { if (!map) return; const out = map.getZoom() > 5; m
 $('#locate').onclick = () => map && map.flyTo({ center: [me.x, me.y], zoom: 15, pitch: 50, duration: 800 });
 setInterval(() => { const n = unlockedCount(); $('#dist-n').textContent = n; $('#dist-pill small').textContent = n === 1 ? ' district' : ' districts'; }, 1000);
 
+setInterval(() => { if (map && document.visibilityState === 'visible' && !focus) render(); }, 15000);
 let tt;
 function toast(t) { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(tt); tt = setTimeout(() => e.hidden = true, 2600); }
 function buzz(p) { try { navigator.vibrate && navigator.vibrate(p); } catch { } }

@@ -66,33 +66,30 @@ export function unlock(f) {
 }
 
 /* ---------- spots inside a district (mini missions) ---------- */
-// class -> [emoji, interest, title, why-it's-worth-it]
+// class -> [icon, interest, title, why-it's-worth-it]. Only places worth a detour: no generic parks, fast food or random shops.
 export const CL = {
-  ice_cream: ['🍦', 'food', n => 'Get a scoop at ' + n, 'A sweet reason to walk the district.'],
-  cafe: ['☕', 'food', n => 'Coffee at ' + n, 'Sit somewhere new for 20 minutes. Phone down, people-watch.'],
-  bakery: ['🥐', 'food', n => 'Grab something fresh at ' + n, 'Try the thing they’re known for.'],
-  restaurant: ['🍽️', 'food', n => 'Eat at ' + n, 'A meal somewhere you’ve never been.'],
-  fast_food: ['🌮', 'food', n => 'Quick bite at ' + n, 'Fuel for the walk.'],
-  bar: ['🍸', 'nightlife', n => 'Night move: ' + n, 'Go when it’s busy. Talk to one stranger.'],
-  museum: ['🏛️', 'art', n => 'Explore ' + n, 'An hour here beats a day of scrolling.'],
-  art_gallery: ['🎨', 'art', n => 'Walk into ' + n, 'Galleries are free to walk in. Find one piece you’d hang at home.'],
-  attraction: ['⭐', 'art', n => 'Check out ' + n, 'The thing people come to this district for.'],
-  theatre: ['🎭', 'music', n => 'See what’s on at ' + n, 'Check tonight’s listings at the door.'],
-  music: ['🎵', 'music', n => 'Dig through ' + n, 'Leave with one record or one new artist.'],
-  cinema: ['🎬', 'film', n => 'Catch a film at ' + n, 'Pick something you’d never stream.'],
-  clothing_store: ['🛍️', 'shopping', n => 'Browse ' + n, 'Try on one thing outside your usual style.'],
-  shop: ['🛍️', 'shopping', n => 'Look around ' + n, 'You’ll find something you didn’t know existed.'],
-  car: ['🚗', 'tech', n => 'See what’s new at ' + n, 'Ask for a test drive or a look inside.'],
-  park: ['🌴', 'outdoors', n => 'Walk ' + n, 'Twenty minutes outside resets your head.'],
-  beach: ['🏖️', 'outdoors', n => 'Hit ' + n, 'Get in the water.'],
-  viewpoint: ['🌅', 'outdoors', n => 'Catch the view at ' + n, 'Best at golden hour.'],
-  sports_centre: ['🏋️', 'fitness', n => 'Train at ' + n, 'A new place to move.'],
-  stadium: ['🏟️', 'fitness', n => 'See ' + n, 'Check what’s on this week.'],
+  ice_cream: ['icecream', 'food', n => 'Get a scoop at ' + n, 'A sweet reason to walk the district.'],
+  cafe: ['coffee', 'food', n => 'Coffee at ' + n, 'Sit somewhere new for 20 minutes. Phone down, people-watch.'],
+  bakery: ['bakery', 'food', n => 'Grab something fresh at ' + n, 'Try the thing they’re known for.'],
+  restaurant: ['food', 'food', n => 'Eat at ' + n, 'A meal somewhere you’ve never been.'],
+  bar: ['bar', 'nightlife', n => 'Night move: ' + n, 'Go when it’s busy. Talk to one stranger.'],
+  museum: ['museum', 'art', n => 'Explore ' + n, 'An hour here beats a day of scrolling.'],
+  art_gallery: ['art', 'art', n => 'Walk into ' + n, 'Galleries are free to walk in. Find one piece you’d hang at home.'],
+  attraction: ['star', 'art', n => 'Check out ' + n, 'The thing people come to this district for.'],
+  theatre: ['event', 'music', n => 'See what’s on at ' + n, 'Check tonight’s listings at the door.'],
+  music: ['music', 'music', n => 'Dig through ' + n, 'Leave with one record or one new artist.'],
+  cinema: ['film', 'film', n => 'Catch a film at ' + n, 'Pick something you’d never stream.'],
+  clothing_store: ['shop', 'shopping', n => 'Browse ' + n, 'Try on one thing outside your usual style.'],
+  car: ['car', 'tech', n => 'See what’s new at ' + n, 'Ask for a test drive or a look inside.'],
+  beach: ['beach', 'outdoors', n => 'Hit ' + n, 'Get in the water.'],
+  viewpoint: ['view', 'outdoors', n => 'Catch the view at ' + n, 'Best at golden hour.'],
+  sports_centre: ['gym', 'fitness', n => 'Train at ' + n, 'A new place to move.'],
+  stadium: ['sports', 'fitness', n => 'See ' + n, 'Check what’s on this week.'],
 };
 const SKIP = /parking|atm|bank|pharmacy|clinic|hospital|school|church|range|gun|lawyer|office|insurance|realty|storage|laundr|cvs|walgreens|7-eleven|starbucks|mcdonald|subway|dunkin|burger king|wendy/i;
 const SHOPKEEP = /furniture|watches|jewelry|clothes|shoes|gift|books|music|art|cosmetics|optician|bicycle|sports|outdoor|electronics|games|toys/;
 
-export function miniSpec(c) { return CL[c] || CL.shop; }
+export function miniSpec(c) { return CL[c] || CL.attraction; }
 
 // Reads the real points of interest already loaded in the map tiles that fall inside this district.
 export function scanSpots(f) {
@@ -105,7 +102,7 @@ export function scanSpots(f) {
     if (!n || q.geometry.type !== 'Point' || SKIP.test(n)) continue;
     let c = p.class;
     if (c === 'art_gallery' && p.subclass === 'artwork') continue;
-    if (c === 'shop' && !SHOPKEEP.test(p.subclass || '')) continue;
+    if (c === 'shop' && SHOPKEEP.test(p.subclass || '')) c = 'clothing_store';
     if (c === 'music' && p.subclass !== 'music') continue;
     if (!CL[c]) continue;
     const [x, y] = q.geometry.coordinates;

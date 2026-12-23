@@ -10,6 +10,7 @@ const fresh = () => ({
   visits: [],             // {id,n,x,y,d,at}
   gym: null,              // {n,x,y,a}
   win: 'morning',         // gym window: morning | midday | evening
+  range: 35,              // how far you'll go, in minutes of driving
   logs: [],               // workouts {at,parts,min,gym}
   way: null,              // mission id with the waypoint set
 });
@@ -29,6 +30,9 @@ export const km = (a, b) => {
 };
 export const fmtKm = k => k < 1 ? Math.round(k * 1000 / 10) * 10 + ' m' : (k < 10 ? k.toFixed(1) : Math.round(k)) + ' km';
 export const walkMin = k => Math.max(1, Math.round(k / 4.8 * 60));
+// rough door-to-door drive time (roads aren't straight; Miami traffic averages ~55 km/h on the trip)
+export const driveMin = k => Math.round(k * 1.25 / 55 * 60 + 3);
+export const howFar = k => k < 1.2 ? walkMin(k) + ' min walk' : driveMin(k) + ' min drive';
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export function seeded(seed) {
   let a = 0; for (const c of seed) a = Math.imul(a ^ c.charCodeAt(0), 2654435761) >>> 0;

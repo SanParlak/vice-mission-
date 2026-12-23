@@ -1,176 +1,301 @@
 {
- "updated": "2026-12-22",
+ "updated": "2026-12-23",
+ "note": "Every item is real and sourced. Times are Miami local. When sources disagree, the card says so.",
  "items": [
   {
+   "id": "brickell-run",
+   "kind": "run",
+   "t": "Brickell Run Club",
+   "h": "Hundreds of runners, every Tuesday",
+   "w": "Free 3–3.5 mile group run through Brickell and Downtown, rain or shine. Billed as the largest free weekly run club in the Southeast. Meet outside 1300 Brickell Ave and be there before 7.",
+   "p": "1300 Brickell Ave",
+   "x": -80.1918,
+   "y": 25.7606,
+   "r": 0.2,
+   "rec": {
+    "dow": [
+     2
+    ],
+    "at": "19:00",
+    "dur": 75
+   },
+   "early": 30,
+   "i": [
+    "running",
+    "fitness"
+   ],
+   "st": "listed",
+   "need": "Free",
+   "src": "https://www.gobrightline.com/things-to-do/brickell-run-club"
+  },
+  {
+   "id": "nye-bayfront",
+   "kind": "event",
+   "t": "Countdown Miami",
+   "h": "Free NYE at Bayfront Park, fireworks at midnight",
+   "w": "Afrojack, Sean Paul, Mario, Oscar D'León and Wilfrido Vargas. Free with an RSVP (VIP sold separately). Listings give different door times (5 PM or 8 PM), so check before you go. The free Metromover stops at the park.",
+   "p": "Bayfront Park",
+   "x": -80.1857,
+   "y": 25.7753,
+   "r": 0.4,
+   "at": "2026-12-31T20:00",
+   "end": "2027-01-01T01:00",
+   "early": 180,
+   "i": [
+    "events",
+    "music",
+    "nightlife"
+   ],
+   "st": "listed",
+   "need": "Free · RSVP",
+   "src": "https://secretmiami.com/afrojack-sean-paul-mario-miami-new-years-eve-bayfront-park/"
+  },
+  {
+   "id": "orange-bowl",
+   "kind": "event",
+   "t": "Orange Bowl: Playoff Semifinal",
+   "h": "College Football Playoff, kickoff 7:30 PM",
+   "w": "A College Football Playoff semifinal at Hard Rock Stadium. The winner plays for the national title. You need a ticket. Get there early for the tailgates.",
+   "p": "Hard Rock Stadium",
+   "x": -80.23885,
+   "y": 25.9579,
+   "r": 0.5,
+   "at": "2027-01-14T19:30",
+   "end": "2027-01-14T23:30",
+   "early": 120,
+   "i": [
+    "events",
+    "sports"
+   ],
+   "st": "listed",
+   "need": "Tickets",
+   "src": "https://www.orangebowl.org/capital-one-orange-bowl-cfp-semifinal-set-for-primetime-on-january-14-2027/"
+  },
+  {
+   "id": "tropical-5k",
+   "kind": "run",
+   "t": "Miami Tropical 5K",
+   "h": "Marathon weekend 5K, starts 7:30 AM",
+   "w": "The 5K of Miami Marathon weekend, starting on Watson Island. Register on the official race page. Organizers say to arrive 1–1.5 hours early and use the shuttles from Jungle Island.",
+   "p": "980 MacArthur Causeway, Watson Island",
+   "x": -80.1767,
+   "y": 25.7857,
+   "r": 0.4,
+   "at": "2027-01-30T07:30",
+   "end": "2027-01-30T09:30",
+   "early": 90,
+   "i": [
+    "running",
+    "fitness",
+    "events"
+   ],
+   "st": "listed",
+   "need": "Register",
+   "src": "https://www.themiamimarathon.com/tropical-5k/"
+  },
+  {
+   "id": "marathon-cheer",
+   "kind": "run",
+   "t": "Cheer the Miami Marathon",
+   "h": "The 25th Miami Marathon, sold out",
+   "w": "The Life Time Miami Marathon and Half is sold out, so go see it. Runners finish at Bayfront Park through the morning. Start times are on the official site.",
+   "p": "Bayfront Park",
+   "x": -80.1857,
+   "y": 25.7753,
+   "r": 0.4,
+   "from": "2027-01-31",
+   "to": "2027-01-31",
+   "hrs": [
+    7,
+    13
+   ],
+   "early": 0,
+   "i": [
+    "running",
+    "events"
+   ],
+   "st": "news",
+   "need": "Free to watch",
+   "src": "https://www.nbcmiami.com/news/local/the-2027-life-time-miami-marathon-and-half-is-sold-out/3841808/"
+  },
+  {
+   "id": "bal-harbour-west",
+   "kind": "launch",
+   "t": "Bal Harbour's new West Shops",
+   "h": "A brand-new two-level luxury wing",
+   "w": "Bal Harbour Shops opened its 200,000 sq ft West Shops wing in November, fully leased: Louis Vuitton, Hermès, Celine, Tom Ford and more, with stores still opening through 2028. Walk the new wing.",
+   "p": "Bal Harbour Shops",
+   "x": -80.12498,
+   "y": 25.88822,
+   "r": 0.25,
+   "from": "2026-11-15",
+   "to": "2027-02-28",
+   "i": [
+    "launch",
+    "shopping"
+   ],
+   "st": "news",
+   "src": "https://www.costar.com/article/1277679032/as-sales-approach-1-billion-one-of-south-floridas-most-luxurious-shopping-malls-opens-new-wing",
+   "label": "Opened November 2026"
+  },
+  {
    "id": "cybercab",
+   "kind": "launch",
    "t": "Meet the Cybercab",
    "h": "Robotaxi rides just opened in Miami",
-   "w": "Tesla opened Cybercab rides in Miami on Dec 10. Stop by the Design District showroom to see what's new, then book a ride in the Robotaxi app.",
+   "w": "Tesla opened Cybercab rides in Miami on Dec 10. Stop by the Design District showroom to see it, then book a ride in the Robotaxi app.",
    "p": "Tesla Miami-Design District",
    "x": -80.19328,
    "y": 25.81396,
    "from": "2026-12-10",
    "to": "2027-01-31",
    "i": [
+    "launch",
     "tech"
    ],
    "st": "news",
-   "src": "https://evwire.com/p/tesla-robotaxi-miami-launch-details"
+   "src": "https://evwire.com/p/tesla-robotaxi-miami-launch-details",
+   "label": "Rides started Dec 10"
   },
   {
-   "id": "pamm-2sat",
-   "t": "Free day at PAMM",
-   "h": "Second Saturday: free admission all day",
-   "w": "Pérez Art Museum Miami is free on second Saturdays. Walk the bay-side hanging gardens, then the galleries.",
-   "p": "Pérez Art Museum Miami",
-   "x": -80.18634,
-   "y": 25.78603,
-   "from": "2027-01-09",
-   "to": "2027-01-09",
+   "id": "joes",
+   "kind": "iconic",
+   "t": "Stone crabs at Joe's",
+   "h": "Miami Beach's oldest restaurant, 100+ years",
+   "w": "It's stone crab season (Oct 15 to May 15). Joe's doesn't take table reservations, so go early. Check tonight's hours on joesstonecrab.com.",
+   "p": "Joe's Stone Crab",
+   "x": -80.13524,
+   "y": 25.76841,
+   "r": 0.15,
+   "from": "2026-10-15",
+   "to": "2027-05-15",
    "i": [
-    "art"
+    "food"
+   ],
+   "st": "iconic",
+   "src": "https://www.miamiandbeaches.com/restaurants/restaurants-in-miami-25-years-or-older",
+   "label": "Stone crab season · Oct 15 – May 15"
+  },
+  {
+   "id": "versailles",
+   "kind": "iconic",
+   "t": "Cafecito at Versailles' window",
+   "h": "Little Havana's landmark since 1971",
+   "w": "Order a cafecito and a pastelito at the walk-up window. There's always a line; that's the point. The bakery is next door.",
+   "p": "Versailles Restaurant",
+   "x": -80.25277,
+   "y": 25.76499,
+   "r": 0.15,
+   "i": [
+    "food"
+   ],
+   "st": "iconic",
+   "src": "https://www.timeout.com/miami/restaurants/versailles"
+  },
+  {
+   "id": "art-deco-wknd",
+   "kind": "event",
+   "t": "Art Deco Weekend",
+   "h": "Ocean Drive turns into a street festival",
+   "w": "Free festival on Ocean Drive: Art Deco tours, a classic car show and vintage markets.",
+   "p": "Lummus Park",
+   "x": -80.12989,
+   "y": 25.78061,
+   "r": 0.4,
+   "from": "2027-01-15",
+   "to": "2027-01-17",
+   "i": [
+    "events",
+    "art",
+    "tech"
    ],
    "st": "listed",
+   "need": "Free",
    "src": "https://themiamiguide.com/miami-events/january/"
   },
   {
    "id": "wynwood-artwalk",
+   "kind": "event",
    "t": "Wynwood Art Walk",
    "h": "Galleries open late, the whole district out",
    "w": "Second-Saturday art walk: gallery openings and street art. Start at Wynwood Walls and wander.",
    "p": "Wynwood Walls",
    "x": -80.19966,
    "y": 25.80114,
+   "r": 0.3,
    "from": "2027-01-09",
    "to": "2027-01-09",
    "i": [
+    "events",
     "art",
     "nightlife"
    ],
    "st": "listed",
-   "src": "https://themiamiguide.com/miami-events/january/"
-  },
-  {
-   "id": "mango-strut",
-   "t": "King Mango Strut",
-   "h": "Coconut Grove's famously weird parade",
-   "w": "Free parade through Coconut Grove, starting at 2 PM. Grab a spot near Peacock Park.",
-   "p": "Peacock Park",
-   "x": -80.24073,
-   "y": 25.72576,
-   "from": "2027-01-03",
-   "to": "2027-01-03",
-   "i": [
-    "music",
-    "outdoors"
-   ],
-   "st": "listed",
-   "src": "https://themiamiguide.com/miami-events/january/"
-  },
-  {
-   "id": "art-deco-wknd",
-   "t": "Art Deco Weekend",
-   "h": "50th edition: classic cars, tours, markets",
-   "w": "Free street festival on Ocean Drive: guided Art Deco tours, a classic car show and vintage markets.",
-   "p": "Lummus Park",
-   "x": -80.12989,
-   "y": 25.78061,
-   "from": "2027-01-15",
-   "to": "2027-01-17",
-   "i": [
-    "art",
-    "tech",
-    "shopping"
-   ],
-   "st": "listed",
+   "need": "Free",
    "src": "https://themiamiguide.com/miami-events/january/"
   },
   {
    "id": "wc-night-market",
+   "kind": "event",
    "t": "Worldcenter Night Market",
-   "h": "Free night market downtown",
+   "h": "Food and local makers, Friday night",
    "w": "Food and local makers at Miami Worldcenter. Free to walk in.",
    "p": "Miami Worldcenter",
    "x": -80.1915,
    "y": 25.783,
+   "r": 0.25,
    "from": "2027-01-15",
-   "to": "2027-01-22",
-   "days": [
-    "2027-01-15",
-    "2027-01-22"
-   ],
+   "to": "2027-01-15",
    "i": [
+    "events",
     "food",
     "shopping"
    ],
    "st": "listed",
+   "need": "Free",
+   "src": "https://themiamiguide.com/miami-events/january/"
+  },
+  {
+   "id": "mango-strut",
+   "kind": "event",
+   "t": "King Mango Strut",
+   "h": "Coconut Grove's famously weird parade",
+   "w": "Free parade through Coconut Grove. Grab a spot near Peacock Park.",
+   "p": "Peacock Park",
+   "x": -80.24073,
+   "y": 25.72576,
+   "r": 0.4,
+   "at": "2027-01-03T14:00",
+   "end": "2027-01-03T17:00",
+   "early": 45,
+   "i": [
+    "events",
+    "music"
+   ],
+   "st": "listed",
+   "need": "Free",
    "src": "https://themiamiguide.com/miami-events/january/"
   },
   {
    "id": "beaux-arts",
+   "kind": "event",
    "t": "Beaux Arts Festival",
-   "h": "Free outdoor art fair at UM",
-   "w": "Hundreds of artists, live music and food trucks on the University of Miami campus. Free admission.",
+   "h": "Hundreds of artists, live music, food trucks",
+   "w": "One of Miami's big outdoor art festivals, on the University of Miami campus. Free.",
    "p": "University of Miami",
    "x": -80.2781,
    "y": 25.7186,
+   "r": 0.5,
    "from": "2027-01-16",
    "to": "2027-01-17",
    "i": [
+    "events",
     "art",
     "music"
    ],
    "st": "listed",
+   "need": "Free",
    "src": "https://themiamiguide.com/miami-events/january/"
-  },
-  {
-   "id": "kidney-5k",
-   "t": "Run the Healthy Kidney 5K",
-   "h": "A finish line beats another gym day",
-   "w": "A flat 5K on the bay at Bayfront Park. Run or walk it. Sign up ahead.",
-   "p": "Bayfront Park",
-   "x": -80.18617,
-   "y": 25.77538,
-   "from": "2027-01-23",
-   "to": "2027-01-23",
-   "i": [
-    "fitness"
-   ],
-   "st": "listed",
-   "src": "https://raceraves.com/florida-races-reviews/miami/5k/"
-  },
-  {
-   "id": "tropical-5k",
-   "t": "Tropical 5K",
-   "h": "Marathon weekend, your first medal",
-   "w": "The 5K on Miami Marathon weekend. Check the official race page for start time and entry.",
-   "p": "Bayfront Park",
-   "x": -80.18617,
-   "y": 25.77538,
-   "from": "2027-01-30",
-   "to": "2027-01-30",
-   "i": [
-    "fitness"
-   ],
-   "st": "listed",
-   "src": "https://www.runningintheusa.com/race/list/miami-fl/page-2"
-  },
-  {
-   "id": "marathon-finish",
-   "t": "Cheer the Marathon finish",
-   "h": "Watch thousands finish 26.2 miles",
-   "w": "The Life Time Miami Marathon finishes at Bayfront Park. Go for an hour; leave with a race of your own picked.",
-   "p": "Bayfront Park",
-   "x": -80.18617,
-   "y": 25.77538,
-   "from": "2027-01-31",
-   "to": "2027-01-31",
-   "i": [
-    "fitness",
-    "outdoors"
-   ],
-   "st": "listed",
-   "src": "https://www.letsdothis.com/us/e/2027-life-time-miami-marathon-half-presented-by-fp-movement-260505"
   }
  ]
 }
