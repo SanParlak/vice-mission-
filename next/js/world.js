@@ -88,7 +88,8 @@ export const CL = {
   stadium: ['sports', 'fitness', n => 'See ' + n, 'Check what’s on this week.'],
 };
 const SKIP = /parking|atm|bank|pharmacy|clinic|hospital|school|church|range|gun|lawyer|office|insurance|realty|storage|laundr|cvs|walgreens|7-eleven|starbucks|mcdonald|subway|dunkin|burger king|wendy/i;
-const SHOPKEEP = /furniture|watches|jewelry|clothes|shoes|gift|books|music|art|cosmetics|optician|bicycle|sports|outdoor|electronics|games|toys/;
+// Shops only where they're a find: record, book, bike, sports and outdoor shops. No luxury boutiques, jewellers or chain stores.
+const SHOPKEEP = /books|music|bicycle|sports|outdoor|games/;
 
 export function miniSpec(c) { return CL[c] || CL.attraction; }
 
