@@ -318,34 +318,65 @@ function workoutSheet() {
   S.live.ok = S.live.ok || {}; S.live.open = true; save(); closeSheet();
   woPanel(true);
 }
+/* Objective panel: the standard UI for every checklist mission. It floats above the mission's waypoint on the map,
+   keeps the city interactive, and only presents: the mission decides what the items are and what finishing means. */
+function objPanel(o) {   // o: { at:[x,y], title, icon, color, items:[{id,n,sub}], done:Set-like obj, open, target(ms left) fn, foot fn, onToggle(id,on), onCollapse(open) }
+  let mk = o.mk, prevPct = null;
+  if (!mk) { const e = el('div', 'wo'); mk = new maplibregl.Marker({ element: e, anchor: 'bottom', offset: [0, -58] }).setLngLat(o.at).addTo(map);
+    e.addEventListener('click', ev => { ev.stopPropagation(); const b = ev.target.closest('[data-a]'); if (!b) return;
+      if (b.dataset.a === 'tog') { o.open = !o.open; o.onCollapse(o.open); draw(); }
+      else if (b.dataset.a === 'x') { const id = b.dataset.id, on = !o.done[id]; o.done[id] = on; if (on) haptic(); flip(() => draw(on ? id : null)); o.onToggle(id, on); } });
+    ['touchstart', 'pointerdown', 'wheel', 'dblclick'].forEach(t => e.addEventListener(t, ev => ev.stopPropagation(), { passive: true }));
+    map.on('move', () => mk.getElement().isConnected && clear()); }
+  const n = () => o.items.filter(x => o.done[x.id]).length;
+  function draw(popId) { const e = mk.getElement(), pct = Math.round(n() / o.items.length * 100), L = o.target();
+    const order = [...o.items.filter(x => !o.done[x.id]), ...o.items.filter(x => o.done[x.id])];   // finished objectives sink to the bottom
+    e.style.setProperty('--c', o.color);
+    e.innerHTML = '<div class="wo-p' + (o.open ? '' : ' min') + '"><div class="wo-h"><span class="wo-ic">' + icon(o.icon) + '</span><b>' + esc(o.title) + '</b>' +
+      '<span class="wo-t' + (L < 0 ? ' over' : L < 10 * 6e4 ? ' low' : '') + '" data-clk>' + (L < 0 ? '+' + mmss(-L) : mmss(L)) + '</span><button class="wo-x" data-a="tog" aria-label="' + (o.open ? 'Collapse' : 'Expand') + '">' + (o.open ? '–' : '+') + '</button></div>' +
+      '<div class="wo-g"><span>OBJECTIVES</span><span>' + n() + '/' + o.items.length + '</span></div><div class="wo-bar"><i style="width:' + (prevPct ?? pct) + '%"></i></div>' +
+      (o.open ? '<div class="wo-l">' + order.map(x => '<button class="wo-r' + (o.done[x.id] ? ' on' : '') + (x.id === popId ? ' pop' : '') + '" data-a="x" data-id="' + esc(x.id) + '"><span class="wo-b">' + (o.done[x.id] ? icon('check') : '') + '</span><span><b>' + esc(x.n) + '</b><small>' + esc(x.sub) + '</small></span></button>').join('') + '</div>' +
+        '<div class="wo-f">' + esc(o.foot(L)) + '</div>' : '') + '</div>';
+    if (prevPct !== null && prevPct !== pct) requestAnimationFrame(() => requestAnimationFrame(() => { const i = e.querySelector('.wo-bar i'); if (i) i.style.width = pct + '%'; }));
+    prevPct = pct; requestAnimationFrame(clear); }
+  // FLIP: rows glide to their new place instead of jumping
+  function flip(redraw) { const e = mk.getElement(), list = e.querySelector('.wo-l'), sc = list ? list.scrollTop : 0, before = {};
+    e.querySelectorAll('.wo-r').forEach(r => before[r.dataset.id] = r.getBoundingClientRect().top);
+    redraw(); const l2 = e.querySelector('.wo-l'); if (l2) l2.scrollTop = sc;
+    e.querySelectorAll('.wo-r').forEach(r => { const t0 = before[r.dataset.id]; if (t0 == null) return; const dy = t0 - r.getBoundingClientRect().top; if (!dy) return;
+      r.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' }); }); }
+  // never sit on top of the map controls or the top bar: slide sideways, keep the pointer on the pin
+  function clear() { const e = mk.getElement(), p = e.querySelector('.wo-p'); if (!p) return;
+    const off = mk.getOffset(), cur = off.x; p.style.removeProperty('--ax');
+    const r = p.getBoundingClientRect(), base = { left: r.left - cur, right: r.right - cur, top: r.top, bottom: r.bottom };
+    let dx = 0; for (const id of ['world', 'locate']) { const c = document.getElementById(id); if (!c || c.offsetParent === null) continue; const q = c.getBoundingClientRect();
+      if (base.bottom > q.top - 8 && base.top < q.bottom + 8 && base.right > q.left - 8) dx = Math.min(dx, q.left - 8 - base.right); }
+    dx = Math.max(dx, 8 - base.left);
+    if (dx !== cur) mk.setOffset([dx, -58]);
+    p.style.setProperty('--ax', (-dx) + 'px'); }
+  draw();
+  return { mk, draw, tick() { const c = mk.getElement().querySelector('[data-clk]'); if (!c) return; const L = o.target(); if ((L < 0) !== c.classList.contains('over')) return draw();
+    c.textContent = L < 0 ? '+' + mmss(-L) : mmss(L); c.classList.toggle('low', L >= 0 && L < 10 * 6e4); } };
+}
+function haptic() { buzz(12); try { const t = document.createElement('input'); t.type = 'checkbox'; t.setAttribute('switch', ''); t.style.cssText = 'position:fixed;opacity:0;pointer-events:none'; document.body.appendChild(t); const l = document.createElement('label'); l.appendChild(t); document.body.appendChild(l); l.click(); l.remove(); } catch { } }   // iOS 18 Safari gives a light tap for switch toggles; vibrate() elsewhere
+let woP = null;
 function woPanel(fly) {
   const D = today(), log = S.live; if (!D || !log || !S.gym) return;
-  const cp = campaignOf(S), col = cp ? cp.c : '#ff3b47';
-  const n = () => D.ex.filter(x => log.ok[x.n]).length;
-  if (!woMk) { const e = el('div', 'wo'); woMk = new maplibregl.Marker({ element: e, anchor: 'bottom', offset: [0, -58] }).setLngLat([S.gym.x, S.gym.y]).addTo(map);
-    e.addEventListener('click', ev => { ev.stopPropagation(); const b = ev.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
-      if (a === 'tog') { log.open = !log.open; save(); draw(); }
-      else if (a === 'x') { const x = D.ex[+b.dataset.i]; log.ok[x.n] = !log.ok[x.n]; save(); buzz(10); draw(); if (n() === D.ex.length) setTimeout(pass, 450); } });
-    ['touchstart', 'pointerdown', 'wheel', 'dblclick'].forEach(t => e.addEventListener(t, ev => ev.stopPropagation(), { passive: true })); }
-  document.body.classList.add('working');
-  const draw = () => { const e = woMk.getElement(), L = clockLeft(), over = L < 0;
-    e.style.setProperty('--c', col);
-    e.innerHTML = '<div class="wo-p' + (log.open ? '' : ' min') + '"><div class="wo-h"><span class="wo-ic">' + icon(cp ? cp.ic : 'gym') + '</span><b>' + esc(D.n) + '</b>' +
-      '<span class="wo-t' + (over ? ' over' : L < 10 * 6e4 ? ' low' : '') + '" id="clk">' + (over ? '+' + mmss(-L) : mmss(L)) + '</span><button class="wo-x" data-a="tog" aria-label="' + (log.open ? 'Collapse' : 'Expand') + '">' + (log.open ? '–' : '+') + '</button></div>' +
-      '<div class="wo-g"><span>OBJECTIVES</span><span>' + n() + '/' + D.ex.length + '</span></div><div class="wo-bar"><i style="width:' + Math.round(n() / D.ex.length * 100) + '%"></i></div>' +
-      (log.open ? '<div class="wo-l">' + D.ex.map((x, i) => '<button class="wo-r' + (log.ok[x.n] ? ' on' : '') + '" data-a="x" data-i="' + i + '"><span class="wo-b">' + (log.ok[x.n] ? icon('check') : '') + '</span><span><b>' + esc(x.n) + '</b><small>' + x.s + ' sets × ' + esc(x.r) + '</small></span></button>').join('') + '</div>' +
-        '<div class="wo-f">' + (over ? 'Past your target. Keep going, finish strong.' : 'Target: done in ' + CLOCK + ' min') + '</div>' : '') + '</div>'; };
+  const cp = campaignOf(S), col = cp ? cp.c : '#ff3b47', total = D.ex.length;
   const pass = () => { if (!S.live) return; clearInterval(clockT);
-    if (!S.live.here && !atGym()) { S.live = null; save(); woClose(); sel = 0; missionPassed(D.n, 'You weren’t at your gym', '#ff3b47', 'MISSION FAILED'); lastIds = ''; tick(); return; } const L = clockLeft(), sets = {}; D.ex.forEach(x => sets[x.n] = Array.from({ length: x.s }, () => ({ r: x.r })));
+    if (!S.live.here && !atGym()) { S.live = null; save(); woClose(); sel = 0; missionPassed(D.n, 'You weren’t at your gym', '#ff3b47', 'MISSION FAILED'); lastIds = ''; tick(); return; }
+    const L = clockLeft(), sets = {}; D.ex.forEach(x => sets[x.n] = Array.from({ length: x.s }, () => ({ r: x.r })));
     S.logs.push({ at: Date.now(), day: D.n, sets, gym: S.gym && S.gym.n, min: Math.round((CLOCK * 6e4 - L) / 6e4) }); S.prog.next = (S.prog.next || 0) + 1; S.done['gym:' + day()] = Date.now(); S.live = null; save();
     woClose(); sel = 0; missionPassed(D.n, L >= 0 ? mmss(L) + ' under target' : mmss(-L) + ' over target', '#22c55e'); lastIds = ''; tick(); };
-  draw();
-  clearInterval(clockT); clockT = setInterval(() => { const c = document.getElementById('clk'); if (!c || !S.live) return clearInterval(clockT); const L = clockLeft();
-    if (!S.live.here && atGym()) { S.live.here = true; save(); }
-    if ((L < 0) !== c.classList.contains('over')) return draw(); c.textContent = L < 0 ? '+' + mmss(-L) : mmss(L); c.classList.toggle('low', L >= 0 && L < 10 * 6e4); }, 1000);
+  if (!woP) woP = objPanel({ at: [S.gym.x, S.gym.y], title: D.n, icon: cp ? cp.ic : 'gym', color: col, open: log.open !== false, done: log.ok,
+    items: D.ex.map(x => ({ id: x.n, n: x.n, sub: x.s + ' sets × ' + x.r })),
+    target: clockLeft, foot: L => L < 0 ? 'Past your target. Keep going, finish strong.' : 'Target: done in ' + CLOCK + ' min',
+    onToggle: () => { save(); if (D.ex.every(x => log.ok[x.n])) setTimeout(pass, 650); }, onCollapse: open => { log.open = open; save(); } });
+  woMk = woP.mk; document.body.classList.add('working');
+  clearInterval(clockT); clockT = setInterval(() => { if (!S.live) return clearInterval(clockT); if (!S.live.here && atGym()) { S.live.here = true; save(); } woP && woP.tick(); }, 1000);
   if (fly) map.easeTo({ center: [S.gym.x, S.gym.y], zoom: 16.4, pitch: 58, padding: { top: Math.round(innerHeight * 0.64), bottom: 20 }, duration: 1200 });
 }
-function woClose() { if (woMk) { woMk.remove(); woMk = null; } document.body.classList.remove('working'); map.easeTo({ padding: { top: 0, bottom: 0 }, duration: 600 }); }
+function woClose() { if (woMk) { woMk.remove(); woMk = null; } woP = null; document.body.classList.remove('working'); map.easeTo({ padding: { top: 0, bottom: 0 }, duration: 600 }); }
 function missionPassed(t, sub, col, head = 'MISSION PASSED') {
   const u = $('#passed'); u.style.setProperty('--c', col); u.innerHTML = '<div><b>' + head + '</b><i></i><span>' + esc(t) + '</span><em>' + esc(sub) + '</em></div>';
   u.hidden = false; u.classList.remove('go'); void u.offsetWidth; u.classList.add('go'); buzz([40, 80, 40, 80, 120]);
