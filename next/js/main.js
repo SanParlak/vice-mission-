@@ -102,6 +102,8 @@ function arrival() {
     delete here[m.id]; complete(m); return;
   }
   const f = districtAt(me.x, me.y);
+  // Open the app inside a locked district (on foot, real GPS) and it unlocks right there, with its spots.
+  if (f && !isUnlocked(f) && !moving() && (!me.sim || qs.get('sim')) && !document.querySelector('#unlock:not([hidden])')) { if (unlock(f)) { cinematic(f); return; } }
   if (f && isUnlocked(f)) for (const s of S.minis[f.id] || []) {
     const id = 'mini:' + f.id + ':' + s.n;
     if (!near(s)) { delete here[id]; continue; }
@@ -126,7 +128,7 @@ function complete(m) {
 }
 function cinematic(f) {
   const n = (ANCH[f.id] || []).length;
-  const u = $('#unlock'); u.innerHTML = '<div><small>DISTRICT UNLOCKED</small><b>' + esc(dname(f)) + '</b><em>' + unlockedCount() + ' of ' + DIST.length + ' · new spots to find</em></div>';
+  const u = $('#unlock'); u.innerHTML = '<div><small>DISTRICT UNLOCKED</small><b>' + esc(dname(f)) + '</b><em>' + unlockedCount() + ' of ' + DIST.length + ' · new missions available</em></div>';
   u.hidden = false; buzz([30, 60, 30]);
   const b = f.bb; map.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: 80, pitch: 55, duration: 1800 });
   setTimeout(() => { u.hidden = true; minisFor(f, true); drawPins(); const n = (S.minis[f.id] || []).length; if (n) { const L = S.minis[f.id].map(z => ({ z, d: km(me, z) })).sort((a, b) => a.d - b.d), z = L[0].z, sp = miniSpec(z.c); focus = { id: 'mini:' + f.id + ':' + z.n, kind: 'mini', c: '#3fe0d0', k: 'You’re in · ' + n + ' spots to find', t: sp[2](z.n), h: sp[3], x: z.x, y: z.y, p: z.n, ic: sp[0], did: f.id }; drawMinis(); render(); } }, 2700);
@@ -191,13 +193,13 @@ function render() {
   if (S.way !== m.id) { S.way = m.id; save(); route(); }   // selecting a mission is setting its waypoint
   const wo = S.live && S.live.d === day();
   const go = (m.kind === 'gym' && d > 0.25 && !wo ? '<button class="btn go nav sm2" data-a="dir" aria-label="Directions">' + icon('car') + '</button>' : '') + (m.kind === 'gym' ? '<button class="btn go plus" data-a="log" aria-label="Start workout">' + (wo ? '<span class="ptime">' + (clockLeft() < 0 ? '+' + mmss(-clockLeft()) : mmss(clockLeft())) + '</span>' : '+') + '</button>'
-    : '<button class="btn go nav" data-a="dir" aria-label="Directions">' + icon('car') + '</button>');
+    : d > 0.25 ? '<button class="btn go nav" data-a="dir" aria-label="Directions">' + icon('car') + '</button>' : '');   // no directions when you're already there
   c.style.setProperty('--c', m.c);
-  const badge = m.state === 'up' ? 'Upcoming' : m.role === 'side' ? 'Side mission' : 'Main mission';
-  const sl = m.kind !== 'gym' && !S.done[m.id] ? stayLeft(m) : null, when = sl != null ? 'You’re here · ' + mmss(sl) + ' to go' : m.state === 'up' ? (tl || '') : live ? 'Live now' : (tl || '');
-  const sub = m.kind === 'gym' ? '' : when, place = m.kind === 'gym' ? (S.gym ? S.gym.n : '') : (m.p || '').split(',')[0];   // always say where you're going
+  const badge = m.kind === 'mini' ? 'Spot' : m.state === 'up' ? 'Upcoming' : m.role === 'side' ? 'Side mission' : 'Main mission';
+  const sl = m.kind !== 'gym' && !S.done[m.id] ? stayLeft(m) : null, when = sl != null ? 'You’re here · ' + mmss(sl) + ' left' : m.state === 'up' ? (tl || '') : live ? 'Live now' : (tl || '');
+  const sub = m.kind === 'gym' ? '' : when, place = m.kind === 'gym' ? (S.gym ? S.gym.n : '') : m.t.includes((m.p || '').split(',')[0]) ? '' : (m.p || '').split(',')[0];   // always say where you're going
   c.innerHTML = '<div class="row2"><div class="txt"><div class="role ' + (m.state === 'up' ? 'up' : m.role || 'main') + '">' + icon(m.ic, 'ki') + badge + ' · ' + esc(m.k.split(' · ')[0]) + '</div>' +
-    '<div class="t">' + esc(m.t) + '</div>' + (place ? '<div class="pl">' + icon('pin') + esc(place) + '</div>' : '') + '<div class="s">' + (live && m.kind !== 'gym' ? '<i class="dot"></i>' : '') + howFar(d) + (sub ? ' · ' + esc(sub) : '') + '</div></div>' + go + '</div>' +
+    '<div class="t">' + esc(m.t) + '</div>' + (place ? '<div class="pl">' + icon('pin') + esc(place) + '</div>' : '') + '<div class="s">' + (live && m.kind !== 'gym' ? '<i class="dot"></i>' : '') + (sl != null ? '' : howFar(d)) + (sub ? (sl != null ? '' : ' · ') + esc(sub) : '') + '</div></div>' + go + '</div>' +
     '<div class="more">' + (m.h && m.kind !== 'gym' ? '<div class="w"><b>' + esc(m.h) + '</b></div>' : '') + '<div class="w">' + esc(m.w || '') + '</div>' +
     (m.chk ? '<div class="chk">' + icon('clock') + esc(m.chk) + '</div>' : '') +
     '<div class="meta"><span>' + icon('pin') + esc(m.p) + ' · ' + fmtKm(d) + '</span>' + (m.src ? '<a href="' + esc(m.src) + '" target="_blank" rel="noopener">' + icon('check') + (m.ver ? 'Verified ' + new Date(m.ver + 'T12:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' · ' : '') + esc(m.srcn || 'Source') + ' ↗</a>' : '') + '</div>' +
