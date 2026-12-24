@@ -135,7 +135,7 @@ const artFor = f => ART.find(a => a[0].test(f.properties.n));
 setTimeout(() => ART.forEach(a => { if (a[1]) new Image().src = 'assets/districts/' + a[1] + '.png'; }), 4000);   // preload once the map is up
 function cinematic(f) {
   const n = (ANCH[f.id] || []).length;
-  const u = $('#unlock'), a = artFor(f), more = '<em>' + unlockedCount() + ' of ' + DIST.length + ' · new missions available</em>';
+  const u = $('#unlock'), a = artFor(f), more = a ? '<em class="dsub">New missions available</em>' : '<em>' + unlockedCount() + ' of ' + DIST.length + ' · new missions available</em>';
   u.classList.toggle('art', !!a); document.body.classList.add('revealing');
   u.innerHTML = !a ? '<div><small>DISTRICT UNLOCKED</small><b>' + esc(dname(f)) + '</b>' + more + '</div>'
     : '<div><small class="du">DISTRICT UNLOCKED</small>' + (a[1] ? '<img class="dart" src="assets/districts/' + a[1] + '.png" alt="' + esc(dname(f)) + '">' : '<div class="dcard">' + a[2] + '</div>') + more + '</div>';

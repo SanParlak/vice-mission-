@@ -80,7 +80,7 @@ export const CL = {
   theatre: ['event', 'music', n => 'See what’s on at ' + n, 'Check tonight’s listings at the door.'],
   music: ['music', 'music', n => 'Dig through ' + n, 'Leave with one record or one new artist.'],
   cinema: ['film', 'film', n => 'Catch a film at ' + n, 'Pick something you’d never stream.'],
-  clothing_store: ['shop', 'shopping', n => 'Browse ' + n, 'Try on one thing outside your usual style.'],
+  indie_shop: ['shop', 'shopping', n => 'Find something at ' + n, 'An independent shop worth a look.'],
   car: ['car', 'tech', n => 'See what’s new at ' + n, 'Ask for a test drive or a look inside.'],
   beach: ['beach', 'outdoors', n => 'Hit ' + n, 'Get in the water.'],
   viewpoint: ['view', 'outdoors', n => 'Catch the view at ' + n, 'Best at golden hour.'],
@@ -104,7 +104,7 @@ export function scanSpots(f) {
     if (!n || q.geometry.type !== 'Point' || SKIP.test(n)) continue;
     let c = p.class;
     if (c === 'art_gallery' && p.subclass === 'artwork') continue;
-    if (c === 'shop' && SHOPKEEP.test(p.subclass || '')) c = 'clothing_store';
+    if (c === 'shop' && SHOPKEEP.test(p.subclass || '')) c = 'indie_shop';   // record, book, bike, sports shops only
     if (c === 'music' && p.subclass !== 'music') continue;
     if (!CL[c]) continue;
     const [x, y] = q.geometry.coordinates;
