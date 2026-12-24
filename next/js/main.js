@@ -45,7 +45,7 @@ async function boot() {
     addLayers(map, geo);
     map.addSource('route', { type: 'geojson', data: line() });
     map.addLayer({ id: 'route', type: 'line', source: 'route', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#ffd23f', 'line-width': 4, 'line-dasharray': [0.1, 1.8], 'line-opacity': 0.95 } });
-    map.on('click', 'fog', e => { if (e.defaultPrevented) return; const f = byId(e.features[0].id); if (f) showDistrict(f); });
+    map.on('click', 'fog', e => { if (e.defaultPrevented || Date.now() < quietUntil) return; const f = byId(e.features[0].id); if (f) showDistrict(f); });
     map.on('click', e => { if (TEST && e.originalEvent.altKey) { me = { x: e.lngLat.lng, y: e.lngLat.lat, acc: 5, sim: true }; tick(); } });
     map.on('idle', () => { refreshMinis(); });
     meMk = new maplibregl.Marker({ element: el('div', 'me' + (me.sim ? ' sim' : '')) }).setLngLat([me.x, me.y]).addTo(map);
@@ -317,13 +317,16 @@ function programSheet(after) {
 }
 const CLOCK = 60;   // minutes from walking in to finishing
 const clockLeft = () => S.live && S.live.at ? S.live.at + CLOCK * 6e4 - Date.now() : CLOCK * 6e4;
-const atGym = () => S.gym && km(me, S.gym) < 0.25;
+// Inside your gym, by GPS: within ~80 m of it (a little more if the fix is fuzzy indoors, never more than 120 m).
+const atGym = () => !!S.gym && !(me.sim && !qs.get('sim')) && km(me, S.gym) - Math.min(me.acc || 0, 40) / 1000 < 0.08;
+// A workout only passes if you actually spent it there: at least half the session (min 1 min, max 15 min needed).
+const gymNeed = () => { const el = (Date.now() - S.live.at) / 1000; return Math.max(60, Math.min(900, el * 0.5)); };
 const mmss = ms => { const t = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
-let clockT, woMk = null;
+let clockT, woMk = null, quietUntil = 0;   // quietUntil: swallow the map tap that lands under a panel as it closes
 // The workout lives on the map: a floating objective panel pinned above your gym, like an in-world mission HUD.
 function workoutSheet() {
   const D = today(); if (!D) return programSheet(() => workoutSheet());
-  if (!S.live || S.live.d !== day()) S.live = { d: day(), n: D.n, ok: {}, at: Date.now(), here: atGym() };
+  if (!S.live || S.live.d !== day()) S.live = { d: day(), n: D.n, ok: {}, at: Date.now(), inSec: 0 };
   S.live.ok = S.live.ok || {}; S.live.open = true; save(); closeSheet();
   woPanel(true);
 }
@@ -362,7 +365,8 @@ function objPanel(o) {   // o: { at:[x,y], title, icon, color, items:[{id,n,sub}
   function clear() { sidestep(mk, mk.getElement().querySelector('.wo-p'), -58); }
   draw();
   return { mk, draw, tick() { const c = mk.getElement().querySelector('[data-clk]'); if (!c) return; const L = o.target(); if ((L < 0) !== c.classList.contains('over')) return draw();
-    c.textContent = L < 0 ? '+' + mmss(-L) : mmss(L); c.classList.toggle('low', L >= 0 && L < 10 * 6e4); } };
+    c.textContent = L < 0 ? '+' + mmss(-L) : mmss(L); c.classList.toggle('low', L >= 0 && L < 10 * 6e4);
+    const f = mk.getElement().querySelector('.wo-f'); if (f) { const t = o.foot(L); if (f.textContent !== t) f.textContent = t; f.classList.toggle('away', !!o.away && o.away()); } } };
 }
 function sidestep(mk, p, oy) { if (!p || !p.isConnected) return; const cur = mk.getOffset().x; p.style.removeProperty('--ax');
   const r = p.getBoundingClientRect(), L = r.left - cur, Rt = r.right - cur; let dx = 0;
@@ -375,19 +379,20 @@ function woPanel(fly) {
   const D = today(), log = S.live; if (!D || !log || !S.gym) return;
   const cp = campaignOf(S), col = cp ? cp.c : '#ff3b47', total = D.ex.length;
   const pass = () => { if (!S.live) return; clearInterval(clockT);
-    if (!S.live.here && !atGym()) { S.live = null; save(); woClose(); sel = 0; missionPassed(D.n, 'You weren’t at your gym', '#ff3b47', 'MISSION FAILED'); lastIds = ''; tick(); return; }
+    if ((S.live.inSec || 0) < gymNeed()) { S.live = null; save(); woClose(); sel = 0; missionPassed(D.n, 'You weren’t at your gym', '#ff3b47', 'MISSION FAILED'); lastIds = ''; tick(); return; }
     const L = clockLeft(), sets = {}; D.ex.forEach(x => sets[x.n] = Array.from({ length: x.s }, () => ({ r: x.r })));
     S.logs.push({ at: Date.now(), day: D.n, sets, gym: S.gym && S.gym.n, min: Math.round((CLOCK * 6e4 - L) / 6e4) }); S.prog.next = (S.prog.next || 0) + 1; S.done['gym:' + day()] = Date.now(); S.live = null; save();
     woClose(); sel = 0; missionPassed(D.n, L >= 0 ? mmss(L) + ' under target' : mmss(-L) + ' over target', '#22c55e'); lastIds = ''; tick(); };
   if (!woP) woP = objPanel({ at: [S.gym.x, S.gym.y], title: D.n, icon: cp ? cp.ic : 'gym', color: col, open: log.open !== false, done: log.ok,
     items: D.ex.map(x => ({ id: x.n, n: x.n, sub: x.s + ' sets × ' + x.r })),
-    target: clockLeft, foot: L => L < 0 ? 'Past your target. Keep going, finish strong.' : 'Target: done in ' + CLOCK + ' min',
+    target: clockLeft, foot: L => !atGym() ? 'Not at ' + S.gym.n + '. Only time there counts.' : L < 0 ? 'Past your target. Keep going, finish strong.' : 'At your gym · target ' + CLOCK + ' min',
+    away: () => !atGym(),
     onToggle: () => { save(); if (D.ex.every(x => log.ok[x.n])) setTimeout(pass, 650); }, onCollapse: open => { log.open = open; save(); } });
   woMk = woP.mk; document.body.classList.add('working');
-  clearInterval(clockT); clockT = setInterval(() => { if (!S.live) return clearInterval(clockT); if (!S.live.here && atGym()) { S.live.here = true; save(); } woP && woP.tick(); }, 1000);
+  clearInterval(clockT); clockT = setInterval(() => { if (!S.live) return clearInterval(clockT); if (atGym()) { S.live.inSec = (S.live.inSec || 0) + 1; if (S.live.inSec % 15 === 0) save(); } woP && woP.tick(); }, 1000);
   if (fly) map.easeTo({ center: [S.gym.x, S.gym.y], zoom: 16.4, pitch: 58, padding: { top: Math.round(innerHeight * 0.64), bottom: 20 }, duration: 1200 });
 }
-function woClose() { if (woMk) { woMk.remove(); woMk = null; } woP = null; document.body.classList.remove('working'); map.easeTo({ padding: { top: 0, bottom: 0 }, duration: 600 }); }
+function woClose() { quietUntil = Date.now() + 900; if (woMk) { woMk.remove(); woMk = null; } woP = null; document.body.classList.remove('working'); map.easeTo({ padding: { top: 0, bottom: 0 }, duration: 600 }); }
 function missionPassed(t, sub, col, head = 'MISSION PASSED') {
   const u = $('#passed'); u.style.setProperty('--c', col); u.innerHTML = '<div><b>' + head + '</b><i></i><span>' + esc(t) + '</span><em>' + esc(sub) + '</em></div>';
   u.hidden = false; u.classList.remove('go'); void u.offsetWidth; u.classList.add('go'); buzz([40, 80, 40, 80, 120]);
