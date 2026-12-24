@@ -70,7 +70,7 @@ export function moves(me, now = new Date()) {
   const GT = { fighter: ['Fight camp', 'Bag rounds and strength. Build the engine before fight night.'], athlete: ['Training day', 'Power and speed work, then the lifts.'] };
   if (g && !g.done) { const [gk, gh] = (lead && GT[lead.id]) || ['Training day', 'Today’s session is ready. Get in, log every set.'];
     out.push({ id: 'gym:' + t, kind: 'gym', role: 'main', state: 'live', ...KIND.gym, ...(lead ? { c: lead.c, ic: lead.id === 'fighter' ? 'glove' : 'gym' } : {}),
-      k: (lead ? lead.short + ' · ' : '') + gk, t: S.prog ? today_(S).n + ' at ' + S.gym.n : 'Train at ' + S.gym.n, h: gh,
+      k: (lead ? lead.short + ' · ' : '') + gk, t: S.prog ? today_(S).n : 'Train', h: gh,
       w: 'Walk in and you’re checked in. Then start the workout and log each set.', x: S.gym.x, y: S.gym.y, p: S.gym.n, pr: 90 }); }
   const sc = [];
   for (const it of SCOUT) {

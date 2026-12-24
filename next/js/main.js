@@ -162,21 +162,21 @@ function render() {
   if (!S.onboarded) { c.innerHTML = ''; return; }
   if (focus && focus.kind === 'district') return;
   if (!m) { c.style.setProperty('--c', '#9aa0ae'); c.innerHTML = '<div class="k">' + icon('spark', 'ki') + 'Nothing for ' + esc((campaignOf(S) || { n: 'you' }).n) + ' yet</div><div class="t">No filler. Your next mission lands here.</div><div class="h">Only real, timed things for your campaign within a ' + (RANGES.find(r => r[0] === (S.range || 35)) || [0, '30 min'])[1] + ' drive show up. Widen your range or switch campaign in your profile.</div>'; return; }
-  const d = km(me, m), g = m.kind === 'gym' && S.checkin && S.checkin.d === day();
-  const tl = timing(m), live = tl && tl.startsWith('Live');
-  const go = g ? '<button class="btn go" data-a="log">' + (S.prog ? (S.live && S.live.d === day() ? 'Back to workout' : 'Start workout') : 'Set up your workout') + '</button>'
-    : S.way === m.id ? '<button class="btn go" data-a="dir">Directions ↗</button>' : '<button class="btn go" data-a="way">Set waypoint</button>';
+  const d = km(me, m), tl = timing(m), live = m.state === 'live' || (tl && tl.startsWith('Live'));
+  if (S.way !== m.id && !focus) { S.way = m.id; save(); route(); }   // selecting a mission is setting its waypoint
+  const wo = S.live && S.live.d === day();
+  const go = m.kind === 'gym' ? '<button class="btn go plus" data-a="log" aria-label="Start workout">' + (wo ? '<span class="ptime">' + (clockLeft() < 0 ? '+' + mmss(-clockLeft()) : mmss(clockLeft())) + '</span>' : '+') + '</button>'
+    : '<button class="btn go nav" data-a="dir" aria-label="Directions">' + icon('car') + '</button>';
   c.style.setProperty('--c', m.c);
   const badge = m.state === 'up' ? 'Upcoming' : m.role === 'side' ? 'Side mission' : 'Main mission';
-  c.innerHTML = '<div class="role ' + (m.state === 'up' ? 'up' : m.role || 'main') + '">' + badge + '</div><div class="k">' + icon(m.ic, 'ki') + esc(m.k) + '<span class="r">' + howFar(d) + '</span></div>' +
-    '<div class="t">' + esc(m.t) + '</div><div class="h">' + esc(m.h) + '</div>' +
-    (tl ? '<div class="when' + (live ? ' live' : '') + '">' + (live ? '<i></i>' : icon('clock')) + esc(tl) + (m.need ? '<span>' + esc(m.need) + '</span>' : '') + '</div>' : m.need ? '<div class="when">' + esc(m.need) + '</div>' : '') +
-    '<div class="more"><div class="w">' + esc(m.w || '') + '</div>' +
+  const sub = m.kind === 'gym' ? (S.gym ? S.gym.n : '') : m.state === 'up' ? (tl || '') : live ? 'Live now' : (tl || '');
+  c.innerHTML = '<div class="row2"><div class="txt"><div class="role ' + (m.state === 'up' ? 'up' : m.role || 'main') + '">' + icon(m.ic, 'ki') + badge + ' · ' + esc(m.k.split(' · ')[0]) + '</div>' +
+    '<div class="t">' + esc(m.t) + '</div><div class="s">' + (live && m.kind !== 'gym' ? '<i class="dot"></i>' : '') + howFar(d) + (sub ? ' · ' + esc(sub) : '') + '</div></div>' + go + '</div>' +
+    '<div class="more">' + (m.h && m.kind !== 'gym' ? '<div class="w"><b>' + esc(m.h) + '</b></div>' : '') + '<div class="w">' + esc(m.w || '') + '</div>' +
     (m.chk ? '<div class="chk">' + icon('clock') + esc(m.chk) + '</div>' : '') +
     '<div class="meta"><span>' + icon('pin') + esc(m.p) + ' · ' + fmtKm(d) + '</span>' + (m.src ? '<a href="' + esc(m.src) + '" target="_blank" rel="noopener">' + icon('check') + (m.ver ? 'Verified ' + new Date(m.ver + 'T12:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' · ' : '') + esc(m.srcn || 'Source') + ' ↗</a>' : '') + '</div>' +
-    (m.sid ? '<button class="nh" data-a="nh">Not happening? Tell us</button>' : '') + '</div>' +
-    '<div class="row">' + go + (focus ? '<button class="btn sm ghost" data-a="back">Back</button>' : (list.length > 1 ? '<button class="btn sm ghost" data-a="next" aria-label="Next">›</button>' : '')) + '</div>' +
-    (!focus && list.length > 1 ? '<div class="dots">' + list.map((_, i) => '<b class="' + (i === sel ? 'on' : '') + '"></b>').join('') + '</div>' : '');
+    (m.sid ? '<button class="nh" data-a="nh">Not happening? Tell us</button>' : '') + (focus ? '<div class="row"><button class="btn sm ghost" data-a="back">Back</button></div>' : '') + '</div>' +
+    (!focus && list.length > 1 ? '<div class="dots">' + list.map((_, i) => '<b data-a="dot" data-i="' + i + '" class="' + (i === sel ? 'on' : '') + '"></b>').join('') + '</div>' : '');
 }
 $('#card').addEventListener('click', e => {
   const a = e.target.closest('[data-a]'); const m = cur();
@@ -184,6 +184,7 @@ $('#card').addEventListener('click', e => {
   const act = a.dataset.a;
   if (act === 'way') { S.way = m.id; save(); route(); render(); fly(m); toast('Waypoint set'); }
   else if (act === 'dir') window.open('https://maps.apple.com/?daddr=' + m.y + ',' + m.x + '&dirflg=' + (km(me, m) < 1.2 ? 'w' : 'd'), '_blank');
+  else if (act === 'dot') { sel = +a.dataset.i; drawPins(); render(); fly(list[sel]); }
   else if (act === 'next') { sel = (sel + 1) % list.length; drawPins(); render(); fly(list[sel]); }
   else if (act === 'back') { focus = null; render(); drawMinis(); }
   else if (act === 'log') S.prog ? workoutSheet() : programSheet(() => workoutSheet());
@@ -306,13 +307,14 @@ function programSheet(after) {
     });
 }
 const CLOCK = 60;   // minutes from walking in to finishing
-const clockLeft = () => S.checkin ? S.checkin.at + CLOCK * 6e4 - Date.now() : CLOCK * 6e4;
+const clockLeft = () => S.live && S.live.at ? S.live.at + CLOCK * 6e4 - Date.now() : CLOCK * 6e4;
+const atGym = () => S.gym && km(me, S.gym) < 0.25;
 const mmss = ms => { const t = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
 let clockT, woMk = null;
 // The workout lives on the map: a floating objective panel pinned above your gym, like an in-world mission HUD.
 function workoutSheet() {
   const D = today(); if (!D) return programSheet(() => workoutSheet());
-  if (!S.live || S.live.d !== day()) S.live = { d: day(), n: D.n, ok: {} };
+  if (!S.live || S.live.d !== day()) S.live = { d: day(), n: D.n, ok: {}, at: Date.now(), here: atGym() };
   S.live.ok = S.live.ok || {}; S.live.open = true; save(); closeSheet();
   woPanel(true);
 }
@@ -333,17 +335,19 @@ function woPanel(fly) {
       '<div class="wo-g"><span>OBJECTIVES</span><span>' + n() + '/' + D.ex.length + '</span></div><div class="wo-bar"><i style="width:' + Math.round(n() / D.ex.length * 100) + '%"></i></div>' +
       (log.open ? '<div class="wo-l">' + D.ex.map((x, i) => '<button class="wo-r' + (log.ok[x.n] ? ' on' : '') + '" data-a="x" data-i="' + i + '"><span class="wo-b">' + (log.ok[x.n] ? icon('check') : '') + '</span><span><b>' + esc(x.n) + '</b><small>' + x.s + ' sets × ' + esc(x.r) + '</small></span></button>').join('') + '</div>' +
         '<div class="wo-f">' + (over ? 'Past your target. Keep going, finish strong.' : 'Target: done in ' + CLOCK + ' min') + '</div>' : '') + '</div>'; };
-  const pass = () => { if (!S.live) return; clearInterval(clockT); const L = clockLeft(), sets = {}; D.ex.forEach(x => sets[x.n] = Array.from({ length: x.s }, () => ({ r: x.r })));
+  const pass = () => { if (!S.live) return; clearInterval(clockT);
+    if (!S.live.here && !atGym()) { S.live = null; save(); woClose(); sel = 0; missionPassed(D.n, 'You weren’t at your gym', '#ff3b47', 'MISSION FAILED'); lastIds = ''; tick(); return; } const L = clockLeft(), sets = {}; D.ex.forEach(x => sets[x.n] = Array.from({ length: x.s }, () => ({ r: x.r })));
     S.logs.push({ at: Date.now(), day: D.n, sets, gym: S.gym && S.gym.n, min: Math.round((CLOCK * 6e4 - L) / 6e4) }); S.prog.next = (S.prog.next || 0) + 1; S.done['gym:' + day()] = Date.now(); S.live = null; save();
-    woClose(); sel = 0; missionPassed(D.n, L >= 0 ? mmss(L) + ' under target' : mmss(-L) + ' over target', col); lastIds = ''; tick(); };
+    woClose(); sel = 0; missionPassed(D.n, L >= 0 ? mmss(L) + ' under target' : mmss(-L) + ' over target', '#22c55e'); lastIds = ''; tick(); };
   draw();
   clearInterval(clockT); clockT = setInterval(() => { const c = document.getElementById('clk'); if (!c || !S.live) return clearInterval(clockT); const L = clockLeft();
+    if (!S.live.here && atGym()) { S.live.here = true; save(); }
     if ((L < 0) !== c.classList.contains('over')) return draw(); c.textContent = L < 0 ? '+' + mmss(-L) : mmss(L); c.classList.toggle('low', L >= 0 && L < 10 * 6e4); }, 1000);
   if (fly) map.easeTo({ center: [S.gym.x, S.gym.y], zoom: 16.4, pitch: 58, padding: { top: Math.round(innerHeight * 0.64), bottom: 20 }, duration: 1200 });
 }
 function woClose() { if (woMk) { woMk.remove(); woMk = null; } document.body.classList.remove('working'); map.easeTo({ padding: { top: 0, bottom: 0 }, duration: 600 }); }
-function missionPassed(t, sub, col) {
-  const u = $('#passed'); u.style.setProperty('--c', col); u.innerHTML = '<div><b>MISSION PASSED</b><i></i><span>' + esc(t) + '</span><em>' + esc(sub) + '</em></div>';
+function missionPassed(t, sub, col, head = 'MISSION PASSED') {
+  const u = $('#passed'); u.style.setProperty('--c', col); u.innerHTML = '<div><b>' + head + '</b><i></i><span>' + esc(t) + '</span><em>' + esc(sub) + '</em></div>';
   u.hidden = false; u.classList.remove('go'); void u.offsetWidth; u.classList.add('go'); buzz([40, 80, 40, 80, 120]);
   setTimeout(() => { u.hidden = true; }, 3600);
 }
