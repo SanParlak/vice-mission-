@@ -448,6 +448,61 @@
    "srcn": "Club's Meetup page",
    "ver": "2026-12-23",
    "chk": "Holiday week: confirm on the Meetup page that this week's run is on."
+  },
+  {
+   "id": "att-aventura",
+   "kind": "event",
+   "kk": "Fight team",
+   "cp": [
+    "fighter"
+   ],
+   "t": "Train with a real fight team",
+   "h": "American Top Team Aventura/NMB · first class free",
+   "w": "Objective: take your first class with a real MMA team and ask the coach what it takes to get your first amateur fight. Their site offers a free first class: book it there first, then walk in.",
+   "p": "American Top Team, 2148 NE 164th St",
+   "x": -80.156595,
+   "y": 25.926905,
+   "r": 0.15,
+   "label": "First class free · book first",
+   "i": [
+    "fitness"
+   ],
+   "need": "Free · book",
+   "src": "https://www.attaventuranmb.com/",
+   "srcn": "Gym's own site",
+   "ver": "2026-12-24",
+   "chk": "Class times aren't confirmed here. Book on their site or call 305-454-0686 before you go."
+  },
+  {
+   "id": "winner-sparring",
+   "kind": "event",
+   "kk": "Sparring",
+   "cp": [
+    "fighter"
+   ],
+   "t": "Saturday sparring",
+   "h": "Winner Sparring · one hour of real rounds",
+   "w": "Objective: spar your first rounds against real opponents. Weekly Saturday session, 10–11 AM, $35. Bring gloves, headgear and a mouthguard.",
+   "p": "Winner Sparring, 20615 NE 9th Ct",
+   "x": -80.18338,
+   "y": 25.965969,
+   "r": 0.15,
+   "rec": {
+    "dow": [
+     6
+    ],
+    "at": "10:00",
+    "dur": 60
+   },
+   "early": 30,
+   "i": [
+    "fitness"
+   ],
+   "need": "$35",
+   "src": "https://sweatpals.com/event/the-mens-corner/2026-10-31",
+   "srcn": "SweatPals listing",
+   "ver": "2026-12-24",
+   "chk": "Listing dated Oct 31. Confirm on SweatPals that this Saturday's session is on, especially over the holidays."
   }
  ]
 }
