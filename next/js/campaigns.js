@@ -27,7 +27,7 @@ export const MORE = [
   ['Writer', 'pen', ['artist', 'filmmaker']], ['Comedian', 'mic', ['musician', 'filmmaker']], ['Designer', 'art', ['artist', 'fashion']],
 ];
 // Character progression: you start with one campaign; passing missions opens more slots (max 4).
-export const SLOTS = [0, 3, 8, 15];
+export const SLOTS = [0, 5, 10, 15];   // missions passed to open slots 2, 3, 4 (gym counts once a day)
 export const passed = S => Object.keys(S.done).filter(k => /^(scout|gym|mini|x):/.test(k)).length;
 import { TEST } from './store.js';
 export const slotsOpen = S => TEST ? 4 : SLOTS.filter(n => passed(S) >= n).length;

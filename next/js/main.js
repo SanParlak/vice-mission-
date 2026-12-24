@@ -42,7 +42,7 @@ async function boot() {
   const intro = !sessionStorage.getItem('vm-intro'); sessionStorage.setItem('vm-intro', '1');
   map = new maplibregl.Map({ container: 'map', style, center: [me.x, me.y], zoom: intro ? 1.4 : 14.3, pitch: intro ? 0 : 50, bearing: intro ? 0 : -18, maxPitch: 70, minZoom: 0.8,
     attributionControl: { compact: true }, pixelRatio: Math.min(devicePixelRatio || 1, 2), fadeDuration: 0 });
-  map.on('load', () => {
+  map.on('load', () => { watchGl();
     addLayers(map, geo);
     map.addSource('route', { type: 'geojson', data: line() });
     map.addLayer({ id: 'route', type: 'line', source: 'route', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#ffd23f', 'line-width': 4, 'line-dasharray': [0.1, 1.8], 'line-opacity': 0.95 } });
@@ -195,7 +195,7 @@ $('#card').addEventListener('click', e => {
   if (!a) { $('#card').classList.toggle('open'); return; }
   const act = a.dataset.a;
   if (act === 'way') { S.way = m.id; save(); route(); render(); fly(m); toast('Waypoint set'); }
-  else if (act === 'dir') window.open('https://maps.apple.com/?daddr=' + m.y + ',' + m.x + '&dirflg=' + (km(me, m) < 1.2 ? 'w' : 'd'), '_blank');
+  else if (act === 'dir') openDirections(m);
   else if (act === 'dot') { sel = +a.dataset.i; drawPins(); render(); fly(list[sel]); }
   else if (act === 'next') { sel = (sel + 1) % list.length; drawPins(); render(); fly(list[sel]); }
   else if (act === 'back') { focus = null; render(); drawMinis(); }
@@ -395,6 +395,18 @@ function woPanel(fly) {
   clearInterval(clockT); clockT = setInterval(() => { if (!S.live) return clearInterval(clockT); if (atGym()) { S.live.inSec = (S.live.inSec || 0) + 1; if (S.live.inSec % 15 === 0) save(); } woP && woP.tick(); }, 1000);
   if (fly) map.easeTo({ center: [S.gym.x, S.gym.y], zoom: 16.4, pitch: 58, padding: { top: Math.round(innerHeight * 0.64), bottom: 20 }, duration: 1200 });
 }
+// Directions. On iPhone/iPad, hand off with the maps:// scheme: the app stays put underneath.
+// (window.open from a Home Screen app left an empty white window behind when you came back.)
+function openDirections(m) {
+  const q = 'daddr=' + m.y + ',' + m.x + '&dirflg=' + (km(me, m) < 1.2 ? 'w' : 'd');
+  if (/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document) location.href = 'maps://?' + q;
+  else window.open('https://www.google.com/maps/dir/?api=1&destination=' + m.y + ',' + m.x + '&travelmode=' + (km(me, m) < 1.2 ? 'walking' : 'driving'), '_blank', 'noopener');
+}
+// Coming back from another app: iOS may have dropped the 3D map's graphics while we were away. Recover instead of showing white.
+let glLost = false;
+addEventListener('pageshow', e => { if (e.persisted && glLost) location.reload(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && (glLost || (map && !map.getCanvas().isConnected))) location.reload(); });
+function watchGl() { const c = map && map.getCanvas(); if (!c) return; c.addEventListener('webglcontextlost', () => { glLost = true; }); c.addEventListener('webglcontextrestored', () => { glLost = false; map.triggerRepaint(); }); }
 function woClose() { quietUntil = Date.now() + 900; if (woMk) { woMk.remove(); woMk = null; } woP = null; document.body.classList.remove('working'); map.easeTo({ padding: { top: 0, bottom: 0 }, duration: 600 }); }
 function missionPassed(t, sub, col, head = 'MISSION PASSED') {
   const u = $('#passed'); u.style.setProperty('--c', col); u.innerHTML = '<div><b>' + head + '</b><i></i><span>' + esc(t) + '</span><em>' + esc(sub) + '</em></div>';
