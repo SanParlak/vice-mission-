@@ -126,19 +126,18 @@ function complete(m) {
   if (f && unlock(f)) cinematic(f); else toast('Mission complete · ' + m.t);
   focus = null; lastIds = ''; tick();
 }
-// District title art: shown once, the first time a district unlocks. 8 supplied artwork cards, 4 lettered in CSS.
+// District title art: shown once, the first time a district unlocks. 12 transparent @3x wordmarks (1170×780).
 const ART = [[/wynwood/i, 'wynwood'], [/sunny isles/i, 'sunny-isles-beach'], [/^brickell key$/i, 'brickell-key'], [/coral gables/i, 'coral-gables'],
   [/little haiti/i, 'little-haiti'], [/key biscayne/i, 'key-biscayne'], [/overtown/i, 'overtown'], [/aventura/i, 'aventura'],
-  [/design district/i, 0, '<div class="n dd">DESIGN<br>DISTRICT</div>'], [/little havana/i, 0, '<div class="n lh">Little Havana<i>CALLE OCHO</i></div>'],
-  [/^midtown$/i, 0, '<div class="n mt">Midtown</div>'], [/surfside/i, 0, '<div class="n sf">SURF<b>SIDE</b></div>']];
+  [/design district/i, 'design-district'], [/little havana/i, 'little-havana'], [/^midtown$/i, 'midtown'], [/surfside/i, 'surfside']];
 const artFor = f => ART.find(a => a[0].test(f.properties.n));
-setTimeout(() => ART.forEach(a => { if (a[1]) new Image().src = 'assets/districts/' + a[1] + '.png'; }), 4000);   // preload once the map is up
+setTimeout(() => ART.forEach(a => { if (a[1]) new Image().src = 'assets/districts/' + a[1] + '.webp'; }), 4000);   // preload once the map is up
 function cinematic(f) {
   const n = (ANCH[f.id] || []).length;
   const u = $('#unlock'), a = artFor(f), more = a ? '<em class="dsub">New missions available</em>' : '<em>' + unlockedCount() + ' of ' + DIST.length + ' · new missions available</em>';
   u.classList.toggle('art', !!a); document.body.classList.add('revealing');
   u.innerHTML = !a ? '<div><small>DISTRICT UNLOCKED</small><b>' + esc(dname(f)) + '</b>' + more + '</div>'
-    : '<div><small class="du">DISTRICT UNLOCKED</small>' + (a[1] ? '<img class="dart" src="assets/districts/' + a[1] + '.png" alt="' + esc(dname(f)) + '">' : '<div class="dcard">' + a[2] + '</div>') + more + '</div>';
+    : '<div><small class="du">DISTRICT UNLOCKED</small>' + '<img class="dart" src="assets/districts/' + a[1] + '.webp" width="390" height="260" alt="' + esc(dname(f)) + '">' + more + '</div>';
   u.hidden = false; buzz([30, 60, 30]);
   const b = f.bb; map.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: 80, pitch: 55, duration: 1800 });
   setTimeout(() => { u.hidden = true; document.body.classList.remove('revealing'); minisFor(f, true); drawPins(); const n = (S.minis[f.id] || []).length; if (n) { const L = S.minis[f.id].map(z => ({ z, d: km(me, z) })).sort((a, b) => a.d - b.d), z = L[0].z, sp = miniSpec(z.c); focus = { id: 'mini:' + f.id + ':' + z.n, kind: 'mini', c: '#3fe0d0', k: 'You’re in · ' + n + ' spots to find', t: sp[2](z.n), h: sp[3], x: z.x, y: z.y, p: z.n, ic: sp[0], did: f.id }; drawMinis(); render(); } }, a ? 3800 : 2700);
