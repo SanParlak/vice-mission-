@@ -299,3 +299,37 @@ html[data-theme=light] #select .play{color:#fff}
 .pw.gym .pin span{color:#10130a;filter:none}.wo-r.on .wo-b{color:#10130a}
 #card .s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #card .pl{display:flex;align-items:center;gap:5px;margin-top:3px;font-weight:700;font-size:14px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#card .pl svg{width:14px;height:14px;flex:none;color:var(--c)}
+@font-face{font-family:'Bowlby One';src:url(fonts/BowlbyOne.woff2) format('woff2');font-display:block;unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Italiana';src:url(fonts/Italiana.woff2) format('woff2');font-display:block;unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Rye';src:url(fonts/Rye.woff2) format('woff2');font-display:block;unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Shrikhand';src:url(fonts/Shrikhand.woff2) format('woff2');font-display:block;unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+/* District title art: top of the screen, map stays visible */
+#unlock.art{place-items:start center;padding-top:calc(env(safe-area-inset-top) + 84px);background:linear-gradient(180deg,#000a 0%,#0004 35%,#0000 60%);animation:fade 3.8s forwards}
+#unlock.art div{transform:scale(1.08);filter:blur(8px);animation:artin .7s .1s cubic-bezier(.2,.8,.2,1) forwards}
+#unlock.art em{margin-top:12px;font-size:13px;color:#fff;text-shadow:0 1px 8px #000}
+.dart{display:block;width:min(64vw,260px);height:auto;object-fit:contain;border-radius:22px;box-shadow:0 20px 60px #0009;margin:0 auto}
+.dcard{position:relative;width:min(86vw,340px);height:190px;border-radius:18px;overflow:hidden;display:grid;place-items:center;margin:0 auto;box-shadow:0 20px 60px #0009;
+  background:linear-gradient(180deg,#3a2a6e 0%,#7a3f8f 55%,#e0708a 100%);filter:none!important;transform:none!important;animation:none!important;opacity:1!important}
+.dcard:before{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 120%,#ffb07a55,transparent 60%)}
+.dcard small{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:10px;letter-spacing:.3em;color:#ffffffa8;font-weight:700}
+.dcard .n{position:relative;text-align:center;line-height:.95;filter:none!important;animation:none!important;opacity:1!important}
+.dcard .dd{font-family:Italiana,serif;font-size:46px;letter-spacing:.18em;color:#f6e7c1;text-shadow:0 0 18px #f6d28a66;transform:none!important}
+.dcard .dd:before,.dcard .dd:after{content:"";display:block;height:1px;margin:10px auto;width:78%;background:linear-gradient(90deg,transparent,#f6d28a,transparent)}
+.dcard .lh{font-family:Rye,serif;font-size:34px;line-height:1.05;color:#ffe08a;padding:8px 26px 10px;background:#b3171d;border:3px double #ffe08a;border-radius:6px;box-shadow:0 6px 0 #6d0b0e,0 10px 22px #0007;text-shadow:2px 2px 0 #6d0b0e;transform:rotate(-2deg)!important}
+.dcard .lh i{display:block;font-style:normal;font-family:Inter,system-ui,sans-serif;font-weight:800;font-size:11px;letter-spacing:.5em;color:#fff;margin-top:4px}
+.dcard .mt{font-family:Shrikhand,serif;font-size:56px;color:#fff;-webkit-text-stroke:3px #111;paint-order:stroke;text-shadow:5px 5px 0 #3fe0d0;transform:rotate(-3deg)!important}
+.dcard .sf{font-family:"Bowlby One",sans-serif;font-size:40px;color:#14324a;background:#f4e3c1;padding:6px 22px;border-radius:4px;box-shadow:inset 0 0 0 3px #14324a,0 6px 16px #0006;transform:rotate(2deg)!important}
+.dcard .sf b{color:#e2533b}
+@keyframes artin{to{transform:scale(1);filter:blur(0);opacity:1}}
+@media (prefers-reduced-motion:reduce){#unlock.art div{animation:none;opacity:1;transform:none;filter:none}}
+body.revealing #card,body.revealing .maplibregl-marker .wo-p{opacity:0;pointer-events:none;transition:opacity .3s}
+/* Titles float on the map: no card behind them */
+#unlock.art{background:linear-gradient(180deg,#0006 0%,#0000 45%)}
+#unlock.art .du{display:block;font-size:11px;font-weight:800;letter-spacing:.38em;color:#fff;text-shadow:0 1px 8px #000c;margin-bottom:10px}
+.dart{width:min(80vw,320px);border-radius:0;box-shadow:none;filter:drop-shadow(0 4px 10px #000a) drop-shadow(0 0 2px #0008)!important}
+.dcard{background:none!important;box-shadow:none!important;height:auto;padding:18px 0}
+.dcard:before{display:none}
+.dcard .n{filter:drop-shadow(0 4px 10px #000a)!important}
+#unlock.art{padding-top:calc(env(safe-area-inset-top) + 104px)}
+.dcard .dd{color:#fff3d6;text-shadow:0 0 1px #3a2a10,0 0 3px #000,0 2px 14px #000d,0 0 26px #f6d28a88}
+.dcard .dd:before,.dcard .dd:after{height:2px;box-shadow:0 0 6px #000a}

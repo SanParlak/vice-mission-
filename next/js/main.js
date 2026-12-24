@@ -74,7 +74,7 @@ function tick() {
   list = [...extra, ...moves(me).filter(m => !extra.some(x => x.id === m.id))];
   const ids = list.map(m => m.id).join();
   if (ids !== lastIds) { const first = !lastIds; lastIds = ids; if (sel >= list.length) sel = 0; drawPins();
-    if (first && list[sel] && !woMk && !focus) setTimeout(() => fly(list[sel]), 400); }   // open on the headline mission, not on an empty map
+    if (first && list[sel] && !woMk && !focus) setTimeout(() => { if (!document.body.classList.contains('revealing')) fly(list[sel]); }, 400); }   // open on the headline mission, not on an empty map
   arrival(); refreshMinis(); slotCheck();
   route(); render();
 }
@@ -103,7 +103,7 @@ function arrival() {
   }
   const f = districtAt(me.x, me.y);
   // Open the app inside a locked district (on foot, real GPS) and it unlocks right there, with its spots.
-  if (f && !isUnlocked(f) && !moving() && (!me.sim || qs.get('sim')) && !document.querySelector('#unlock:not([hidden])')) { if (unlock(f)) { cinematic(f); return; } }
+  if (f && !isUnlocked(f) && !moving() && (!me.sim || qs.get('sim')) && S.onboarded && $('#sheet').hidden && !document.querySelector('#unlock:not([hidden])')) { if (unlock(f)) { cinematic(f); return; } }
   if (f && isUnlocked(f)) for (const s of S.minis[f.id] || []) {
     const id = 'mini:' + f.id + ':' + s.n;
     if (!near(s)) { delete here[id]; continue; }
@@ -126,12 +126,22 @@ function complete(m) {
   if (f && unlock(f)) cinematic(f); else toast('Mission complete · ' + m.t);
   focus = null; lastIds = ''; tick();
 }
+// District title art: shown once, the first time a district unlocks. 8 supplied artwork cards, 4 lettered in CSS.
+const ART = [[/wynwood/i, 'wynwood'], [/sunny isles/i, 'sunny-isles-beach'], [/^brickell key$/i, 'brickell-key'], [/coral gables/i, 'coral-gables'],
+  [/little haiti/i, 'little-haiti'], [/key biscayne/i, 'key-biscayne'], [/overtown/i, 'overtown'], [/aventura/i, 'aventura'],
+  [/design district/i, 0, '<div class="n dd">DESIGN<br>DISTRICT</div>'], [/little havana/i, 0, '<div class="n lh">Little Havana<i>CALLE OCHO</i></div>'],
+  [/^midtown$/i, 0, '<div class="n mt">Midtown</div>'], [/surfside/i, 0, '<div class="n sf">SURF<b>SIDE</b></div>']];
+const artFor = f => ART.find(a => a[0].test(f.properties.n));
+setTimeout(() => ART.forEach(a => { if (a[1]) new Image().src = 'assets/districts/' + a[1] + '.png'; }), 4000);   // preload once the map is up
 function cinematic(f) {
   const n = (ANCH[f.id] || []).length;
-  const u = $('#unlock'); u.innerHTML = '<div><small>DISTRICT UNLOCKED</small><b>' + esc(dname(f)) + '</b><em>' + unlockedCount() + ' of ' + DIST.length + ' · new missions available</em></div>';
+  const u = $('#unlock'), a = artFor(f), more = '<em>' + unlockedCount() + ' of ' + DIST.length + ' · new missions available</em>';
+  u.classList.toggle('art', !!a); document.body.classList.add('revealing');
+  u.innerHTML = !a ? '<div><small>DISTRICT UNLOCKED</small><b>' + esc(dname(f)) + '</b>' + more + '</div>'
+    : '<div><small class="du">DISTRICT UNLOCKED</small>' + (a[1] ? '<img class="dart" src="assets/districts/' + a[1] + '.png" alt="' + esc(dname(f)) + '">' : '<div class="dcard">' + a[2] + '</div>') + more + '</div>';
   u.hidden = false; buzz([30, 60, 30]);
   const b = f.bb; map.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: 80, pitch: 55, duration: 1800 });
-  setTimeout(() => { u.hidden = true; minisFor(f, true); drawPins(); const n = (S.minis[f.id] || []).length; if (n) { const L = S.minis[f.id].map(z => ({ z, d: km(me, z) })).sort((a, b) => a.d - b.d), z = L[0].z, sp = miniSpec(z.c); focus = { id: 'mini:' + f.id + ':' + z.n, kind: 'mini', c: '#3fe0d0', k: 'You’re in · ' + n + ' spots to find', t: sp[2](z.n), h: sp[3], x: z.x, y: z.y, p: z.n, ic: sp[0], did: f.id }; drawMinis(); render(); } }, 2700);
+  setTimeout(() => { u.hidden = true; document.body.classList.remove('revealing'); minisFor(f, true); drawPins(); const n = (S.minis[f.id] || []).length; if (n) { const L = S.minis[f.id].map(z => ({ z, d: km(me, z) })).sort((a, b) => a.d - b.d), z = L[0].z, sp = miniSpec(z.c); focus = { id: 'mini:' + f.id + ':' + z.n, kind: 'mini', c: '#3fe0d0', k: 'You’re in · ' + n + ' spots to find', t: sp[2](z.n), h: sp[3], x: z.x, y: z.y, p: z.n, ic: sp[0], did: f.id }; drawMinis(); render(); } }, a ? 3800 : 2700);
 }
 
 /* ---------------- pins ---------------- */
