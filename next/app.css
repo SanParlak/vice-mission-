@@ -168,3 +168,27 @@ body.card-tall #side{bottom:calc(var(--sb) + 262px)}
 #card .role.side{color:var(--mu)}#card .role.up{color:#80858f}
 .pw.up{filter:saturate(.15) brightness(.85);opacity:.8}.pw.up em{color:#b8bcc6}
 #sheet .li.big{padding:16px 14px}#sheet .li.big b{font-size:17px}
+#sheet .q{width:100%;box-sizing:border-box;margin:0 0 10px;padding:13px 14px;border-radius:14px;border:1px solid #ffffff1f;background:#ffffff0d;color:#fff;font:inherit;font-size:16px}
+#sheet .chkrow{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #ffffff12;padding:14px 2px;color:inherit;font:inherit}
+#sheet .chkrow .box{flex:none;width:28px;height:28px;border-radius:9px;border:2px solid #ffffff40;display:grid;place-items:center}
+#sheet .chkrow.on .box{background:var(--c,#ff3b47);border-color:transparent;color:#000}#sheet .chkrow.on b{opacity:.55;text-decoration:line-through}
+#sheet .chkrow small{display:block;color:var(--mu);margin-top:2px}
+#sheet .clock{font:900 44px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.02em;margin:4px 0 6px}#sheet .clock.low{color:#ff3b47}
+/* light look (default) */
+html[data-theme=light]{--bg:#f2f3f6;--glass:rgba(255,255,255,.88);--line:#0000001a;--tx:#111318;--mu:#646a78;--gold:#b98500}
+html[data-theme=light] #map{background:#dcebff}
+html[data-theme=light] #sheet{background:#fff}
+html[data-theme=light] #sheet-bg{background:#0004}
+html[data-theme=light] .maplibregl-ctrl-attrib{background:#fff9!important;color:#666}html[data-theme=light] .maplibregl-ctrl-attrib a{color:#555}
+html[data-theme=light] .btn,html[data-theme=light] #select .x{background:#0000000d}
+html[data-theme=light] .chip,html[data-theme=light] .stat,html[data-theme=light] .cc li,html[data-theme=light] .res .r,html[data-theme=light] #sheet .day,html[data-theme=light] #sheet .ex:not(.chkrow){background:#00000008}
+html[data-theme=light] .li .ic{background:#0000000a}
+html[data-theme=light] .grab,html[data-theme=light] .dots b,html[data-theme=light] .pips b,html[data-theme=light] .li .bar{background:#00000022}
+html[data-theme=light] #toast{background:#111318;color:#fff}
+html[data-theme=light] .pw em{background:#ffffffee;color:#111318}
+html[data-theme=light] .mini{background:#ffffffee}
+html[data-theme=light] .me{box-shadow:0 0 0 8px #3b82f633,0 2px 8px #0004}
+html[data-theme=light] .cc input,html[data-theme=light] #sheet .q,html[data-theme=light] #sheet .set input{background:#0000000a;color:#111318;border-color:#0000001f}
+html[data-theme=light] #sheet .chkrow{border-color:#00000012}html[data-theme=light] #sheet .chkrow .box{border-color:#00000033}
+html[data-theme=light] #sheet p{color:var(--mu)}
+#sheet .ex.chkrow{background:none;border-radius:0;margin:0;box-shadow:none}

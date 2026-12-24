@@ -43,3 +43,8 @@ export function seeded(seed) {
   let a = 0; for (const c of seed) a = Math.imul(a ^ c.charCodeAt(0), 2654435761) >>> 0;
   return () => { a = a + 0x6D2B79F5 >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 }
+
+// Look: light by default, dark is a toggle. Kept apart from the save so test-mode resets don't wipe it.
+export const LIGHT = (localStorage.getItem('vm-theme') || 'light') === 'light';
+export const setTheme = t => { localStorage.setItem('vm-theme', t); location.reload(); };
+document.documentElement.dataset.theme = LIGHT ? 'light' : 'dark';

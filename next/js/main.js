@@ -1,4 +1,4 @@
-import { S, save, reset, day, km, fmtKm, walkMin, howFar, esc, TEST as FRESH } from './store.js';
+import { S, save, reset, day, km, fmtKm, walkMin, howFar, esc, TEST as FRESH , LIGHT, setTheme } from './store.js';
 import { icon } from './icons.js';
 import { buildProgram, readPdf, today, last } from './training.js';
 import { CAMPAIGNS, MORE, SLOTS, campaignOf, campaignsOf, picks, resolve, passed, slotsOpen } from './campaigns.js';
@@ -25,18 +25,18 @@ function startGps() {
 /* ---------------- map ---------------- */
 let map, meMk, list = [], sel = 0, focus = null; // focus: a mini spot or a district shown in the card instead of the moves
 async function boot() {
-  const [geo, style] = await Promise.all([loadWorld(), fetch('https://tiles.openfreemap.org/styles/dark').then(r => r.json()), loadScout()]);
+  const [geo, style] = await Promise.all([loadWorld(), fetch('https://tiles.openfreemap.org/styles/' + (LIGHT ? 'positron' : 'dark')).then(r => r.json()), loadScout()]);
   // darker, cleaner base + 3D buildings
   for (const l of style.layers) {
-    if (l.type === 'background') l.paint = { 'background-color': '#0a0b12' };
-    if (l.id === 'water') l.paint['fill-color'] = '#0b1a2e';
+    if (l.type === 'background') l.paint = { 'background-color': LIGHT ? '#f2f3f6' : '#0a0b12' };
+    if (l.id === 'water') l.paint['fill-color'] = LIGHT ? '#a9d3f0' : '#0b1a2e';
   }
   style.layers.push({ id: 'building-3d', type: 'fill-extrusion', source: 'openmaptiles', 'source-layer': 'building', minzoom: 14,
-    paint: { 'fill-extrusion-color': '#1b1d2a', 'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 8], 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0], 'fill-extrusion-opacity': 0.85 } });
+    paint: { 'fill-extrusion-color': LIGHT ? '#e1e3ea' : '#1b1d2a', 'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 8], 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0], 'fill-extrusion-opacity': 0.85 } });
   // keep the real points of interest loaded (invisible) so districts can be filled with spots
   style.layers.push({ id: 'poi-data', type: 'circle', source: 'openmaptiles', 'source-layer': 'poi', minzoom: 13, paint: { 'circle-radius': 1, 'circle-opacity': 0 } });
   style.projection = { type: 'globe' };
-  style.sky = { 'sky-color': '#050814', 'horizon-color': '#1b2a52', 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.5, 'fog-color': '#0a1022', 'fog-ground-blend': 0.25,
+  style.sky = LIGHT ? { 'sky-color': '#8fc3ff', 'horizon-color': '#dcebff', 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.5, 'fog-color': '#eef3fa', 'fog-ground-blend': 0.25, 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5, 0.6, 9, 0] } : { 'sky-color': '#050814', 'horizon-color': '#1b2a52', 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.5, 'fog-color': '#0a1022', 'fog-ground-blend': 0.25,
     'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5, 0.6, 9, 0] };
   const intro = !sessionStorage.getItem('vm-intro'); sessionStorage.setItem('vm-intro', '1');
   map = new maplibregl.Map({ container: 'map', style, center: [me.x, me.y], zoom: intro ? 1.4 : 14.3, pitch: intro ? 0 : 50, bearing: intro ? 0 : -18, maxPitch: 70, minZoom: 0.8,
@@ -163,7 +163,8 @@ function render() {
   if (!m) { c.style.setProperty('--c', '#9aa0ae'); c.innerHTML = '<div class="k">' + icon('spark', 'ki') + 'Nothing for ' + esc((campaignOf(S) || { n: 'you' }).n) + ' yet</div><div class="t">No filler. Your next mission lands here.</div><div class="h">Only real, timed things for your campaign within a ' + (RANGES.find(r => r[0] === (S.range || 35)) || [0, '30 min'])[1] + ' drive show up. Widen your range or switch campaign in your profile.</div>'; return; }
   const d = km(me, m), g = m.kind === 'gym' && S.checkin && S.checkin.d === day();
   const tl = timing(m), live = tl && tl.startsWith('Live');
-  const go = g ? '<button class="btn go" data-a="log">' + (S.prog ? 'Start workout' : 'Set up your workout') + '</button>'
+  const failed = m.kind === 'gym' && S.fail && S.fail[day()];
+  const go = failed ? '<button class="btn" disabled>Mission failed · took too long</button>' : g ? '<button class="btn go" data-a="log">' + (S.prog ? (clockLeft() < CLOCK * 6e4 - 3e4 ? 'Workout · ' + mmss(clockLeft()) + ' left' : 'Start workout · 60:00') : 'Set up your workout') + '</button>'
     : S.way === m.id ? '<button class="btn go" data-a="dir">Directions ↗</button>' : '<button class="btn go" data-a="way">Set waypoint</button>';
   c.style.setProperty('--c', m.c);
   const badge = m.state === 'up' ? 'Upcoming' : m.role === 'side' ? 'Side mission' : 'Main mission';
@@ -267,12 +268,28 @@ function chooseCampaign(after, canClose, slot = 0) {
       P[slot] = onOther ? custom : { id: pick }; S.campaigns = P.filter(Boolean); delete S.campaign; save(); buzz(20); box.hidden = true; lastIds = ''; tick(); after && after(); } };
 }
 let GYMS = null;
+const NOTGYM = /yoga|pilates|barre|dance|spin|cycl|stretch|massage|spa\b|physical therapy|chiro|swim|tennis|golf|climb/i;
 async function gymSheet(after) {
   GYMS = GYMS || await fetch('data/gyms.json').then(r => r.json()).catch(() => []);
-  const near = GYMS.map(g => ({ ...g, d: km(me, g) })).filter(g => g.d < 10).sort((a, b) => a.d - b.d).slice(0, 3);
-  sheet('<h2>Set your gym</h2>' + (near.length ? '<div class="list">' + near.map((g, i) => '<button class="li big" data-a="g" data-i="' + i + '"><span class="ic">' + icon('gym') + '</span><span><b>' + esc(g.n) + '</b><small>' + howFar(g.d) + '</small></span></button>').join('') + '</div>' : '<p>No gyms found near you.</p>') +
+  if (!gotGps && !qs.get('sim') && navigator.geolocation) {   // never list gyms from a guessed spot
+    sheet('<h2>Set your gym</h2><p>Finding where you are…</p>', () => {});
+    const t0 = Date.now(); await new Promise(res => { const w = setInterval(() => { if (gotGps || Date.now() - t0 > 12000) { clearInterval(w); res(); } }, 300); });
+  }
+  const all = GYMS.map(g => ({ ...g, d: km(me, g) })).sort((a, b) => a.d - b.d);
+  const near = all.filter(g => g.d < 8 && !NOTGYM.test(g.n)).slice(0, 3);
+  let shown = near;
+  const item = (g, i) => '<button class="li big" data-a="g" data-i="' + i + '"><span class="ic">' + icon('gym') + '</span><span><b>' + esc(g.n) + '</b><small>' + howFar(g.d) + '</small></span></button>';
+  sheet('<h2>Set your gym</h2><input id="gq" class="q" placeholder="Search your gym" autocomplete="off"><div class="list" id="gl">' + near.map(item).join('') + '</div>' +
+    '<button class="li big" data-a="here"><span class="ic">' + icon('pin') + '</span><span><b>I’m at my gym right now</b><small>Not listed? Use this spot</small></span></button>' +
     '<button class="nh" data-a="none">I don’t go to a gym</button>',
-    (a, b) => { if (a === 'g') { const g = near[+b.dataset.i]; S.gym = { n: g.n, x: g.x, y: g.y, a: g.a }; save(); buzz(15); after(); } else if (a === 'none') { S.gym = null; save(); after(); } });
+    (a, b) => {
+      if (a === 'g') { const g = shown[+b.dataset.i]; S.gym = { n: g.n, x: g.x, y: g.y, a: g.a }; save(); buzz(15); after(); }
+      else if (a === 'here') { if (me.sim && !qs.get('sim')) return toast('Waiting for your location…'); const n = ($('#gq').value.trim() || prompt('Gym name?') || '').trim(); if (!n) return;
+        S.gym = { n, x: me.x, y: me.y, own: 1 }; save(); buzz(15); toast(n + ' saved as your gym'); after(); }
+      else if (a === 'none') { S.gym = null; save(); after(); } });
+  const q = $('#gq'); q.oninput = () => { const v = q.value.trim().toLowerCase();
+    shown = v ? all.filter(g => g.n.toLowerCase().includes(v)).slice(0, 8) : near;
+    $('#gl').innerHTML = shown.length ? shown.map(item).join('') : '<p class="note">Not in our list. If you’re there now, tap below.</p>'; };
 }
 function programSheet(after) {
   const lead = campaignOf(S);
@@ -288,27 +305,30 @@ function programSheet(after) {
             S.prog = { name: f.name.replace(/\.pdf$/i, ''), src: 'pdf', days: D, next: 0, made: Date.now() }; save(); toast('Program loaded · ' + D.length + ' days'); after(); } catch (e) { toast('Couldn’t read that PDF'); } }; inp.click(); }
     });
 }
+const CLOCK = 60;   // minutes from walking in to finishing
+const clockLeft = () => S.checkin ? S.checkin.at + CLOCK * 6e4 - Date.now() : CLOCK * 6e4;
+const mmss = ms => { const t = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+let clockT;
 function workoutSheet() {
   const D = today(); if (!D) return programSheet(() => workoutSheet());
-  const log = S.live && S.live.d === day() ? S.live : (S.live = { d: day(), n: D.n, sets: {} });
-  const row = (x, i) => { const L = last(x.n), done = log.sets[x.n] || [];
-    return '<div class="ex"><div class="eh"><b>' + esc(x.n) + '</b><small>' + x.s + ' × ' + esc(x.r) + (L && !x.t ? ' · last: ' + L.map(z => z.w + '×' + z.r).join(', ') : '') + '</small></div><div class="sets">' +
-      Array.from({ length: x.s }, (_, j) => { const d = done[j], p = (L && L[j]) || (L && L[L.length - 1]) || {};
-        return x.t ? '<button class="set t' + (d ? ' on' : '') + '" data-a="t" data-i="' + i + '" data-j="' + j + '">' + (d ? icon('check') : (j + 1)) + '</button>'
-          : '<div class="set' + (d ? ' on' : '') + '"><input inputmode="decimal" placeholder="' + (p.w || 'lb') + '" value="' + (d ? d.w : '') + '" data-i="' + i + '" data-j="' + j + '" data-f="w"><span>×</span><input inputmode="numeric" placeholder="' + (p.r || String(x.r).split(/[–-]/)[0]) + '" value="' + (d ? d.r : '') + '" data-i="' + i + '" data-j="' + j + '" data-f="r"><button data-a="ok" data-i="' + i + '" data-j="' + j + '">' + icon('check') + '</button></div>'; }).join('') + '</div></div>'; };
-  const n = () => Object.values(log.sets).reduce((a, x) => a + x.filter(Boolean).length, 0);
-  const draw = () => { sheet('<h2>' + esc(D.n) + '</h2><p>' + esc(S.gym ? S.gym.n : '') + ' · ' + esc(S.prog.name) + '</p>' + D.ex.map(row).join('') +
-      '<div class="row"><button class="btn go" data-a="fin"' + (n() ? '' : ' disabled') + '>Finish workout · ' + n() + ' sets</button></div>',
-    (a, b) => { const x = D.ex[+b.dataset.i], j = +b.dataset.j;
-      if (a === 't') { const L = log.sets[x.n] = log.sets[x.n] || []; L[j] = L[j] ? null : { w: 0, r: x.r }; save(); keep(); }
-      else if (a === 'ok') { const sh = $('#sheet'), q = f => sh.querySelector('input[data-i="' + b.dataset.i + '"][data-j="' + j + '"][data-f="' + f + '"]');
-        const w = q('w').value || q('w').placeholder, r = q('r').value || q('r').placeholder; if (!(+w >= 0) || !(+r > 0)) return toast('Enter weight and reps');
-        const L = log.sets[x.n] = log.sets[x.n] || []; L[j] = { w: +w, r: +r }; save(); buzz(10); keep(); }
-      else if (a === 'fin') { const sets = {}; for (const k in log.sets) { const v = log.sets[k].filter(Boolean); if (v.length) sets[k] = v; }
-        S.logs.push({ at: Date.now(), day: D.n, sets, gym: S.gym && S.gym.n }); S.prog.next = (S.prog.next || 0) + 1; S.done['gym:' + day()] = Date.now(); S.live = null; save(); closeSheet();
-        const wk = S.logs.filter(l => Date.now() - l.at < 7 * 864e5).length; toast('Workout done · ' + n() + ' sets · ' + wk + ' this week'); lastIds = ''; tick(); } }); };
+  if (S.fail && S.fail[day()]) return toast('Mission failed today. Back tomorrow.');
+  const log = S.live && S.live.d === day() ? S.live : (S.live = { d: day(), n: D.n, ok: {} });
+  log.ok = log.ok || {};
+  const n = () => D.ex.filter(x => log.ok[x.n]).length;
+  const row = (x, i) => { const L = last(x.n);
+    return '<button class="ex chkrow' + (log.ok[x.n] ? ' on' : '') + '" data-a="x" data-i="' + i + '"><span class="box">' + (log.ok[x.n] ? icon('check') : '') + '</span><span><b>' + esc(x.n) + '</b><small>' + x.s + ' × ' + esc(x.r) + (L && !x.t && L[0] && L[0].w ? ' · last ' + L[0].w + ' lb' : '') + '</small></span></button>'; };
+  const draw = () => { sheet('<div class="clock" id="clk">' + mmss(clockLeft()) + '</div><h2>' + esc(D.n) + '</h2><p>' + esc(S.gym ? S.gym.n : '') + ' · finish everything before the clock hits zero</p>' + D.ex.map(row).join('') +
+      '<p class="note">' + n() + ' of ' + D.ex.length + ' done</p>',
+    (a, b) => { if (a !== 'x') return; const x = D.ex[+b.dataset.i]; log.ok[x.n] = !log.ok[x.n]; save(); buzz(10);
+      if (n() === D.ex.length) return pass(); keep(); }); };
+  const pass = () => { clearInterval(clockT); const sets = {}; D.ex.forEach(x => sets[x.n] = Array.from({ length: x.s }, () => ({ r: x.r })));
+    const used = CLOCK * 6e4 - clockLeft();
+    S.logs.push({ at: Date.now(), day: D.n, sets, gym: S.gym && S.gym.n, min: Math.round(used / 6e4) }); S.prog.next = (S.prog.next || 0) + 1; S.done['gym:' + day()] = Date.now(); S.live = null; save(); closeSheet();
+    toast('Mission passed · ' + mmss(clockLeft()) + ' to spare'); lastIds = ''; tick(); };
   const keep = () => { const sc = $('#sheet').scrollTop; draw(); $('#sheet').scrollTop = sc; };
   draw();
+  clearInterval(clockT); clockT = setInterval(() => { const e = $('#clk'); if (!e) return clearInterval(clockT); const l = clockLeft(); e.textContent = mmss(l); e.classList.toggle('low', l < 10 * 6e4);
+    if (l <= 0) { clearInterval(clockT); S.fail = S.fail || {}; S.fail[day()] = 1; S.live = null; save(); closeSheet(); toast('Mission failed · You took too long'); lastIds = ''; tick(); } }, 1000);
 }
 function profile() {
   const CS = campaignsOf(S), pc = passed(S), open = slotsOpen(S);
@@ -327,6 +347,7 @@ function profile() {
     '<button class="li" data-a="int"><span class="ic">' + icon('car') + '</span><span><b>Range</b><small>' + (RANGES.find(r => r[0] === (S.range || 35)) || [0, '30 min'])[1] + ' drive</small></span></button>' +
     '<button class="li" data-a="gym"><span class="ic">' + icon('gym') + '</span><span><b>Your gym</b><small>' + esc(S.gym ? S.gym.n : 'Not set') + '</small></span></button>' +
     '<button class="li" data-a="prog"><span class="ic">' + icon('pen') + '</span><span><b>Your program</b><small>' + esc(S.prog ? S.prog.name + ' · next: ' + today().n : 'Not set') + '</small></span></button>' +
+    '<button class="li" data-a="theme"><span class="ic">' + icon('spark') + '</span><span><b>Look</b><small>' + (LIGHT ? 'Light · tap for dark' : 'Dark · tap for light') + '</small></span></button>' +
     '<button class="li" data-a="reset"><span class="ic">' + icon('reset') + '</span><span><b>Start over</b><small>' + (FRESH ? 'Test mode: every launch is a new save' : 'Clears everything on this device') + '</small></span></button></div>' +
     '<p class="note">Places: © OpenStreetMap contributors. Districts: City of Miami GIS, Miami-Dade County GIS.</p>',
     (a, b) => {
@@ -335,6 +356,7 @@ function profile() {
       else if (a === 'int') { rangeSheet(() => { closeSheet(); lastIds = ''; tick(); }); }
       else if (a === 'gym') gymSheet(() => S.gym && !S.prog ? programSheet(() => { closeSheet(); lastIds = ''; tick(); }) : (closeSheet(), lastIds = '', tick()));
       else if (a === 'prog') programSheet(() => { closeSheet(); lastIds = ''; tick(); });
+      else if (a === 'theme') setTheme(LIGHT ? 'dark' : 'light');
       else if (a === 'reset') { if (FRESH || confirm('Start over? This clears your districts and progress on this device.')) reset(); }
     });
 }

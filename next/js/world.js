@@ -41,13 +41,14 @@ export function addLayers(m, geo) {
   m.addSource('dist-pt', { type: 'geojson', promoteId: 'id', data: { type: 'FeatureCollection', features: DIST.map(f => ({ type: 'Feature', properties: { id: f.id, n: dname(f).toUpperCase() }, geometry: { type: 'Point', coordinates: [f.properties.cx, f.properties.cy] } })) } });
   const U = ['boolean', ['feature-state', 'u'], false], T = ['boolean', ['feature-state', 't'], false];
   const before = m.getLayer('building-3d') ? 'building-3d' : undefined;
-  m.addLayer({ id: 'fog', type: 'fill', source: 'dist', paint: { 'fill-color': '#03040a', 'fill-opacity': ['case', U, 0, T, 0.42, 0.62] } }, before);
+  const L = document.documentElement.dataset.theme === 'light';
+  m.addLayer({ id: 'fog', type: 'fill', source: 'dist', paint: { 'fill-color': L ? '#c9ccd6' : '#03040a', 'fill-opacity': ['case', U, 0, T, L ? 0.3 : 0.42, L ? 0.5 : 0.62] } }, before);
   m.addLayer({ id: 'glow', type: 'fill', source: 'dist', paint: { 'fill-color': '#ffd23f', 'fill-opacity': ['case', U, 0.05, 0] } }, before);
-  m.addLayer({ id: 'edge-lock', type: 'line', source: 'dist', paint: { 'line-color': '#ffffff', 'line-width': 1, 'line-dasharray': [2, 2], 'line-opacity': ['case', U, 0, T, 0, 0.16] } });
+  m.addLayer({ id: 'edge-lock', type: 'line', source: 'dist', paint: { 'line-color': L ? '#3a3f4d' : '#ffffff', 'line-width': 1, 'line-dasharray': [2, 2], 'line-opacity': ['case', U, 0, T, 0, 0.16] } });
   m.addLayer({ id: 'edge-on', type: 'line', source: 'dist', paint: { 'line-color': ['case', T, '#ff4fa3', '#ffd23f'], 'line-width': ['case', T, 3, 2], 'line-blur': 0.5, 'line-opacity': ['case', U, 0.85, T, 1, 0] } });
   m.addLayer({ id: 'dname', type: 'symbol', source: 'dist-pt', minzoom: 12.2,
     layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 12, 10, 15, 13], 'text-letter-spacing': 0.18, 'text-max-width': 8, 'text-allow-overlap': false },
-    paint: { 'text-color': ['case', U, '#ffd23f', T, '#ff8cc6', '#8b90a0'], 'text-halo-color': '#000', 'text-halo-width': 1.4 } });
+    paint: { 'text-color': ['case', U, L ? '#b07d00' : '#ffd23f', T, L ? '#d12f80' : '#ff8cc6', L ? '#6b7080' : '#8b90a0'], 'text-halo-color': L ? '#fff' : '#000', 'text-halo-width': 1.4 } });
   paint();
 }
 let target = null;
