@@ -344,3 +344,4 @@ body.revealing .maplibregl-marker{opacity:0!important;transition:opacity .4s}
 @keyframes line{to{width:160px}}
 @media (prefers-reduced-motion:reduce){#unlock.art > div,#unlock.art .du,#unlock.art .dsub:before{animation:none;opacity:1;transform:none;filter:none;width:160px}}
 .dart{width:min(92vw,390px);height:auto;aspect-ratio:3/2;object-fit:contain;filter:drop-shadow(0 6px 18px #000b) drop-shadow(0 0 2px #0009)!important}
+.res .refuse{margin:6px 2px;font-size:13px;line-height:1.35;color:#ff6b6b;font-weight:600}

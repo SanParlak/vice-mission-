@@ -3,6 +3,7 @@ import { icon } from './icons.js';
 import { buildProgram, readPdf, today, last } from './training.js';
 import { CAMPAIGNS, MORE, SLOTS, campaignOf, campaignsOf, picks, resolve, passed, slotsOpen } from './campaigns.js';
 import { loadWorld, addLayers, DIST, districtAt, isUnlocked, unlock, dname, center, minisFor, miniSpec, setTarget, unlockedCount, ANCH, byId } from './world.js';
+import { unsafe, REFUSE } from './safety.js';
 import { loadScout, moves, exploreMove, gymState, WIN, timing, KIND, GYM_C } from './director.js';
 
 const $ = s => document.querySelector(s);
@@ -296,9 +297,10 @@ function chooseCampaign(after, canClose, slot = 0) {
   const q = box.querySelector('#cq'), res = box.querySelector('.res');
   const list = () => { const t = q.value.trim().toLowerCase(); const hits = MORE.filter(m => !t || m[0].toLowerCase().includes(t)).slice(0, t ? 5 : 6);
     res.innerHTML = hits.map(m => '<button class="r' + (custom && custom.n === m[0] ? ' on' : '') + '" data-n="' + esc(m[0]) + '">' + icon(m[1]) + esc(m[0]) + '</button>').join('') +
-      (t && !hits.some(m => m[0].toLowerCase() === t) ? '<button class="r new" data-n="' + esc(q.value.trim()) + '" data-c="1">' + icon('spark') + 'Start “' + esc(q.value.trim()) + '” campaign</button>' : ''); };
+      (t && unsafe(t) ? '<p class="refuse">' + REFUSE + '</p>' :
+       t && !hits.some(m => m[0].toLowerCase() === t) ? '<button class="r new" data-n="' + esc(q.value.trim()) + '" data-c="1">' + icon('spark') + 'Start “' + esc(q.value.trim()) + '” campaign</button>' : ''); };
   q.addEventListener('input', list); list();
-  res.addEventListener('click', e => { const b = e.target.closest('.r'); if (!b) return; const n = b.dataset.n.slice(0, 40);
+  res.addEventListener('click', e => { const b = e.target.closest('.r'); if (!b || unsafe(b.dataset.n)) return; const n = b.dataset.n.slice(0, 40);
     custom = { id: 'x-' + n.toLowerCase().replace(/[^a-z0-9]+/g, '-'), n: n.replace(/^the /i, '').replace(/^./, m => m.toUpperCase()), custom: !!b.dataset.c }; list(); sync(); });
   box.onclick = e => { const a = e.target.closest('[data-a]'); if (!a) return;
     if (a.dataset.a === 'close') { box.hidden = true; return; }
