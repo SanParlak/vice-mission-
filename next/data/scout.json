@@ -197,7 +197,7 @@
   {
    "id": "cybercab",
    "kind": "launch",
-   "t": "Ride a Cybercab",
+   "t": "Ride the Tesla Cybercab",
    "h": "No steering wheel, $5 flat",
    "w": "Tesla started public Cybercab rides in Miami on Dec 10: no steering wheel or pedals, every ride $5. The Design District is one of the main pickup areas. Book in the Robotaxi app; early riders report waits of up to an hour.",
    "p": "Tesla Miami-Design District",
@@ -218,13 +218,13 @@
    "ver": "2026-12-23",
    "per": {
     "filmmaker": {
-     "t": "Film a ride with no driver",
+     "t": "Film a Tesla Cybercab ride",
      "h": "Cybercab · $5 flat · Design District",
-     "w": "Objective: one shot from the back seat showing the empty front. Book in the Robotaxi app, $5 a ride. Early riders report waits of up to an hour, so plan for it.",
+     "w": "Objective: film one full Cybercab ride from the back seat, with no one in the driver's seat. Tesla's self-driving Cybercab started public rides in Miami on Dec 10. Rides are $5; book in the Robotaxi app.",
      "side": true
     },
     "founder": {
-     "t": "Ride the future, $5",
+     "t": "Ride the Tesla Cybercab, $5",
      "h": "Tesla Cybercab · Design District",
      "w": "Objective: take a ride and write down one business this makes possible. No steering wheel, $5 flat, book in the Robotaxi app. Early waits can hit an hour."
     }

@@ -288,3 +288,12 @@ html[data-theme=light] .pips b{background:#00000026}
 html[data-theme=light] #select .play{color:#fff}
 #card.float .dots{margin-top:8px}
 .wo-f.away{color:#ff8a8a;font-weight:700}
+#card{--tx:#f6f7fb;--mu:#b8bdd2;--line:#ffffff1c;color:var(--tx);
+  background:linear-gradient(170deg,color-mix(in srgb,var(--c,#8a90a6) 24%,rgba(30,32,58,.80)) 0%,rgba(30,32,56,.80) 55%,rgba(24,26,46,.82) 100%);
+  backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);border:1px solid #ffffff1f;border-top:3px solid var(--c,#8a90a6);box-shadow:0 18px 44px #0006}
+#card .btn:not(.go){background:#ffffff1a;color:#fff}#card .btn.go:not(.plus):not(.nav){background:var(--c,#ffd23f);color:#111}
+#card .h{color:var(--mu)}
+/* the gym staple: electric lime, dark glyphs */
+#card .btn.plus{color:#10130a}
+.wo-ic{color:#10130a}
+.pw.gym .pin span{color:#10130a;filter:none}.wo-r.on .wo-b{color:#10130a}

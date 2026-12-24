@@ -26,6 +26,8 @@ export function gymState(now = new Date()) {
   return done ? { done: true } : { open: true };
 }
 const today_ = S => S.prog.days[(S.prog.next || 0) % S.prog.days.length];
+// The gym is the one staple across every campaign: always there, always the same colour, never the headline.
+export const GYM_C = '#b8f400';
 export const fmtLeft = m => m >= 60 ? Math.floor(m / 60) + 'h' + (m % 60 >= 1 ? ' ' + Math.round(m % 60) + 'm' : '') : Math.max(1, Math.round(m)) + 'm';
 
 /* ---------- time windows ---------- */
@@ -69,9 +71,9 @@ export function moves(me, now = new Date()) {
   const g = gymState(now), lead = cps[0];
   const GT = { fighter: ['Fight camp', 'Bag rounds and strength. Build the engine before fight night.'], athlete: ['Training day', 'Power and speed work, then the lifts.'] };
   if (g && !g.done) { const [gk, gh] = (lead && GT[lead.id]) || ['Training day', 'Today’s session is ready. Get in, log every set.'];
-    out.push({ id: 'gym:' + t, kind: 'gym', role: 'main', state: 'live', ...KIND.gym, ...(lead ? { c: lead.c, ic: lead.id === 'fighter' ? 'glove' : 'gym' } : {}),
+    out.push({ id: 'gym:' + t, kind: 'gym', role: 'main', state: 'live', ...KIND.gym, c: GYM_C, ic: 'gym', staple: true,
       k: (lead ? lead.short + ' · ' : '') + gk, t: S.prog ? today_(S).n : 'Train', h: gh,
-      w: 'Walk in and you’re checked in. Then start the workout and log each set.', x: S.gym.x, y: S.gym.y, p: S.gym.n, pr: 90 }); }
+      w: 'Walk in and you’re checked in. Then start the workout and log each set.', x: S.gym.x, y: S.gym.y, p: S.gym.n, pr: 1 }); }
   const sc = [];
   for (const it of SCOUT) {
     const K = KIND[it.kind]; if (!K || S.hidden[it.id]) continue;
@@ -92,7 +94,7 @@ export function moves(me, now = new Date()) {
   const N = 5, per = {}, picked = new Set();   // live things first, every character gets a turn, then what's coming up
   for (const { m } of sc) { if (out.length >= N) break; const key = (m.cp || m.kind) + m.state; if ((per[key] = (per[key] || 0) + 1) > 1) continue; out.push(m); picked.add(m.id); }
   for (const { m } of sc) { if (out.length >= N) break; if (!picked.has(m.id)) out.push(m); }
-  if (out.some(m => m.kind !== 'gym' && m.state === 'live' && m.role === 'main')) out.forEach(m => { if (m.kind === 'gym') m.role = 'side'; });   // one main mission at a time
+  if (out.some(m => m.kind !== 'gym')) out.forEach(m => { if (m.kind === 'gym') m.role = 'side'; });   // the gym is never the main mission when anything else is on
   const rank = m => m.pr || (m.state === 'live' ? (m.role === 'main' ? 100 : 60) : m.state === 'soon' ? 50 : 10);
   return out.sort((a, b) => rank(b) - rank(a));
 }
