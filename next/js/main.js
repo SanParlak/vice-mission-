@@ -150,23 +150,32 @@ function refreshMinis() { // fill spots for unlocked districts once their tiles 
 }
 function pinTime(m) { const g = m.win.go, now = new Date(); const h = g.toLocaleTimeString(undefined, { hour: 'numeric', minute: g.getMinutes() ? '2-digit' : undefined });
   return day(g) === day(now) ? h : g.toLocaleDateString(undefined, { weekday: 'short' }) + ' ' + h; }
-function fly(p) { map.flyTo({ center: [p.x, p.y], zoom: Math.max(map.getZoom(), 15), offset: [0, -90], duration: 900 }); }
+function fly(p) { map.flyTo({ center: [p.x, p.y], zoom: Math.max(map.getZoom(), 15), padding: { top: Math.round(innerHeight * 0.5), bottom: 30, left: 0, right: 0 }, duration: 900 }); }
 
 /* ---------------- waypoint ---------------- */
 const line = () => { const m = S.way && [...list, focus].find(x => x && x.id === S.way); return { type: 'FeatureCollection', features: m ? [{ type: 'Feature', geometry: { type: 'LineString', coordinates: [[me.x, me.y], [m.x, m.y]] } }] : [] }; };
 function route() { const s = map && map.getSource('route'); s && s.setData(line()); }
 
 /* ---------------- the card ---------------- */
+// Missions use the objective-panel look and sit above their own waypoint on the map. Districts/spots without a pin fall back to the bottom.
+let cardMk = null;
+function placeCard(m) { const c = $('#card'); if (!map) return;
+  if (m && !focus && m.x != null) { if (!cardMk) { const h = el('div', 'cardpin'); cardMk = new maplibregl.Marker({ element: h, anchor: 'bottom', offset: [0, -60] }).setLngLat([m.x, m.y]).addTo(map);
+      ['pointerdown', 'wheel', 'dblclick'].forEach(t => h.addEventListener(t, ev => ev.stopPropagation(), { passive: true })); map.on('move', () => cardMk && sidestep(cardMk, $('#card'), -60)); }
+    if (c.parentElement !== cardMk.getElement()) cardMk.getElement().appendChild(c);
+    cardMk.setLngLat([m.x, m.y]); c.classList.add('float'); requestAnimationFrame(() => sidestep(cardMk, c, -60)); }
+  else { if (c.parentElement !== document.body) document.body.appendChild(c); c.classList.remove('float'); } }
 function render() {
   const c = $('#card'), m = cur();
+  placeCard(m);
   if (!S.onboarded) { c.innerHTML = ''; return; }
   if (focus && focus.kind === 'district') return;
   if (!m) { c.style.setProperty('--c', '#9aa0ae'); c.innerHTML = '<div class="k">' + icon('spark', 'ki') + 'Nothing for ' + esc((campaignOf(S) || { n: 'you' }).n) + ' yet</div><div class="t">No filler. Your next mission lands here.</div><div class="h">Only real, timed things for your campaign within a ' + (RANGES.find(r => r[0] === (S.range || 35)) || [0, '30 min'])[1] + ' drive show up. Widen your range or switch campaign in your profile.</div>'; return; }
   const d = km(me, m), tl = timing(m), live = m.state === 'live' || (tl && tl.startsWith('Live'));
   if (S.way !== m.id && !focus) { S.way = m.id; save(); route(); }   // selecting a mission is setting its waypoint
   const wo = S.live && S.live.d === day();
-  const go = m.kind === 'gym' ? '<button class="btn go plus" data-a="log" aria-label="Start workout">' + (wo ? '<span class="ptime">' + (clockLeft() < 0 ? '+' + mmss(-clockLeft()) : mmss(clockLeft())) + '</span>' : '+') + '</button>'
-    : '<button class="btn go nav" data-a="dir" aria-label="Directions">' + icon('car') + '</button>';
+  const go = (m.kind === 'gym' && d > 0.25 && !wo ? '<button class="btn go nav sm2" data-a="dir" aria-label="Directions">' + icon('car') + '</button>' : '') + (m.kind === 'gym' ? '<button class="btn go plus" data-a="log" aria-label="Start workout">' + (wo ? '<span class="ptime">' + (clockLeft() < 0 ? '+' + mmss(-clockLeft()) : mmss(clockLeft())) + '</span>' : '+') + '</button>'
+    : '<button class="btn go nav" data-a="dir" aria-label="Directions">' + icon('car') + '</button>');
   c.style.setProperty('--c', m.c);
   const badge = m.state === 'up' ? 'Upcoming' : m.role === 'side' ? 'Side mission' : 'Main mission';
   const sub = m.kind === 'gym' ? (S.gym ? S.gym.n : '') : m.state === 'up' ? (tl || '') : live ? 'Live now' : (tl || '');
@@ -325,12 +334,12 @@ function objPanel(o) {   // o: { at:[x,y], title, icon, color, items:[{id,n,sub}
   if (!mk) { const e = el('div', 'wo'); mk = new maplibregl.Marker({ element: e, anchor: 'bottom', offset: [0, -58] }).setLngLat(o.at).addTo(map);
     e.addEventListener('click', ev => { ev.stopPropagation(); const b = ev.target.closest('[data-a]'); if (!b) return;
       if (b.dataset.a === 'tog') { o.open = !o.open; o.onCollapse(o.open); draw(); }
-      else if (b.dataset.a === 'x') { const id = b.dataset.id, on = !o.done[id]; o.done[id] = on; if (on) haptic(); flip(() => draw(on ? id : null)); o.onToggle(id, on); } });
+      else if (b.dataset.a === 'x') { const id = b.dataset.id, on = !o.done[id]; o.done[id] = on; if (on) haptic(); mark(b, on); o.onToggle(id, on); } });
     ['touchstart', 'pointerdown', 'wheel', 'dblclick'].forEach(t => e.addEventListener(t, ev => ev.stopPropagation(), { passive: true }));
     map.on('move', () => mk.getElement().isConnected && clear()); }
   const n = () => o.items.filter(x => o.done[x.id]).length;
   function draw(popId) { const e = mk.getElement(), pct = Math.round(n() / o.items.length * 100), L = o.target();
-    const order = [...o.items.filter(x => !o.done[x.id]), ...o.items.filter(x => o.done[x.id])];   // finished objectives sink to the bottom
+    const order = o.items;
     e.style.setProperty('--c', o.color);
     e.innerHTML = '<div class="wo-p' + (o.open ? '' : ' min') + '"><div class="wo-h"><span class="wo-ic">' + icon(o.icon) + '</span><b>' + esc(o.title) + '</b>' +
       '<span class="wo-t' + (L < 0 ? ' over' : L < 10 * 6e4 ? ' low' : '') + '" data-clk>' + (L < 0 ? '+' + mmss(-L) : mmss(L)) + '</span><button class="wo-x" data-a="tog" aria-label="' + (o.open ? 'Collapse' : 'Expand') + '">' + (o.open ? '–' : '+') + '</button></div>' +
@@ -339,25 +348,27 @@ function objPanel(o) {   // o: { at:[x,y], title, icon, color, items:[{id,n,sub}
         '<div class="wo-f">' + esc(o.foot(L)) + '</div>' : '') + '</div>';
     if (prevPct !== null && prevPct !== pct) requestAnimationFrame(() => requestAnimationFrame(() => { const i = e.querySelector('.wo-bar i'); if (i) i.style.width = pct + '%'; }));
     prevPct = pct; requestAnimationFrame(clear); }
-  // FLIP: rows glide to their new place instead of jumping
+  function mark(row, on) { const e = mk.getElement(), pct = Math.round(n() / o.items.length * 100);
+    row.classList.toggle('on', on); row.classList.remove('pop'); void row.offsetWidth; if (on) row.classList.add('pop');
+    row.querySelector('.wo-b').innerHTML = on ? icon('check') : '';
+    e.querySelector('.wo-g span:last-child').textContent = n() + '/' + o.items.length; e.querySelector('.wo-bar i').style.width = pct + '%'; prevPct = pct;
+    if (on) { const nx = [...e.querySelectorAll('.wo-r:not(.on)')][0], l = e.querySelector('.wo-l');
+      if (nx && l) setTimeout(() => { const top = nx.offsetTop - l.offsetTop - 6; if (top > l.scrollTop + l.clientHeight - nx.offsetHeight || top < l.scrollTop) l.scrollTo({ top, behavior: 'smooth' }); }, 380); } }
   function flip(redraw) { const e = mk.getElement(), list = e.querySelector('.wo-l'), sc = list ? list.scrollTop : 0, before = {};
     e.querySelectorAll('.wo-r').forEach(r => before[r.dataset.id] = r.getBoundingClientRect().top);
     redraw(); const l2 = e.querySelector('.wo-l'); if (l2) l2.scrollTop = sc;
     e.querySelectorAll('.wo-r').forEach(r => { const t0 = before[r.dataset.id]; if (t0 == null) return; const dy = t0 - r.getBoundingClientRect().top; if (!dy) return;
       r.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' }); }); }
-  // never sit on top of the map controls or the top bar: slide sideways, keep the pointer on the pin
-  function clear() { const e = mk.getElement(), p = e.querySelector('.wo-p'); if (!p) return;
-    const off = mk.getOffset(), cur = off.x; p.style.removeProperty('--ax');
-    const r = p.getBoundingClientRect(), base = { left: r.left - cur, right: r.right - cur, top: r.top, bottom: r.bottom };
-    let dx = 0; for (const id of ['world', 'locate']) { const c = document.getElementById(id); if (!c || c.offsetParent === null) continue; const q = c.getBoundingClientRect();
-      if (base.bottom > q.top - 8 && base.top < q.bottom + 8 && base.right > q.left - 8) dx = Math.min(dx, q.left - 8 - base.right); }
-    dx = Math.max(dx, 8 - base.left);
-    if (dx !== cur) mk.setOffset([dx, -58]);
-    p.style.setProperty('--ax', (-dx) + 'px'); }
+  function clear() { sidestep(mk, mk.getElement().querySelector('.wo-p'), -58); }
   draw();
   return { mk, draw, tick() { const c = mk.getElement().querySelector('[data-clk]'); if (!c) return; const L = o.target(); if ((L < 0) !== c.classList.contains('over')) return draw();
     c.textContent = L < 0 ? '+' + mmss(-L) : mmss(L); c.classList.toggle('low', L >= 0 && L < 10 * 6e4); } };
 }
+function sidestep(mk, p, oy) { if (!p || !p.isConnected) return; const cur = mk.getOffset().x; p.style.removeProperty('--ax');
+  const r = p.getBoundingClientRect(), L = r.left - cur, Rt = r.right - cur; let dx = 0;
+  for (const id of ['world', 'locate']) { const c = document.getElementById(id); if (!c || c.offsetParent === null) continue; const q = c.getBoundingClientRect();
+    if (r.bottom > q.top - 8 && r.top < q.bottom + 8 && Rt > q.left - 8) dx = Math.min(dx, q.left - 8 - Rt); }
+  dx = Math.max(dx, 8 - L); if (dx !== cur) mk.setOffset([dx, oy]); p.style.setProperty('--ax', (-dx) + 'px'); }
 function haptic() { buzz(12); try { const t = document.createElement('input'); t.type = 'checkbox'; t.setAttribute('switch', ''); t.style.cssText = 'position:fixed;opacity:0;pointer-events:none'; document.body.appendChild(t); const l = document.createElement('label'); l.appendChild(t); document.body.appendChild(l); l.click(); l.remove(); } catch { } }   // iOS 18 Safari gives a light tap for switch toggles; vibrate() elsewhere
 let woP = null;
 function woPanel(fly) {
