@@ -297,3 +297,5 @@ html[data-theme=light] #select .play{color:#fff}
 #card .btn.plus{color:#10130a}
 .wo-ic{color:#10130a}
 .pw.gym .pin span{color:#10130a;filter:none}.wo-r.on .wo-b{color:#10130a}
+#card .s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#card .pl{display:flex;align-items:center;gap:5px;margin-top:3px;font-weight:700;font-size:14px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#card .pl svg{width:14px;height:14px;flex:none;color:var(--c)}

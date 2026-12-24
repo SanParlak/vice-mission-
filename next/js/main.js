@@ -127,12 +127,12 @@ function drawPins() {
     const tm = m.win && !m.win.always && !m.win.span ? (new Date() < m.win.go ? pinTime(m) : 'LIVE') : '';
     const e = el('div', 'pw' + (i === sel && !focus ? ' main sel' : i === 0 ? ' main' : '') + (tm === 'LIVE' ? ' live' : '') + (m.state === 'up' ? ' up' : '') + (m.kind === 'gym' ? ' gym' : ''), '<div class="pin"><span>' + icon(m.ic) + '</span></div>' + (tm ? '<em>' + tm + '</em>' : ''));
     e.style.setProperty('--c', m.c);
-    e.onclick = ev => { ev.stopPropagation(); focus = null; sel = i; S.way = S.way; render(); drawPins(); fly(m); };
+    e.onclick = ev => { ev.stopPropagation(); if (woMk && m.kind !== 'gym') woClose(); focus = null; sel = i; S.way = S.way; render(); drawPins(); fly(m); };
     pinMk.push(new maplibregl.Marker({ element: e, anchor: 'bottom' }).setLngLat([m.x, m.y]).addTo(map));
   });
   setTarget((list[sel] || {}).did ?? null);
   drawMinis();
-  if (S.live && S.live.d === day() && S.gym && S.prog && !woMk) woPanel(false);   // a workout in progress survives reloads
+  if (S.live && S.live.d === day() && S.gym && S.prog && !woMk && atGym()) woPanel(false);   // a workout in progress comes back when you're at your gym
 }
 function drawMinis() {
   miniMk.forEach(m => m.remove()); miniMk = [];
@@ -181,9 +181,10 @@ function render() {
     : '<button class="btn go nav" data-a="dir" aria-label="Directions">' + icon('car') + '</button>');
   c.style.setProperty('--c', m.c);
   const badge = m.state === 'up' ? 'Upcoming' : m.role === 'side' ? 'Side mission' : 'Main mission';
-  const sub = m.kind === 'gym' ? (S.gym ? S.gym.n : '') : m.state === 'up' ? (tl || '') : live ? 'Live now' : (tl || '');
+  const when = m.state === 'up' ? (tl || '') : live ? 'Live now' : (tl || '');
+  const sub = m.kind === 'gym' ? '' : when, place = m.kind === 'gym' ? (S.gym ? S.gym.n : '') : (m.p || '').split(',')[0];   // always say where you're going
   c.innerHTML = '<div class="row2"><div class="txt"><div class="role ' + (m.state === 'up' ? 'up' : m.role || 'main') + '">' + icon(m.ic, 'ki') + badge + ' · ' + esc(m.k.split(' · ')[0]) + '</div>' +
-    '<div class="t">' + esc(m.t) + '</div><div class="s">' + (live && m.kind !== 'gym' ? '<i class="dot"></i>' : '') + howFar(d) + (sub ? ' · ' + esc(sub) : '') + '</div></div>' + go + '</div>' +
+    '<div class="t">' + esc(m.t) + '</div>' + (place ? '<div class="pl">' + icon('pin') + esc(place) + '</div>' : '') + '<div class="s">' + (live && m.kind !== 'gym' ? '<i class="dot"></i>' : '') + howFar(d) + (sub ? ' · ' + esc(sub) : '') + '</div></div>' + go + '</div>' +
     '<div class="more">' + (m.h && m.kind !== 'gym' ? '<div class="w"><b>' + esc(m.h) + '</b></div>' : '') + '<div class="w">' + esc(m.w || '') + '</div>' +
     (m.chk ? '<div class="chk">' + icon('clock') + esc(m.chk) + '</div>' : '') +
     '<div class="meta"><span>' + icon('pin') + esc(m.p) + ' · ' + fmtKm(d) + '</span>' + (m.src ? '<a href="' + esc(m.src) + '" target="_blank" rel="noopener">' + icon('check') + (m.ver ? 'Verified ' + new Date(m.ver + 'T12:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' · ' : '') + esc(m.srcn || 'Source') + ' ↗</a>' : '') + '</div>' +
@@ -392,7 +393,7 @@ function woPanel(fly) {
     away: () => !atGym(),
     onToggle: () => { save(); if (D.ex.every(x => log.ok[x.n])) setTimeout(pass, 650); }, onCollapse: open => { log.open = open; save(); } });
   woMk = woP.mk; document.body.classList.add('working');
-  clearInterval(clockT); clockT = setInterval(() => { if (!S.live) return clearInterval(clockT); if (atGym()) { S.live.inSec = (S.live.inSec || 0) + 1; if (S.live.inSec % 15 === 0) save(); } woP && woP.tick(); }, 1000);
+  clearInterval(clockT); clockT = setInterval(() => { if (!S.live) return clearInterval(clockT); woP && woP.tick(); }, 1000);
   if (fly) map.easeTo({ center: [S.gym.x, S.gym.y], zoom: 16.4, pitch: 58, padding: { top: Math.round(innerHeight * 0.64), bottom: 20 }, duration: 1200 });
 }
 // Directions. On iPhone/iPad, hand off with the maps:// scheme: the app stays put underneath.
@@ -407,6 +408,8 @@ let glLost = false;
 addEventListener('pageshow', e => { if (e.persisted && glLost) location.reload(); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && (glLost || (map && !map.getCanvas().isConnected))) location.reload(); });
 function watchGl() { const c = map && map.getCanvas(); if (!c) return; c.addEventListener('webglcontextlost', () => { glLost = true; }); c.addEventListener('webglcontextrestored', () => { glLost = false; map.triggerRepaint(); }); }
+// Time at your gym counts every second a workout is in progress, panel open or not.
+setInterval(() => { if (!S.live || !S.gym || S.live.d !== day()) return; if (atGym()) { S.live.inSec = (S.live.inSec || 0) + 1; if (S.live.inSec % 15 === 0) save(); if (!woMk && !focus && map) woPanel(false); } }, 1000);
 function woClose() { quietUntil = Date.now() + 900; if (woMk) { woMk.remove(); woMk = null; } woP = null; document.body.classList.remove('working'); map.easeTo({ padding: { top: 0, bottom: 0 }, duration: 600 }); }
 function missionPassed(t, sub, col, head = 'MISSION PASSED') {
   const u = $('#passed'); u.style.setProperty('--c', col); u.innerHTML = '<div><b>' + head + '</b><i></i><span>' + esc(t) + '</span><em>' + esc(sub) + '</em></div>';
