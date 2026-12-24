@@ -192,3 +192,35 @@ html[data-theme=light] .cc input,html[data-theme=light] #sheet .q,html[data-them
 html[data-theme=light] #sheet .chkrow{border-color:#00000012}html[data-theme=light] #sheet .chkrow .box{border-color:#00000033}
 html[data-theme=light] #sheet p{color:var(--mu)}
 #sheet .ex.chkrow{background:none;border-radius:0;margin:0;box-shadow:none}
+/* floating workout HUD, pinned above the gym on the map */
+body.working #card{display:none}
+.wo{z-index:4}
+.wo-p{width:min(74vw,280px);background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:4px 4px 14px 14px;padding:12px 14px 12px;box-shadow:0 14px 40px #0005;color:var(--tx);position:relative}
+.wo-p:after{content:'';position:absolute;left:50%;bottom:-9px;width:16px;height:16px;transform:translateX(-50%) rotate(45deg);background:inherit;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.wo-h{display:flex;align-items:center;gap:9px}
+.wo-ic{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;background:var(--c);color:#fff;flex:none}.wo-ic svg{width:18px;height:18px}
+.wo-h b{font:900 17px/1.1 -apple-system,"SF Pro Display",sans-serif;text-transform:uppercase;letter-spacing:.02em;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wo-t{font:800 17px/1 ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}.wo-t.low{color:var(--c)}.wo-t.over{color:var(--mu)}
+.wo-x{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--tx);font:700 18px/1 inherit;display:grid;place-items:center;flex:none}
+.wo-g{display:flex;justify-content:space-between;font:900 11px/1 inherit;letter-spacing:.16em;color:var(--mu);margin:11px 0 6px}.wo-g span:last-child{color:var(--tx)}
+.wo-bar{height:5px;border-radius:3px;background:#8881;overflow:hidden}.wo-bar i{display:block;height:100%;background:var(--c);transition:width .35s}
+.wo-l{margin-top:6px;max-height:min(30vh,250px);overflow:auto;overscroll-behavior:contain}
+.wo-r{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:none;border:0;padding:7px 0;color:inherit;font:inherit;border-bottom:1px solid var(--line)}.wo-r:last-child{border-bottom:0}
+.wo-b{width:22px;height:22px;border-radius:6px;border:2px solid #8887;display:grid;place-items:center;flex:none;transition:background .15s}.wo-b svg{width:14px;height:14px}
+.wo-r.on .wo-b{background:var(--c);border-color:transparent;color:#fff}
+.wo-r b{display:block;font-size:14px;font-weight:700}.wo-r small{display:block;font-size:12px;color:var(--mu);margin-top:1px}
+.wo-r.on b{text-decoration:line-through;opacity:.5}.wo-r.on small{opacity:.5}
+.wo-f{font-size:11px;color:var(--mu);margin-top:8px;text-align:center}
+.wo-p.min{width:min(74vw,280px)}
+/* MISSION PASSED */
+#passed{position:fixed;inset:0;z-index:40;display:grid;place-items:center;pointer-events:none;background:radial-gradient(ellipse at center,#0009,#0000 70%)}
+#passed div{text-align:center;color:#fff}
+#passed b{display:block;font:900 clamp(40px,12vw,64px)/1 -apple-system,"SF Pro Display",sans-serif;letter-spacing:.02em;color:var(--c);text-shadow:0 3px 0 #000,0 0 30px #0008;transform:scale(1.6);opacity:0}
+#passed i{display:block;height:3px;width:0;margin:12px auto;background:var(--c);box-shadow:0 0 12px var(--c)}
+#passed span{display:block;font:800 20px/1.2 inherit;text-transform:uppercase;letter-spacing:.06em;opacity:0;text-shadow:0 2px 6px #000}
+#passed em{display:block;font-style:normal;font-weight:700;font-size:14px;margin-top:6px;opacity:0;text-shadow:0 2px 6px #000}
+#passed.go b{animation:mpIn .55s cubic-bezier(.2,1.4,.4,1) forwards,mpOut .5s ease-in 3.1s forwards}
+#passed.go i{animation:mpBar .5s .35s ease-out forwards,mpOut .5s ease-in 3.1s forwards}
+#passed.go span,#passed.go em{animation:mpFade .4s .6s forwards,mpOut .5s ease-in 3.1s forwards}
+@keyframes mpIn{to{transform:scale(1);opacity:1}}@keyframes mpBar{to{width:min(70vw,320px)}}@keyframes mpFade{to{opacity:1}}@keyframes mpOut{to{opacity:0}}
+html[data-theme=light] .when{color:#3a3f4d}html[data-theme=light] .when.live{color:var(--c)}

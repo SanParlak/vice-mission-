@@ -129,6 +129,7 @@ function drawPins() {
   });
   setTarget((list[sel] || {}).did ?? null);
   drawMinis();
+  if (S.live && S.live.d === day() && S.gym && S.prog && !woMk) woPanel(false);   // a workout in progress survives reloads
 }
 function drawMinis() {
   miniMk.forEach(m => m.remove()); miniMk = [];
@@ -163,8 +164,7 @@ function render() {
   if (!m) { c.style.setProperty('--c', '#9aa0ae'); c.innerHTML = '<div class="k">' + icon('spark', 'ki') + 'Nothing for ' + esc((campaignOf(S) || { n: 'you' }).n) + ' yet</div><div class="t">No filler. Your next mission lands here.</div><div class="h">Only real, timed things for your campaign within a ' + (RANGES.find(r => r[0] === (S.range || 35)) || [0, '30 min'])[1] + ' drive show up. Widen your range or switch campaign in your profile.</div>'; return; }
   const d = km(me, m), g = m.kind === 'gym' && S.checkin && S.checkin.d === day();
   const tl = timing(m), live = tl && tl.startsWith('Live');
-  const failed = m.kind === 'gym' && S.fail && S.fail[day()];
-  const go = failed ? '<button class="btn" disabled>Mission failed · took too long</button>' : g ? '<button class="btn go" data-a="log">' + (S.prog ? (clockLeft() < CLOCK * 6e4 - 3e4 ? 'Workout · ' + mmss(clockLeft()) + ' left' : 'Start workout · 60:00') : 'Set up your workout') + '</button>'
+  const go = g ? '<button class="btn go" data-a="log">' + (S.prog ? (S.live && S.live.d === day() ? 'Back to workout' : 'Start workout') : 'Set up your workout') + '</button>'
     : S.way === m.id ? '<button class="btn go" data-a="dir">Directions ↗</button>' : '<button class="btn go" data-a="way">Set waypoint</button>';
   c.style.setProperty('--c', m.c);
   const badge = m.state === 'up' ? 'Upcoming' : m.role === 'side' ? 'Side mission' : 'Main mission';
@@ -308,27 +308,44 @@ function programSheet(after) {
 const CLOCK = 60;   // minutes from walking in to finishing
 const clockLeft = () => S.checkin ? S.checkin.at + CLOCK * 6e4 - Date.now() : CLOCK * 6e4;
 const mmss = ms => { const t = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
-let clockT;
+let clockT, woMk = null;
+// The workout lives on the map: a floating objective panel pinned above your gym, like an in-world mission HUD.
 function workoutSheet() {
   const D = today(); if (!D) return programSheet(() => workoutSheet());
-  if (S.fail && S.fail[day()]) return toast('Mission failed today. Back tomorrow.');
-  const log = S.live && S.live.d === day() ? S.live : (S.live = { d: day(), n: D.n, ok: {} });
-  log.ok = log.ok || {};
+  if (!S.live || S.live.d !== day()) S.live = { d: day(), n: D.n, ok: {} };
+  S.live.ok = S.live.ok || {}; S.live.open = true; save(); closeSheet();
+  woPanel(true);
+}
+function woPanel(fly) {
+  const D = today(), log = S.live; if (!D || !log || !S.gym) return;
+  const cp = campaignOf(S), col = cp ? cp.c : '#ff3b47';
   const n = () => D.ex.filter(x => log.ok[x.n]).length;
-  const row = (x, i) => { const L = last(x.n);
-    return '<button class="ex chkrow' + (log.ok[x.n] ? ' on' : '') + '" data-a="x" data-i="' + i + '"><span class="box">' + (log.ok[x.n] ? icon('check') : '') + '</span><span><b>' + esc(x.n) + '</b><small>' + x.s + ' × ' + esc(x.r) + (L && !x.t && L[0] && L[0].w ? ' · last ' + L[0].w + ' lb' : '') + '</small></span></button>'; };
-  const draw = () => { sheet('<div class="clock" id="clk">' + mmss(clockLeft()) + '</div><h2>' + esc(D.n) + '</h2><p>' + esc(S.gym ? S.gym.n : '') + ' · finish everything before the clock hits zero</p>' + D.ex.map(row).join('') +
-      '<p class="note">' + n() + ' of ' + D.ex.length + ' done</p>',
-    (a, b) => { if (a !== 'x') return; const x = D.ex[+b.dataset.i]; log.ok[x.n] = !log.ok[x.n]; save(); buzz(10);
-      if (n() === D.ex.length) return pass(); keep(); }); };
-  const pass = () => { clearInterval(clockT); const sets = {}; D.ex.forEach(x => sets[x.n] = Array.from({ length: x.s }, () => ({ r: x.r })));
-    const used = CLOCK * 6e4 - clockLeft();
-    S.logs.push({ at: Date.now(), day: D.n, sets, gym: S.gym && S.gym.n, min: Math.round(used / 6e4) }); S.prog.next = (S.prog.next || 0) + 1; S.done['gym:' + day()] = Date.now(); S.live = null; save(); closeSheet();
-    toast('Mission passed · ' + mmss(clockLeft()) + ' to spare'); lastIds = ''; tick(); };
-  const keep = () => { const sc = $('#sheet').scrollTop; draw(); $('#sheet').scrollTop = sc; };
+  if (!woMk) { const e = el('div', 'wo'); woMk = new maplibregl.Marker({ element: e, anchor: 'bottom', offset: [0, -58] }).setLngLat([S.gym.x, S.gym.y]).addTo(map);
+    e.addEventListener('click', ev => { ev.stopPropagation(); const b = ev.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
+      if (a === 'tog') { log.open = !log.open; save(); draw(); }
+      else if (a === 'x') { const x = D.ex[+b.dataset.i]; log.ok[x.n] = !log.ok[x.n]; save(); buzz(10); draw(); if (n() === D.ex.length) setTimeout(pass, 450); } });
+    ['touchstart', 'pointerdown', 'wheel', 'dblclick'].forEach(t => e.addEventListener(t, ev => ev.stopPropagation(), { passive: true })); }
+  document.body.classList.add('working');
+  const draw = () => { const e = woMk.getElement(), L = clockLeft(), over = L < 0;
+    e.style.setProperty('--c', col);
+    e.innerHTML = '<div class="wo-p' + (log.open ? '' : ' min') + '"><div class="wo-h"><span class="wo-ic">' + icon(cp ? cp.ic : 'gym') + '</span><b>' + esc(D.n) + '</b>' +
+      '<span class="wo-t' + (over ? ' over' : L < 10 * 6e4 ? ' low' : '') + '" id="clk">' + (over ? '+' + mmss(-L) : mmss(L)) + '</span><button class="wo-x" data-a="tog" aria-label="' + (log.open ? 'Collapse' : 'Expand') + '">' + (log.open ? '–' : '+') + '</button></div>' +
+      '<div class="wo-g"><span>OBJECTIVES</span><span>' + n() + '/' + D.ex.length + '</span></div><div class="wo-bar"><i style="width:' + Math.round(n() / D.ex.length * 100) + '%"></i></div>' +
+      (log.open ? '<div class="wo-l">' + D.ex.map((x, i) => '<button class="wo-r' + (log.ok[x.n] ? ' on' : '') + '" data-a="x" data-i="' + i + '"><span class="wo-b">' + (log.ok[x.n] ? icon('check') : '') + '</span><span><b>' + esc(x.n) + '</b><small>' + x.s + ' sets × ' + esc(x.r) + '</small></span></button>').join('') + '</div>' +
+        '<div class="wo-f">' + (over ? 'Past your target. Keep going, finish strong.' : 'Target: done in ' + CLOCK + ' min') + '</div>' : '') + '</div>'; };
+  const pass = () => { if (!S.live) return; clearInterval(clockT); const L = clockLeft(), sets = {}; D.ex.forEach(x => sets[x.n] = Array.from({ length: x.s }, () => ({ r: x.r })));
+    S.logs.push({ at: Date.now(), day: D.n, sets, gym: S.gym && S.gym.n, min: Math.round((CLOCK * 6e4 - L) / 6e4) }); S.prog.next = (S.prog.next || 0) + 1; S.done['gym:' + day()] = Date.now(); S.live = null; save();
+    woClose(); sel = 0; missionPassed(D.n, L >= 0 ? mmss(L) + ' under target' : mmss(-L) + ' over target', col); lastIds = ''; tick(); };
   draw();
-  clearInterval(clockT); clockT = setInterval(() => { const e = $('#clk'); if (!e) return clearInterval(clockT); const l = clockLeft(); e.textContent = mmss(l); e.classList.toggle('low', l < 10 * 6e4);
-    if (l <= 0) { clearInterval(clockT); S.fail = S.fail || {}; S.fail[day()] = 1; S.live = null; save(); closeSheet(); toast('Mission failed · You took too long'); lastIds = ''; tick(); } }, 1000);
+  clearInterval(clockT); clockT = setInterval(() => { const c = document.getElementById('clk'); if (!c || !S.live) return clearInterval(clockT); const L = clockLeft();
+    if ((L < 0) !== c.classList.contains('over')) return draw(); c.textContent = L < 0 ? '+' + mmss(-L) : mmss(L); c.classList.toggle('low', L >= 0 && L < 10 * 6e4); }, 1000);
+  if (fly) map.easeTo({ center: [S.gym.x, S.gym.y], zoom: 16.4, pitch: 58, padding: { top: Math.round(innerHeight * 0.64), bottom: 20 }, duration: 1200 });
+}
+function woClose() { if (woMk) { woMk.remove(); woMk = null; } document.body.classList.remove('working'); map.easeTo({ padding: { top: 0, bottom: 0 }, duration: 600 }); }
+function missionPassed(t, sub, col) {
+  const u = $('#passed'); u.style.setProperty('--c', col); u.innerHTML = '<div><b>MISSION PASSED</b><i></i><span>' + esc(t) + '</span><em>' + esc(sub) + '</em></div>';
+  u.hidden = false; u.classList.remove('go'); void u.offsetWidth; u.classList.add('go'); buzz([40, 80, 40, 80, 120]);
+  setTimeout(() => { u.hidden = true; }, 3600);
 }
 function profile() {
   const CS = campaignsOf(S), pc = passed(S), open = slotsOpen(S);
