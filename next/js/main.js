@@ -16,7 +16,7 @@ if (qs.get('sim')) { const [x, y] = qs.get('sim').split(',').map(Number); me = {
 function startGps() {
   if (!navigator.geolocation || qs.get('sim')) return;
   navigator.geolocation.watchPosition(p => {
-    me = { x: p.coords.longitude, y: p.coords.latitude, acc: p.coords.accuracy || 50, sim: false };
+    me = { x: p.coords.longitude, y: p.coords.latitude, acc: p.coords.accuracy || 50, spd: p.coords.speed, sim: false };
     if (!gotGps) { gotGps = true; map && map.jumpTo({ center: [me.x, me.y] }); }
     tick();
   }, () => tick(), { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
@@ -59,7 +59,7 @@ async function boot() {
   startGps();
   setInterval(tick, 30000);
   // coming back from Apple Maps: get a fresh fix right away so arrival is checked the moment you open the app
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && navigator.geolocation && !qs.get('sim')) navigator.geolocation.getCurrentPosition(p => { me = { x: p.coords.longitude, y: p.coords.latitude, acc: p.coords.accuracy || 50, sim: false }; tick(); }, () => tick(), { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && navigator.geolocation && !qs.get('sim')) navigator.geolocation.getCurrentPosition(p => { me = { x: p.coords.longitude, y: p.coords.latitude, acc: p.coords.accuracy || 50, spd: p.coords.speed, sim: false }; tick(); }, () => tick(), { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }); });
 }
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
 
@@ -82,17 +82,30 @@ const cur = () => focus && focus.kind === 'mini' ? focus : list[sel];
 
 // GPS arrival: being there is the only way to complete something.
 function near(m) { const r = (m.r || 0.09) + Math.min(me.acc || 0, 120) / 2000; return !me.sim || TEST || qs.get('sim') ? km(me, m) <= r : false; }
+// Being there means staying there: driving past doesn't count. You have to be within range, not moving at
+// driving speed, for a few minutes (missions 5 min, spots 3 min). Step away and the clock starts over.
+const DWELL = { mission: 5 * 6e4, spot: 3 * 6e4 }, here = {}, need_ = {};
+const moving = () => me.spd != null && me.spd > 4;   // over ~14 km/h: in a car, not on foot
+function stayed(id, need) {
+  if (moving()) { delete here[id]; return false; }
+  if (!here[id]) { here[id] = Date.now(); need_[id] = need; toast('You’re here. Stay ' + Math.round(need / 6e4) + ' min to count it.'); }
+  return Date.now() - here[id] >= need;
+}
+const stayLeft = m => here[m.id] && near(m) ? Math.max(0, here[m.id] + need_[m.id] - Date.now()) : null;
 function arrival() {
   for (const m of list) {
-    if (!near(m) || S.done[m.id]) continue;
+    if (!near(m)) { delete here[m.id]; continue; }
+    if (S.done[m.id]) continue;
     if (m.kind === 'gym') { if (!S.checkin || S.checkin.d !== day()) { S.checkin = { d: day(), at: Date.now() }; save(); toast('Checked in at ' + S.gym.n); } continue; }
-    if (m.soon) continue;
-    complete(m); return;
+    if (m.soon || m.state === 'up') continue;
+    if (!stayed(m.id, DWELL.mission)) continue;
+    delete here[m.id]; complete(m); return;
   }
   const f = districtAt(me.x, me.y);
   if (f && isUnlocked(f)) for (const s of S.minis[f.id] || []) {
     const id = 'mini:' + f.id + ':' + s.n;
-    if (!S.done[id] && near(s)) { S.done[id] = Date.now(); S.visits.push({ id, n: s.n, x: s.x, y: s.y, d: f.id, at: Date.now() }); save();
+    if (!near(s)) { delete here[id]; continue; }
+    if (!S.done[id] && stayed(id, DWELL.spot)) { delete here[id]; S.done[id] = Date.now(); S.visits.push({ id, n: s.n, x: s.x, y: s.y, d: f.id, at: Date.now() }); save();
       const L = S.minis[f.id], n = L.filter(z => S.done['mini:' + f.id + ':' + z.n]).length;
       toast('Found ' + s.n + ' · ' + n + '/' + L.length + ' in ' + dname(f)); drawPins(); }
   }
@@ -181,7 +194,7 @@ function render() {
     : '<button class="btn go nav" data-a="dir" aria-label="Directions">' + icon('car') + '</button>');
   c.style.setProperty('--c', m.c);
   const badge = m.state === 'up' ? 'Upcoming' : m.role === 'side' ? 'Side mission' : 'Main mission';
-  const when = m.state === 'up' ? (tl || '') : live ? 'Live now' : (tl || '');
+  const sl = m.kind !== 'gym' && !S.done[m.id] ? stayLeft(m) : null, when = sl != null ? 'You’re here · ' + mmss(sl) + ' to go' : m.state === 'up' ? (tl || '') : live ? 'Live now' : (tl || '');
   const sub = m.kind === 'gym' ? '' : when, place = m.kind === 'gym' ? (S.gym ? S.gym.n : '') : (m.p || '').split(',')[0];   // always say where you're going
   c.innerHTML = '<div class="row2"><div class="txt"><div class="role ' + (m.state === 'up' ? 'up' : m.role || 'main') + '">' + icon(m.ic, 'ki') + badge + ' · ' + esc(m.k.split(' · ')[0]) + '</div>' +
     '<div class="t">' + esc(m.t) + '</div>' + (place ? '<div class="pl">' + icon('pin') + esc(place) + '</div>' : '') + '<div class="s">' + (live && m.kind !== 'gym' ? '<i class="dot"></i>' : '') + howFar(d) + (sub ? ' · ' + esc(sub) : '') + '</div></div>' + go + '</div>' +
@@ -458,6 +471,7 @@ $('#locate').onclick = () => map && map.flyTo({ center: [me.x, me.y], zoom: 15, 
 setInterval(() => { const n = unlockedCount(); $('#dist-n').textContent = n; $('#dist-pill small').textContent = n === 1 ? ' district' : ' districts'; }, 1000);
 
 setInterval(() => { if (map && document.visibilityState === 'visible' && !focus) render(); }, 15000);
+setInterval(() => { if (map && S.onboarded && Object.keys(here).length) { arrival(); if (!focus) render(); } }, 5000);   // dwell clocks tick even when GPS is quiet
 let tt;
 function toast(t) { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(tt); tt = setTimeout(() => e.hidden = true, 2600); }
 function buzz(p) { try { navigator.vibrate && navigator.vibrate(p); } catch { } }
