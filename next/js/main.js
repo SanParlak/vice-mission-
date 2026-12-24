@@ -376,7 +376,12 @@ function sidestep(mk, p, oy) { if (!p || !p.isConnected) return; const cur = mk.
   const r = p.getBoundingClientRect(), L = r.left - cur, Rt = r.right - cur; let dx = 0;
   for (const id of ['world', 'locate']) { const c = document.getElementById(id); if (!c || c.offsetParent === null) continue; const q = c.getBoundingClientRect();
     if (r.bottom > q.top - 8 && r.top < q.bottom + 8 && Rt > q.left - 8) dx = Math.min(dx, q.left - 8 - Rt); }
-  dx = Math.max(dx, 8 - L); if (dx !== cur) mk.setOffset([dx, oy]); p.style.setProperty('--ax', (-dx) + 'px'); }
+  dx = Math.max(dx, 8 - L);
+  // Nudge only to keep the panel readable while its pin is on screen. It never follows the camera:
+  // the shift is capped so the arrow still points at the pin, and a pin off screen takes its panel with it.
+  const ax = (L + Rt) / 2, lim = (Rt - L) / 2 - 26;
+  if (ax < 0 || ax > innerWidth) dx = 0; else dx = Math.max(-lim, Math.min(lim, dx));
+  if (dx !== cur) mk.setOffset([dx, oy]); p.style.setProperty('--ax', (-dx) + 'px'); }
 function haptic() { buzz(12); try { const t = document.createElement('input'); t.type = 'checkbox'; t.setAttribute('switch', ''); t.style.cssText = 'position:fixed;opacity:0;pointer-events:none'; document.body.appendChild(t); const l = document.createElement('label'); l.appendChild(t); document.body.appendChild(l); l.click(); l.remove(); } catch { } }   // iOS 18 Safari gives a light tap for switch toggles; vibrate() elsewhere
 let woP = null;
 function woPanel(fly) {
