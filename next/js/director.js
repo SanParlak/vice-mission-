@@ -121,7 +121,7 @@ export function worldEvents(me, now = new Date()) {
     const w = windows(it, now, 60).find(w => !S.done['world:' + it.id + ':' + w.key]); if (!w) continue;   // over = gone
     const live = now >= w.s && now <= w.e, [ic, k] = WCAT[it.cat] || ['star', 'Event'], f = districtAt(it.x, it.y);
     out.push({ id: 'world:' + it.id + ':' + w.key, sid: it.id, kind: 'world', role: 'world', c: WORLD_C, ic, k: 'World Event · ' + k,
-      state: live ? 'live' : (w.go - now) / 36e5 < 3 ? 'soon' : 'up', soon: !live, t: it.t, h: it.h, w: it.w, p: it.p, x: it.x, y: it.y, r: it.r,
+      state: live ? 'live' : (w.go - now) / 36e5 < 3 ? 'soon' : 'up', soon: !live, t: it.hook || it.t, h: '', w: '', p: it.addr || it.p, x: it.x, y: it.y, r: it.r,
       cost: it.cost, src: it.link, srcn: it.linkn, ver: it.ver, chk: it.chk, win: w, ev: it, did: f && f.id });
   }
   return out.sort((a, b) => a.win.go - b.win.go);

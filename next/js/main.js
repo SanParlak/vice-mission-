@@ -124,7 +124,7 @@ function slotCheck() {
 function complete(m) {
   S.done[m.id] = Date.now(); S.visits.push({ id: m.id, n: m.p, x: m.x, y: m.y, at: Date.now() });
   if (S.way === m.id) S.way = null;
-  if (m.kind === 'world') { S.xp = (S.xp || 0) + WORLD_XP; save(); missionPassed(m.t, '+' + WORLD_XP + ' XP · you were there', m.c, 'WORLD EVENT'); focus = null; sel = 0; lastIds = ''; tick(); return; }
+  if (m.kind === 'world') { S.xp = (S.xp || 0) + WORLD_XP; save(); missionPassed(m.ev.short || m.t, '+' + WORLD_XP + ' XP · you were there', m.c, 'WORLD EVENT'); focus = null; sel = 0; lastIds = ''; tick(); return; }
   save();
   const f = districtAt(m.x, m.y);
   if (f && unlock(f)) cinematic(f); else toast('Mission complete · ' + m.t);
@@ -211,6 +211,14 @@ function render() {
   const badge = m.kind === 'world' ? 'World Event' : m.kind === 'mini' ? 'Spot' : m.state === 'up' ? 'Upcoming' : m.role === 'side' ? 'Side mission' : 'Main mission';
   const sl = m.kind !== 'gym' && !S.done[m.id] ? stayLeft(m) : null, when = sl != null ? 'You’re here · ' + mmss(sl) + ' left' : m.state === 'up' ? (tl || '') : live ? 'Live now' : (tl || '');
   const sub = m.kind === 'gym' ? '' : when, place = m.kind === 'gym' ? (S.gym ? S.gym.n : '') : m.t.includes((m.p || '').split(',')[0]) ? '' : (m.p || '').split(',')[0];   // always say where you're going
+  if (m.kind === 'world') { const e = m.ev;
+    c.innerHTML = '<div class="row2"><div class="txt"><div class="role world">' + icon(m.ic, 'ki') + 'World Event</div><div class="t">' + esc(m.t) + '</div>' +
+      '<div class="pl">' + icon('pin') + esc(m.p) + '</div><div class="s">' + (live ? '<i class="dot"></i>' : '') + esc(evWhen(m)) + ' · ' + howFar(d) + '</div></div>' + go + '</div>' +
+      '<div class="more"><div class="evl"><span>Entry</span>' + esc(e.cost || 'TBA') + '</div>' + (m.chk ? '<div class="chk">' + icon('clock') + esc(m.chk) + '</div>' : '') +
+      (e.link ? '<a class="btn ev-go" href="' + esc(e.link) + '" target="_blank" rel="noopener">' + (/rsvp/i.test(e.cost || '') ? 'RSVP' : 'Tickets & info') + ' · ' + esc(e.short || e.t) + ' ↗</a>' : '') +
+      (sel ? '<button class="nh" data-a="career">Back to ' + esc(list[0].t) + '</button>' : '') + '</div>' +
+      (list.length > 1 ? '<div class="dots">' + list.map((_, i) => '<b data-a="dot" data-i="' + i + '" class="' + (i === sel ? 'on' : '') + '"></b>').join('') + '</div>' : '');
+    return; }
   c.innerHTML = '<div class="row2"><div class="txt"><div class="role ' + (m.kind === 'world' ? 'world' : m.state === 'up' ? 'up' : m.role || 'main') + '">' + icon(m.ic, 'ki') + badge + ' · ' + esc(m.kind === 'world' ? m.k.split(' · ')[1] : m.k.split(' · ')[0]) + '</div>' +
     '<div class="t">' + esc(m.t) + '</div>' + (place ? '<div class="pl">' + icon('pin') + esc(place) + '</div>' : '') + '<div class="s">' + (live && m.kind !== 'gym' ? '<i class="dot"></i>' : '') + (sl != null ? '' : howFar(d)) + (sub ? (sl != null ? '' : ' · ') + esc(sub) : '') + '</div></div>' + go + '</div>' +
     '<div class="more">' + (m.h && m.kind !== 'gym' ? '<div class="w"><b>' + esc(m.h) + '</b></div>' : '') + '<div class="w">' + esc(m.w || '') + '</div>' +
@@ -447,6 +455,14 @@ function watchGl() { const c = map && map.getCanvas(); if (!c) return; c.addEven
 // Time at your gym counts every second a workout is in progress, panel open or not.
 setInterval(() => { if (!S.live || !S.gym || S.live.d !== day()) return; if (atGym()) { S.live.inSec = (S.live.inSec || 0) + 1; if (S.live.inSec % 15 === 0) save(); if (!woMk && !focus && map) woPanel(false); } }, 1000);
 function woClose() { quietUntil = Date.now() + 900; if (woMk) { woMk.remove(); woMk = null; } woP = null; document.body.classList.remove('working'); map.easeTo({ padding: { top: 0, bottom: 0 }, duration: 600 }); }
+// "Sun, Jan 17 · 11 AM–5 PM" in one glance
+function evWhen(m) {
+  const e = m.ev, now = new Date(), T = d => d.toLocaleTimeString(undefined, { hour: 'numeric', minute: d.getMinutes() ? '2-digit' : undefined }).replace(' ', '\u202f');
+  if (m.state === 'live') return 'Live now · until ' + T(m.win.e);
+  const g = m.win.go, dd = day(g) === day(now) ? 'Today' : g.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+  const span = e.from && e.to && e.from !== e.to ? '–' + new Date(e.to + 'T00:00').toLocaleDateString(undefined, { day: 'numeric' }) : '';
+  return dd + span + (e.at ? ' · ' + T(new Date(e.at)) + '–' + T(new Date(e.end)) : e.hrs ? ' · ' + T(new Date(2000, 0, 1, e.hrs[0])) + '–' + T(new Date(2000, 0, 1, e.hrs[1])) : ' · time TBA');
+}
 // When, where, what it costs, where to get in: every World Event says all four, or says it isn't announced.
 function evInfo(m) {
   const e = m.ev, a = e.at ? new Date(e.at) : new Date(e.from + 'T00:00'), b = e.end ? new Date(e.end) : e.to ? new Date(e.to + 'T00:00') : a;

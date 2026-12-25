@@ -17,7 +17,10 @@
    "cost": "Not announced yet",
    "link": "https://news.dupontregistry.com/blogs/events/elferspot-at-miracle-mile-brings-a-porsche-sunday-to-coral-gables",
    "linkn": "duPont REGISTRY event page",
-   "ver": "2026-12-25"
+   "ver": "2026-12-25",
+   "hook": "A whole street of rare Porsches",
+   "addr": "Ponce de Leon Blvd, Coral Gables",
+   "short": "Elferspot"
   },
   {
    "id": "art-deco-weekend-cars-2027",
@@ -38,7 +41,10 @@
    "cost": "Free with RSVP",
    "link": "https://www.miamiandbeaches.com/event/classic-car-show-art-deco-weekend-2027/44617",
    "linkn": "Miami & the Beaches listing",
-   "ver": "2026-12-25"
+   "ver": "2026-12-25",
+   "hook": "Classic cars take over Ocean Drive",
+   "addr": "Ocean Drive, Miami Beach",
+   "short": "Art Deco Weekend"
   },
   {
    "id": "subtropic-bass-2027-02",
@@ -55,7 +61,10 @@
    "cost": "Not announced yet",
    "link": "https://www.miamiandbeaches.com/event/third-thursdays-subtropic-film-festival/42632",
    "linkn": "Miami & the Beaches listing",
-   "ver": "2026-12-25"
+   "ver": "2026-12-25",
+   "hook": "Miami's newest indie films, one night",
+   "addr": "The Bass, 2100 Collins Ave",
+   "short": "Subtropic Film Festival"
   },
   {
    "id": "miami-concours-2027",
@@ -73,7 +82,10 @@
    "link": "https://www.miamilivingmagazine.com/post/miami-concours-10th-anniversary-miami-design-district-2027",
    "linkn": "Miami Living Magazine",
    "chk": "Only one source confirms the date so far. It's re-checked before the day.",
-   "ver": "2026-12-25"
+   "ver": "2026-12-25",
+   "hook": "Supercars take over the Design District",
+   "addr": "Design District · spot TBA",
+   "short": "Miami Concours"
   }
  ]
 }

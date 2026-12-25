@@ -353,3 +353,7 @@ body.revealing .maplibregl-marker{opacity:0!important;transition:opacity .4s}
 #card dl.ev dd{margin:2px 0 0;font-size:13px;font-weight:600}
 #card .ev-go{display:block;text-align:center;margin:10px 0 2px;background:#FFD166;color:#2a1d00;text-decoration:none;font-weight:800}
 #card.float.open .more{max-height:min(46vh,380px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#card .evl{display:flex;gap:10px;align-items:baseline;font-size:15px;font-weight:700;margin:8px 0 2px}#card .evl span{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mu)}
+#card .ev-go{background:#FFD166!important;color:#2a1d00!important;border:0!important;padding:13px 14px!important;border-radius:14px}
+#card.float .txt .s{white-space:normal}
+#card.float .pl{white-space:normal;overflow:visible}
