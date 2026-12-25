@@ -1,0 +1,79 @@
+{
+ "updated": "2026-12-25",
+ "note": "World Events: real, time-limited, open to every player. Only facts an official or organizer listing states go in; anything not announced says so. Removed automatically once over. Times are local.",
+ "items": [
+  {
+   "id": "elferspot-miracle-mile-2027",
+   "cat": "supercar",
+   "t": "Elferspot at Miracle Mile",
+   "h": "A street of rare Porsches, closed to traffic",
+   "w": "The first Elferspot concours: Ponce de Leon Boulevard closes for a day of collector Porsches. Sunday is the public day.",
+   "p": "Ponce de Leon Blvd at Miracle Mile, Coral Gables",
+   "x": -80.25869,
+   "y": 25.74962,
+   "r": 0.45,
+   "at": "2027-01-17T11:00",
+   "end": "2027-01-17T17:00",
+   "cost": "Not announced yet",
+   "link": "https://news.dupontregistry.com/blogs/events/elferspot-at-miracle-mile-brings-a-porsche-sunday-to-coral-gables",
+   "linkn": "duPont REGISTRY event page",
+   "ver": "2026-12-25"
+  },
+  {
+   "id": "art-deco-weekend-cars-2027",
+   "cat": "culture",
+   "t": "Art Deco Weekend: Classic Car Show",
+   "h": "The 50th Art Deco Weekend on Ocean Drive",
+   "w": "Miami Beach's Art Deco Weekend turns 50 (Jan 15–17 on Ocean Drive and Lummus Park, 5th St to 14th Pl). The classic car show lines Ocean Drive both weekend days.",
+   "p": "Ocean Drive, Miami Beach",
+   "x": -80.13065,
+   "y": 25.78037,
+   "r": 0.8,
+   "from": "2027-01-16",
+   "to": "2027-01-17",
+   "hrs": [
+    10,
+    15
+   ],
+   "cost": "Free with RSVP",
+   "link": "https://www.miamiandbeaches.com/event/classic-car-show-art-deco-weekend-2027/44617",
+   "linkn": "Miami & the Beaches listing",
+   "ver": "2026-12-25"
+  },
+  {
+   "id": "subtropic-bass-2027-02",
+   "cat": "film",
+   "t": "Subtropic Film Festival at The Bass",
+   "h": "New films by South Florida filmmakers",
+   "w": "A Subtropic Film Festival screening of independent films by emerging South Florida filmmakers, part of The Bass museum's Third Thursdays night.",
+   "p": "The Bass, 2100 Collins Ave, Miami Beach",
+   "x": -80.13001,
+   "y": 25.79746,
+   "r": 0.15,
+   "at": "2027-02-18T18:00",
+   "end": "2027-02-18T21:00",
+   "cost": "Not announced yet",
+   "link": "https://www.miamiandbeaches.com/event/third-thursdays-subtropic-film-festival/42632",
+   "linkn": "Miami & the Beaches listing",
+   "ver": "2026-12-25"
+  },
+  {
+   "id": "miami-concours-2027",
+   "cat": "supercar",
+   "t": "Miami Concours · 10th anniversary",
+   "h": "Hypercars on the red carpet in the Design District",
+   "w": "Miami Concours returns to the Miami Design District for its 10th year. Times, exact location and tickets aren't announced yet.",
+   "p": "Miami Design District",
+   "x": -80.1925,
+   "y": 25.8126,
+   "r": 0.5,
+   "from": "2027-02-21",
+   "to": "2027-02-21",
+   "cost": "Not announced yet",
+   "link": "https://www.miamilivingmagazine.com/post/miami-concours-10th-anniversary-miami-design-district-2027",
+   "linkn": "Miami Living Magazine",
+   "chk": "Only one source confirms the date so far. It's re-checked before the day.",
+   "ver": "2026-12-25"
+  }
+ ]
+}

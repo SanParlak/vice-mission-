@@ -5,9 +5,10 @@ import { S, day, km, driveMin } from './store.js';
 import { districtAt, dname, miniSpec } from './world.js';
 import { campaignsOf } from './campaigns.js';
 
-export let SCOUT = [];
+export let SCOUT = [], EVENTS = [];
 export async function loadScout() {
-  try { SCOUT = (await fetch('data/scout.json').then(r => r.json())).items || []; } catch { SCOUT = []; }
+  const get = f => fetch(f).then(r => r.json()).then(j => j.items || []).catch(() => []);
+  [SCOUT, EVENTS] = await Promise.all([get('data/scout.json'), get('data/events.json')]);
 }
 
 // mission types: colour, icon, how it's labelled
@@ -34,8 +35,8 @@ export const fmtLeft = m => m >= 60 ? Math.floor(m / 60) + 'h' + (m % 60 >= 1 ? 
 const at = (d, hm) => { const [h, m] = hm.split(':').map(Number); const x = new Date(d); x.setHours(h, m || 0, 0, 0); return x; };
 const ymd = s => new Date(s + 'T00:00:00');
 // Every upcoming window for an item in the next 14 days: {s,e,go,key} (go = the moment it actually starts)
-function windows(it, now) {
-  const out = [], early = (it.early ?? 20) * 6e4, lim = new Date(now); lim.setDate(lim.getDate() + (it.at ? 45 : 14));   // big one-off events: plan up to 45 days out
+function windows(it, now, days) {
+  const out = [], early = (it.early ?? 20) * 6e4, lim = new Date(now); lim.setDate(lim.getDate() + (days || (it.at ? 45 : 14)));   // big one-off events: plan up to 45 days out
   const push = (go, e, key) => out.push({ s: new Date(go - early), go, e, key });
   if (it.rec) {
     for (let i = -1; i <= 14; i++) { const d = new Date(now); d.setDate(d.getDate() + i);
@@ -104,4 +105,24 @@ export function exploreMove(f, a) {
   const sp = miniSpec(a.c);
   return { id: 'x:' + f.id + ':' + a.n, kind: 'explore', c: '#ffd23f', ic: sp[0], k: 'Unlock ' + dname(f), t: sp[2](a.n), h: sp[3],
     w: 'Get there and ' + dname(f) + ' opens up on your map, with its best spots to find.', x: a.x, y: a.y, p: a.n, did: f.id };
+}
+
+/* ---------- World Events ----------
+   Careers give progression, World Events give discovery. Open to every player whatever their campaign, shown in gold,
+   never the headline, and they never replace your career mission. Only real, listed events; gone once they're over. */
+export const WORLD_C = '#FFD166', WORLD_XP = 250;
+const WCAT = { supercar: ['car', 'Supercar'], launch: ['launch', 'Launch'], popup: ['spark', 'Pop-up'], tech: ['launch', 'Tech'],
+  film: ['film', 'Premiere'], culture: ['iconic', 'Culture'] };
+export function worldEvents(me, now = new Date()) {
+  const out = [];
+  for (const it of EVENTS) {
+    if (S.hidden[it.id]) continue;
+    const d = km(me, it); if (driveMin(d) > 75) continue;           // the whole metro, not just your usual range
+    const w = windows(it, now, 60).find(w => !S.done['world:' + it.id + ':' + w.key]); if (!w) continue;   // over = gone
+    const live = now >= w.s && now <= w.e, [ic, k] = WCAT[it.cat] || ['star', 'Event'], f = districtAt(it.x, it.y);
+    out.push({ id: 'world:' + it.id + ':' + w.key, sid: it.id, kind: 'world', role: 'world', c: WORLD_C, ic, k: 'World Event · ' + k,
+      state: live ? 'live' : (w.go - now) / 36e5 < 3 ? 'soon' : 'up', soon: !live, t: it.t, h: it.h, w: it.w, p: it.p, x: it.x, y: it.y, r: it.r,
+      cost: it.cost, src: it.link, srcn: it.linkn, ver: it.ver, chk: it.chk, win: w, ev: it, did: f && f.id });
+  }
+  return out.sort((a, b) => a.win.go - b.win.go);
 }

@@ -345,3 +345,11 @@ body.revealing .maplibregl-marker{opacity:0!important;transition:opacity .4s}
 @media (prefers-reduced-motion:reduce){#unlock.art > div,#unlock.art .du,#unlock.art .dsub:before{animation:none;opacity:1;transform:none;filter:none;width:160px}}
 .dart{width:min(92vw,390px);height:auto;aspect-ratio:3/2;object-fit:contain;filter:drop-shadow(0 6px 18px #000b) drop-shadow(0 0 2px #0009)!important}
 .res .refuse{margin:6px 2px;font-size:13px;line-height:1.35;color:#ff6b6b;font-weight:600}
+/* World Events: gold, everywhere, never the headline */
+.pw.world{--c:#FFD166}.pw.world.up{filter:none;opacity:.92}.pw.world.up em{color:#8a6a10}
+.pw.world .pin span{color:#2a1d00;filter:none}
+#card .role.world,#card.float .role.world{color:#c99a1a}html[data-theme=dark] #card .role.world{color:#FFD166}
+#card dl.ev{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin:10px 0 4px}#card dl.ev dt{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mu)}
+#card dl.ev dd{margin:2px 0 0;font-size:13px;font-weight:600}
+#card .ev-go{display:block;text-align:center;margin:10px 0 2px;background:#FFD166;color:#2a1d00;text-decoration:none;font-weight:800}
+#card.float.open .more{max-height:min(46vh,380px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}

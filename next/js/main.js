@@ -4,7 +4,7 @@ import { buildProgram, readPdf, today, last } from './training.js';
 import { CAMPAIGNS, MORE, SLOTS, campaignOf, campaignsOf, picks, resolve, passed, slotsOpen } from './campaigns.js';
 import { loadWorld, addLayers, DIST, districtAt, isUnlocked, unlock, dname, center, minisFor, miniSpec, setTarget, unlockedCount, ANCH, byId } from './world.js';
 import { unsafe, REFUSE } from './safety.js';
-import { loadScout, moves, exploreMove, gymState, WIN, timing, KIND, GYM_C } from './director.js';
+import { loadScout, moves, exploreMove, gymState, WIN, timing, KIND, GYM_C, worldEvents, WORLD_XP } from './director.js';
 
 const $ = s => document.querySelector(s);
 const qs = new URLSearchParams(location.search);
@@ -72,7 +72,9 @@ function tick() {
   $('#banner').hidden = !me.sim || !S.onboarded;
   $('#banner').textContent = qs.get('sim') || TEST ? 'TEST LOCATION' : 'Waiting for your location…';
   extra = extra.filter(m => !S.done[m.id]);
-  list = [...extra, ...moves(me).filter(m => !extra.some(x => x.id === m.id))];
+  const career = [...extra, ...moves(me).filter(m => !extra.some(x => x.id === m.id))];
+  list = [...career, ...worldEvents(me)];   // World Events sit alongside, after your career missions: never the headline
+  headsUp();
   const ids = list.map(m => m.id).join();
   if (ids !== lastIds) { const first = !lastIds; lastIds = ids; if (sel >= list.length) sel = 0; drawPins();
     if (first && list[sel] && !woMk && !focus) setTimeout(() => { if (!document.body.classList.contains('revealing')) fly(list[sel]); }, 400); }   // open on the headline mission, not on an empty map
@@ -122,6 +124,7 @@ function slotCheck() {
 function complete(m) {
   S.done[m.id] = Date.now(); S.visits.push({ id: m.id, n: m.p, x: m.x, y: m.y, at: Date.now() });
   if (S.way === m.id) S.way = null;
+  if (m.kind === 'world') { S.xp = (S.xp || 0) + WORLD_XP; save(); missionPassed(m.t, '+' + WORLD_XP + ' XP · you were there', m.c, 'WORLD EVENT'); focus = null; sel = 0; lastIds = ''; tick(); return; }
   save();
   const f = districtAt(m.x, m.y);
   if (f && unlock(f)) cinematic(f); else toast('Mission complete · ' + m.t);
@@ -149,8 +152,8 @@ let pinMk = [], miniMk = [];
 function drawPins() {
   pinMk.forEach(m => m.remove()); pinMk = [];
   list.forEach((m, i) => {
-    const tm = m.win && !m.win.always && !m.win.span ? (new Date() < m.win.go ? pinTime(m) : 'LIVE') : '';
-    const e = el('div', 'pw' + (i === sel && !focus ? ' main sel' : i === 0 ? ' main' : '') + (tm === 'LIVE' ? ' live' : '') + (m.state === 'up' ? ' up' : '') + (m.kind === 'gym' ? ' gym' : ''), '<div class="pin"><span>' + icon(m.ic) + '</span></div>' + (tm ? '<em>' + tm + '</em>' : ''));
+    const tm = m.win && !m.win.always && (!m.win.span || m.kind === 'world') ? (new Date() < m.win.go ? (m.kind === 'world' && day(m.win.go) !== day() ? m.win.go.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : pinTime(m)) : 'LIVE') : '';
+    const e = el('div', 'pw' + (i === sel && !focus ? ' main sel' : i === 0 ? ' main' : '') + (tm === 'LIVE' ? ' live' : '') + (m.state === 'up' ? ' up' : '') + (m.kind === 'gym' ? ' gym' : '') + (m.kind === 'world' ? ' world' : ''), '<div class="pin"><span>' + icon(m.ic) + '</span></div>' + (tm ? '<em>' + tm + '</em>' : ''));
     e.style.setProperty('--c', m.c);
     e.onclick = ev => { ev.stopPropagation(); if (woMk && m.kind !== 'gym') woClose(); focus = null; sel = i; S.way = S.way; render(); drawPins(); fly(m); };
     pinMk.push(new maplibregl.Marker({ element: e, anchor: 'bottom' }).setLngLat([m.x, m.y]).addTo(map));
@@ -205,15 +208,16 @@ function render() {
   const go = (m.kind === 'gym' && d > 0.25 && !wo ? '<button class="btn go nav sm2" data-a="dir" aria-label="Directions">' + icon('car') + '</button>' : '') + (m.kind === 'gym' ? '<button class="btn go plus" data-a="log" aria-label="Start workout">' + (wo ? '<span class="ptime">' + (clockLeft() < 0 ? '+' + mmss(-clockLeft()) : mmss(clockLeft())) + '</span>' : '+') + '</button>'
     : d > 0.25 ? '<button class="btn go nav" data-a="dir" aria-label="Directions">' + icon('car') + '</button>' : '');   // no directions when you're already there
   c.style.setProperty('--c', m.c);
-  const badge = m.kind === 'mini' ? 'Spot' : m.state === 'up' ? 'Upcoming' : m.role === 'side' ? 'Side mission' : 'Main mission';
+  const badge = m.kind === 'world' ? 'World Event' : m.kind === 'mini' ? 'Spot' : m.state === 'up' ? 'Upcoming' : m.role === 'side' ? 'Side mission' : 'Main mission';
   const sl = m.kind !== 'gym' && !S.done[m.id] ? stayLeft(m) : null, when = sl != null ? 'You’re here · ' + mmss(sl) + ' left' : m.state === 'up' ? (tl || '') : live ? 'Live now' : (tl || '');
   const sub = m.kind === 'gym' ? '' : when, place = m.kind === 'gym' ? (S.gym ? S.gym.n : '') : m.t.includes((m.p || '').split(',')[0]) ? '' : (m.p || '').split(',')[0];   // always say where you're going
-  c.innerHTML = '<div class="row2"><div class="txt"><div class="role ' + (m.state === 'up' ? 'up' : m.role || 'main') + '">' + icon(m.ic, 'ki') + badge + ' · ' + esc(m.k.split(' · ')[0]) + '</div>' +
+  c.innerHTML = '<div class="row2"><div class="txt"><div class="role ' + (m.kind === 'world' ? 'world' : m.state === 'up' ? 'up' : m.role || 'main') + '">' + icon(m.ic, 'ki') + badge + ' · ' + esc(m.kind === 'world' ? m.k.split(' · ')[1] : m.k.split(' · ')[0]) + '</div>' +
     '<div class="t">' + esc(m.t) + '</div>' + (place ? '<div class="pl">' + icon('pin') + esc(place) + '</div>' : '') + '<div class="s">' + (live && m.kind !== 'gym' ? '<i class="dot"></i>' : '') + (sl != null ? '' : howFar(d)) + (sub ? (sl != null ? '' : ' · ') + esc(sub) : '') + '</div></div>' + go + '</div>' +
     '<div class="more">' + (m.h && m.kind !== 'gym' ? '<div class="w"><b>' + esc(m.h) + '</b></div>' : '') + '<div class="w">' + esc(m.w || '') + '</div>' +
+    (m.kind === 'world' ? evInfo(m) : '') +
     (m.chk ? '<div class="chk">' + icon('clock') + esc(m.chk) + '</div>' : '') +
     '<div class="meta"><span>' + icon('pin') + esc(m.p) + ' · ' + fmtKm(d) + '</span>' + (m.src ? '<a href="' + esc(m.src) + '" target="_blank" rel="noopener">' + icon('check') + (m.ver ? 'Verified ' + new Date(m.ver + 'T12:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' · ' : '') + esc(m.srcn || 'Source') + ' ↗</a>' : '') + '</div>' +
-    (m.sid ? '<button class="nh" data-a="nh">Not happening? Tell us</button>' : '') + (focus ? '<div class="row"><button class="btn sm ghost" data-a="back">Back</button></div>' : '') + '</div>' +
+    (m.sid ? '<button class="nh" data-a="nh">Not happening? Tell us</button>' : '') + (focus ? '<div class="row"><button class="btn sm ghost" data-a="back">Back</button></div>' : m.kind === 'world' && sel ? '<div class="row"><button class="btn sm ghost" data-a="career">Back to ' + esc(list[0].t) + '</button></div>' : '') + '</div>' +
     (!focus && list.length > 1 ? '<div class="dots">' + list.map((_, i) => '<b data-a="dot" data-i="' + i + '" class="' + (i === sel ? 'on' : '') + '"></b>').join('') + '</div>' : '');
 }
 $('#card').addEventListener('click', e => {
@@ -225,6 +229,7 @@ $('#card').addEventListener('click', e => {
   else if (act === 'dot') { sel = +a.dataset.i; drawPins(); render(); fly(list[sel]); }
   else if (act === 'next') { sel = (sel + 1) % list.length; drawPins(); render(); fly(list[sel]); }
   else if (act === 'back') { focus = null; render(); drawMinis(); }
+  else if (act === 'career') { sel = 0; drawPins(); render(); fly(list[0]); }
   else if (act === 'log') S.prog ? workoutSheet() : programSheet(() => workoutSheet());
   else if (act === 'nh') { if (confirm('Report “' + m.t + '” as not happening? It disappears from your map.')) { S.hidden[m.sid] = Date.now(); if (S.way === m.id) S.way = null; save(); lastIds = ''; tick(); toast('Thanks. Hidden and flagged for a re-check'); } }
   else if (act === 'find') { const f = byId(a.dataset.d), A = ANCH[f.id]; if (A && A.length) { const mv = { ...exploreMove(f, A[0]), role: 'side', state: 'live' }; extra = [mv, ...extra.filter(x => x.id !== mv.id)]; focus = null; lastIds = ''; tick(); sel = list.findIndex(x => x.id === mv.id); drawPins(); render(); fly(mv); } }
@@ -442,6 +447,24 @@ function watchGl() { const c = map && map.getCanvas(); if (!c) return; c.addEven
 // Time at your gym counts every second a workout is in progress, panel open or not.
 setInterval(() => { if (!S.live || !S.gym || S.live.d !== day()) return; if (atGym()) { S.live.inSec = (S.live.inSec || 0) + 1; if (S.live.inSec % 15 === 0) save(); if (!woMk && !focus && map) woPanel(false); } }, 1000);
 function woClose() { quietUntil = Date.now() + 900; if (woMk) { woMk.remove(); woMk = null; } woP = null; document.body.classList.remove('working'); map.easeTo({ padding: { top: 0, bottom: 0 }, duration: 600 }); }
+// When, where, what it costs, where to get in: every World Event says all four, or says it isn't announced.
+function evInfo(m) {
+  const e = m.ev, a = e.at ? new Date(e.at) : new Date(e.from + 'T00:00'), b = e.end ? new Date(e.end) : e.to ? new Date(e.to + 'T00:00') : a;
+  const D = { weekday: 'short', month: 'short', day: 'numeric' }, T = d => d.toLocaleTimeString(undefined, { hour: 'numeric', minute: d.getMinutes() ? '2-digit' : undefined });
+  const date = a.toLocaleDateString(undefined, D) + (day(a) !== day(b) ? ' – ' + b.toLocaleDateString(undefined, D) : '');
+  const time = e.at ? T(a) + ' – ' + T(b) : e.hrs ? T(new Date(2000, 0, 1, e.hrs[0])) + ' – ' + T(new Date(2000, 0, 1, e.hrs[1])) + (e.from !== e.to ? ' daily' : '') : 'Not announced yet';
+  const r = (k, v) => '<div><dt>' + k + '</dt><dd>' + esc(v) + '</dd></div>';
+  return '<dl class="ev">' + r('Date', date) + r('Time', time) + r('Where', e.p) + r('Entry', e.cost || 'Not announced yet') + '</dl>' +
+    (e.link ? '<a class="btn ev-go" href="' + esc(e.link) + '" target="_blank" rel="noopener">' + (/rsvp/i.test(e.cost || '') ? 'RSVP' : 'Tickets & details') + ' · ' + esc(e.linkn || 'Official page') + ' ↗</a>' : '');
+}
+// Heads-up, in the app: a World Event in the next 3 days gets one mention a day when you open the map.
+function headsUp() {
+  if (!S.onboarded || document.body.classList.contains('revealing')) return;
+  const now = new Date(), S_ = S.heads || (S.heads = {});
+  const e = list.find(m => m.kind === 'world' && m.state !== 'live' && (m.win.go - now) < 3 * 864e5 && S_[m.sid] !== day());
+  if (!e) return; S_[e.sid] = day(); save();
+  setTimeout(() => toast('World Event · ' + e.t + ' · ' + (timing(e) || '')), 2500);
+}
 function missionPassed(t, sub, col, head = 'MISSION PASSED') {
   const u = $('#passed'); u.style.setProperty('--c', col); u.innerHTML = '<div><b>' + head + '</b><i></i><span>' + esc(t) + '</span><em>' + esc(sub) + '</em></div>';
   u.hidden = false; u.classList.remove('go'); void u.offsetWidth; u.classList.add('go'); buzz([40, 80, 40, 80, 120]);
