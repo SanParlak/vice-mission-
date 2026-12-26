@@ -40,7 +40,7 @@ function gtaPaint(l) {
   else if (/^road_area_pier|^road_pier/.test(id)) P[l.type === 'fill' ? 'fill-color' : 'line-color'] = G.land;
   else if (/^label_|highway-name|water_name|waterway_line_label/.test(id) && l.type === 'symbol') { P['text-color'] = /water/.test(id) ? '#1d6f8f' : G.label; P['text-halo-color'] = 'rgba(255,255,255,0.55)'; }
 }
-let map, meMk, list = [], sel = 0, focus = null, extra = [], map_moved = () => {};   // extra: moves you asked for ("Find a move here"); they stay until done or closed
+let map, meMk, list = [], sel = 0, focus = null, extra = [], map_moved = () => {}, closed = false;   // closed: you shut the panel to look around; any pin brings it back   // extra: moves you asked for ("Find a move here"); they stay until done or closed
  // focus: a mini spot or a district shown in the card instead of the moves
 async function boot() {
   const [geo, style] = await Promise.all([loadWorld(), fetch('https://tiles.openfreemap.org/styles/' + (LIGHT ? 'positron' : 'dark')).then(r => r.json()), loadScout()]);
@@ -178,14 +178,14 @@ function drawPins() {
     const tm = m.win && !m.win.always && (!m.win.span || m.kind === 'world') ? (new Date() < m.win.go ? (m.kind === 'world' && day(m.win.go) !== day() ? m.win.go.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : pinTime(m)) : 'LIVE') : '';
     const e = el('div', 'pw' + (i === sel && !focus ? ' main sel' : i === 0 ? ' main' : '') + (tm === 'LIVE' ? ' live' : '') + (m.state === 'up' ? ' up' : '') + (m.kind === 'gym' ? ' gym' : '') + (m.kind === 'world' ? ' world c-world' : m.kind === 'gym' ? ' c-gym' : ' c-career'), '<div class="pin"><span>' + icon(m.ic) + '</span></div>' + (tm ? '<em>' + tm + '</em>' : '') + (i === sel && !focus ? '<u>' + fmtKm(km(me, m)) + '</u>' : ''));
     e.style.setProperty('--c', m.c);
-    e.onclick = ev => { ev.stopPropagation(); if (woMk && m.kind !== 'gym') woClose(); focus = null; sel = i; S.way = S.way; render(); drawPins(); fly(m); };
+    e.onclick = ev => { ev.stopPropagation(); closed = false; if (woMk && m.kind !== 'gym') woClose(); focus = null; sel = i; S.way = S.way; render(); drawPins(); fly(m); };
     pinMk.push(new maplibregl.Marker({ element: e, anchor: 'bottom' }).setLngLat([m.x, m.y]).addTo(map));
   });
   setTarget((list[sel] || {}).did ?? null);
   drawMinis();
   if (S.live && S.live.d === day() && S.gym && S.prog && !woMk && atGym()) woPanel(false);   // a workout in progress comes back when you're at your gym
 }
-function spotFocus(id, s) { const sp = miniSpec(s.c); focus = { id: 'mini:' + id + ':' + s.n, kind: 'mini', c: '#3fe0d0', k: dname(byId(id)) + ' · spot', t: sp[2](s.n), h: sp[3], x: s.x, y: s.y, p: s.n, ic: sp[0], did: +id }; render(); drawMinis(); }
+function spotFocus(id, s) { closed = false; const sp = miniSpec(s.c); focus = { id: 'mini:' + id + ':' + s.n, kind: 'mini', c: '#3fe0d0', k: dname(byId(id)) + ' · spot', t: sp[2](s.n), h: sp[3], x: s.x, y: s.y, p: s.n, ic: sp[0], did: +id }; render(); drawMinis(); }
 function drawMinis() {
   miniMk.forEach(m => m.remove()); miniMk = [];
   for (const id of Object.keys(S.minis)) for (const s of S.minis[id] || []) {
@@ -227,6 +227,7 @@ function render() {
   placeCard(m);
   if (!S.onboarded) { c.innerHTML = ''; return; }
   if (focus && focus.kind === 'district') return;
+  if (closed) { c.innerHTML = ''; return; }
   if (!m) { c.style.setProperty('--c', '#9aa0ae'); c.innerHTML = '<div class="gp-h"><span class="gp-ic">' + icon('spark') + '</span><div class="gp-t">Nothing for ' + esc((campaignOf(S) || { n: 'you' }).n) + ' yet</div></div><div class="gp-hk">No filler. Your next mission lands here. Widen your range or switch campaign in your profile.</div>'; return; }
   const d = km(me, m), tl = timing(m), live = m.state === 'live' || (tl && tl.startsWith('Live'));
   if (S.way !== m.id) { S.way = m.id; save(); route(); }   // selecting a mission is setting its waypoint
@@ -241,7 +242,7 @@ function render() {
   const when = sl != null ? ['You’re here · ' + mmss(sl) + ' left', 'ok'] : m.kind === 'gym' ? [wo ? 'Workout running' : 'Today', wo ? 'ok' : ''] : W ? [evWhen(m), live ? 'ok' : ''] : m.kind === 'mini' ? null : live ? [tl && tl.startsWith('Live') ? tl : 'Live now', 'ok'] : tl ? [tl, ''] : null;
   const fee = W ? E.cost : m.need, entry = fee ? [/not announced/i.test(fee) ? 'TBA' : fee, /free/i.test(fee) ? 'ok' : /tba|not announced/i.test(fee) ? 'mu' : 'gold'] : null;
   const row = (k, v) => v ? '<div><dt>' + k + '</dt><dd class="' + v[1] + '">' + esc(v[0]) + '</dd></div>' : '';
-  c.innerHTML = '<div class="gp-h"><span class="gp-ic">' + icon(m.ic) + '</span><div class="gp-tw"><div class="gp-t">' + esc(m.t) + '</div>' +
+  c.innerHTML = '<button class="gp-x" data-a="close" aria-label="Close">×</button><div class="gp-h"><span class="gp-ic">' + icon(m.ic) + '</span><div class="gp-tw"><div class="gp-t">' + esc(m.t) + '</div>' +
       '<div class="gp-st">' + (live ? '<i class="dot"></i>' : '<i class="sq"></i>') + esc(role) + '</div></div>' + go + '</div>' +
     (m.h && m.kind !== 'gym' && !W ? '<div class="gp-hk">' + esc(m.h) + '</div>' : '') +
     (place ? '<div class="gp-pl">' + icon('pin') + esc(place) + '</div>' : '') +
@@ -261,6 +262,7 @@ $('#card').addEventListener('click', e => {
   else if (act === 'dir') openDirections(m);
   else if (act === 'dot') { sel = +a.dataset.i; drawPins(); render(); fly(list[sel]); }
   else if (act === 'next') { sel = (sel + 1) % list.length; drawPins(); render(); fly(list[sel]); }
+  else if (act === 'close') { closed = true; $('#card').classList.remove('open'); render(); return; }
   else if (act === 'back') { focus = null; render(); drawMinis(); }
   else if (act === 'career') { sel = 0; drawPins(); render(); fly(list[0]); }
   else if (act === 'log') S.prog ? workoutSheet() : programSheet(() => workoutSheet());
@@ -575,7 +577,7 @@ function railList(k) {
 $('#rail').onclick = e => { const b = e.target.closest('[data-cat]'); if (!b) return; railList(b.classList.contains('on') && b.dataset.cat !== 'all' ? 'all' : b.dataset.cat); };
 $('#rlist').onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return;
   if (b.dataset.a === 'x') return railList('all');
-  if (b.dataset.a === 'pick') { focus = null; sel = +b.dataset.v; drawPins(); render(); fly(list[sel]); }
+  if (b.dataset.a === 'pick') { closed = false; focus = null; sel = +b.dataset.v; drawPins(); render(); fly(list[sel]); }
   if (b.dataset.a === 'spot') { const [id, n] = b.dataset.v.split('|'), s = (S.minis[id] || []).find(z => z.n === n); if (s) { spotFocus(id, s); fly(s); } }
   $('#rlist').hidden = true; };
 
