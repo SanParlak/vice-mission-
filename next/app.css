@@ -449,3 +449,5 @@ body.card-tall #side{bottom:calc(var(--sb) + 26px)!important}
 #tabs{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;flex:none!important;max-width:46vw;height:24px;align-items:center}
 #dist-pill{margin-left:auto}
 #tabs{bottom:auto;top:calc(var(--st) + 8px);height:30px}
+.xp-pop{position:fixed;right:14px;top:calc(var(--st) + 50px);z-index:40;font-family:var(--cond);font-weight:800;font-size:22px;color:#5ee08f;text-shadow:0 2px 8px #000a;pointer-events:none;animation:xpup 2.2s ease-out forwards}
+@keyframes xpup{0%{opacity:0;transform:translateY(8px) scale(.9)}15%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}

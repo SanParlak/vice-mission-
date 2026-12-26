@@ -110,7 +110,7 @@ export function exploreMove(f, a) {
 /* ---------- World Events ----------
    Careers give progression, World Events give discovery. Open to every player whatever their campaign, shown in gold,
    never the headline, and they never replace your career mission. Only real, listed events; gone once they're over. */
-export const WORLD_C = '#FFD166', WORLD_XP = 250;
+export const WORLD_C = '#FFD166', WORLD_XP = 400;
 const WCAT = { supercar: ['car', 'Supercar'], launch: ['launch', 'Launch'], popup: ['spark', 'Pop-up'], tech: ['launch', 'Tech'],
   film: ['film', 'Premiere'], culture: ['iconic', 'Culture'] };
 export function worldEvents(me, now = new Date()) {

@@ -1,7 +1,7 @@
 import { S, save, reset, day, km, fmtKm, walkMin, howFar, esc, TEST as FRESH , LIGHT, setTheme } from './store.js';
 import { icon } from './icons.js';
 import { buildProgram, readPdf, today, last } from './training.js';
-import { CAMPAIGNS, MORE, SLOTS, campaignOf, campaignsOf, picks, resolve, passed, slotsOpen } from './campaigns.js';
+import { CAMPAIGNS, MORE, SLOTS, XP, campaignOf, campaignsOf, picks, resolve, passed, slotsOpen } from './campaigns.js';
 import { loadWorld, addLayers, DIST, districtAt, isUnlocked, unlock, dname, center, minisFor, miniSpec, setTarget, unlockedCount, ANCH, byId } from './world.js';
 import { unsafe, REFUSE } from './safety.js';
 import { loadScout, moves, exploreMove, gymState, WIN, timing, KIND, GYM_C, worldEvents, WORLD_XP } from './director.js';
@@ -135,7 +135,7 @@ function arrival() {
     if (!near(s) || s !== pick) { delete here[id]; continue; }
     if (!S.done[id] && stayed(id, DWELL.spot)) { delete here[id]; S.done[id] = Date.now(); S.visits.push({ id, n: s.n, x: s.x, y: s.y, d: f.id, at: Date.now() }); save();
       const L = S.minis[f.id], n = L.filter(z => S.done['mini:' + f.id + ':' + z.n]).length;
-      toast('Found ' + s.n + ' · ' + n + '/' + L.length + ' in ' + dname(f)); drawPins(); }
+      gainXP(XP.spot); toast('Found ' + s.n + ' · ' + n + '/' + L.length + ' in ' + dname(f) + ' · +' + XP.spot + ' XP'); drawPins(); }
   }
 }
 function slotCheck() {
@@ -144,13 +144,25 @@ function slotCheck() {
   setTimeout(() => { const u = $('#unlock'); u.innerHTML = '<div><small>CHARACTER PROGRESSION</small><b>New campaign slot</b><em>Slot ' + o + ' of 4 · add another character</em></div>'; u.hidden = false; buzz([30, 60, 30]);
     setTimeout(() => { u.hidden = true; if (picks(S).length < o) chooseCampaign(() => toast(resolve(picks(S)[picks(S).length - 1]).n + ' added'), true, picks(S).length); }, 2700); }, 3200);
 }
+// XP: the number top right. It adds up from everything you actually do, and opens campaign slots.
+function gainXP(n) {
+  if (!n) return; S.xp = (S.xp || 0) + n; save();
+  const e = el('div', 'xp-pop', '+' + n + ' XP'); document.body.appendChild(e); setTimeout(() => e.remove(), 2200); bar && bar();
+}
+// Gym momentum: sessions with no more than 2 days between them build a streak; each one in a row adds a little.
+function gymStreak() {
+  const days = [...new Set(S.logs.map(l => day(new Date(l.at))))].sort().reverse(); let n = 0, prev = new Date(day() + 'T12:00');
+  for (const d of days) { const t = new Date(d + 'T12:00'); if ((prev - t) / 864e5 > 2.5) break; n++; prev = t; }
+  return n;   // sessions already in the current streak, before today's
+}
 function complete(m) {
   S.done[m.id] = Date.now(); S.visits.push({ id: m.id, n: m.p, x: m.x, y: m.y, at: Date.now() });
   if (S.way === m.id) S.way = null;
-  if (m.kind === 'world') { S.xp = (S.xp || 0) + WORLD_XP; save(); missionPassed(m.ev.short || m.t, '+' + WORLD_XP + ' XP · you were there', m.c, 'WORLD EVENT'); focus = null; sel = 0; lastIds = ''; tick(); return; }
+  if (m.kind === 'world') { gainXP(WORLD_XP); missionPassed(m.ev.short || m.t, '+' + WORLD_XP + ' XP · you were there', m.c, 'WORLD EVENT'); focus = null; sel = 0; lastIds = ''; tick(); return; }
   save();
-  const f = districtAt(m.x, m.y);
-  if (f && unlock(f)) cinematic(f); else toast('Mission complete · ' + m.t);
+  const f = districtAt(m.x, m.y), xp = m.kind === 'explore' ? XP.explore : m.role === 'side' ? XP.side : XP.main;
+  gainXP(xp);
+  if (f && unlock(f)) cinematic(f); else toast('Mission complete · ' + m.t + ' · +' + xp + ' XP');
   focus = null; lastIds = ''; tick();
 }
 // District title art: shown once, the first time a district unlocks. 12 transparent @3x wordmarks (1170×780).
@@ -162,7 +174,7 @@ setTimeout(() => ART.forEach(a => { if (a[1]) new Image().src = 'assets/district
 function cinematic(f) {
   const n = (ANCH[f.id] || []).length;
   const u = $('#unlock'), a = artFor(f), more = a ? '<em class="dsub">New missions available</em>' : '<em>' + unlockedCount() + ' of ' + DIST.length + ' · new missions available</em>';
-  u.classList.toggle('art', !!a); document.body.classList.add('revealing');
+  u.classList.toggle('art', !!a); document.body.classList.add('revealing'); gainXP(XP.district);
   u.innerHTML = !a ? '<div><small>DISTRICT UNLOCKED</small><b>' + esc(dname(f)) + '</b>' + more + '</div>'
     : '<div><small class="du">DISTRICT UNLOCKED</small>' + '<img class="dart" src="assets/districts/' + a[1] + '.webp" width="390" height="260" alt="' + esc(dname(f)) + '">' + more + '</div>';
   u.hidden = false; buzz([30, 60, 30]);
@@ -455,9 +467,10 @@ function woPanel(fly) {
   const cp = campaignOf(S), col = GYM_C, total = D.ex.length;
   const pass = () => { if (!S.live) return; clearInterval(clockT);
     if ((S.live.inSec || 0) < gymNeed()) { S.live = null; save(); woClose(); sel = 0; missionPassed(D.n, 'You weren’t at your gym', '#ff3b47', 'MISSION FAILED'); lastIds = ''; tick(); return; }
+    const st = gymStreak(), gx = XP.gym + Math.min(XP.streakMax, st * XP.streakStep);
     const L = clockLeft(), sets = {}; D.ex.forEach(x => sets[x.n] = Array.from({ length: x.s }, () => ({ r: x.r })));
     S.logs.push({ at: Date.now(), day: D.n, sets, gym: S.gym && S.gym.n, min: Math.round((CLOCK * 6e4 - L) / 6e4) }); S.prog.next = (S.prog.next || 0) + 1; S.done['gym:' + day()] = Date.now(); S.live = null; save();
-    woClose(); sel = 0; missionPassed(D.n, L >= 0 ? mmss(L) + ' under target' : mmss(-L) + ' over target', '#22c55e'); lastIds = ''; tick(); };
+    woClose(); sel = 0; gainXP(gx); missionPassed(D.n, '+' + gx + ' XP' + (st ? ' · ' + (st + 1) + ' in a row' : '') + ' · ' + (L >= 0 ? mmss(L) + ' under target' : mmss(-L) + ' over target'), '#22c55e'); lastIds = ''; tick(); };
   if (!woP) woP = objPanel({ at: [S.gym.x, S.gym.y], title: D.n, icon: 'gym', color: col, open: log.open !== false, done: log.ok,
     items: D.ex.map(x => ({ id: x.n, n: x.n, sub: x.s + ' sets × ' + x.r })),
     target: clockLeft, foot: L => !atGym() ? 'Not at ' + S.gym.n + '. Only time there counts.' : L < 0 ? 'Past your target. Keep going, finish strong.' : 'At your gym · target ' + CLOCK + ' min',
@@ -518,11 +531,11 @@ function profile() {
   const wk = S.logs.filter(l => Date.now() - l.at < 7 * 864e5).length, spots = S.visits.filter(v => v.id.startsWith('mini:')).length;
   const U = Object.keys(S.unlocked).map(byId).filter(Boolean);
   sheet('<h2>' + (CS.length ? CS.map(c => '<span style="color:' + c.c + '">' + esc(c.short) + '</span>').join(' · ') : 'You') + '</h2><div class="stats"><div class="stat"><b>' + U.length + '</b><small>districts</small></div><div class="stat"><b>' + spots + '</b><small>spots found</small></div><div class="stat"><b>' + wk + '</b><small>workouts this week</small></div></div>' +
-    '<h3>Campaigns · ' + pc + ' missions passed</h3><div class="list">' + SLOTS.map((need, i) => {
+    '<h3>Campaigns · ' + (S.xp || 0).toLocaleString() + ' XP</h3><div class="list">' + SLOTS.map((need, i) => {
       const c = CS[i];
       if (c) return '<button class="li" data-a="slot" data-i="' + i + '"><span class="ic" style="color:' + c.c + ';background:' + c.c + '22">' + icon(c.ic) + '</span><span><b>' + esc(c.n) + '</b><small>Slot ' + (i + 1) + ' · tap to swap</small></span></button>';
       if (i < open) return '<button class="li" data-a="slot" data-i="' + CS.length + '"><span class="ic">' + icon('spark') + '</span><span><b>Add a campaign</b><small>Slot ' + (i + 1) + ' is open</small></span></button>';
-      return '<div class="li locked"><span class="ic">' + icon('lock') + '</span><span><b>Slot ' + (i + 1) + ' locked</b><small>Pass ' + need + ' missions to unlock · ' + Math.min(pc, need) + '/' + need + '</small></span><span class="bar"><i style="width:' + Math.round(Math.min(pc, need) / need * 100) + '%"></i></span></div>';
+      return '<div class="li locked"><span class="ic">' + icon('lock') + '</span><span><b>Slot ' + (i + 1) + ' locked</b><small>' + need.toLocaleString() + ' XP to unlock · ' + Math.min(S.xp || 0, need).toLocaleString() + '/' + need.toLocaleString() + '</small></span><span class="bar"><i style="width:' + Math.round(Math.min(S.xp || 0, need) / need * 100) + '%"></i></span></div>';
     }).join('') + '</div>' +
     '<h3>Friends</h3><p class="note">Friends on your map, and seeing where they’re heading, switch on once accounts are connected.</p>' +
     '<h3>Unlocked</h3><div class="list">' + (U.length ? U.map(f => { const L = S.minis[f.id] || []; return '<button class="li" data-a="d" data-d="' + f.id + '"><span class="ic">' + icon('map') + '</span><span><b>' + esc(dname(f)) + '</b><small>' + L.filter(s => S.done['mini:' + f.id + ':' + s.n]).length + '/' + L.length + ' spots found</small></span></button>'; }).join('') : '<p class="note">None yet. Your first move unlocks one.</p>') + '</div>' +

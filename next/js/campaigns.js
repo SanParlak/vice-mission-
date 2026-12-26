@@ -26,11 +26,14 @@ export const MORE = [
   ['Car enthusiast', 'car', ['founder']], ['Investor', 'chart', ['founder']], ['Gamer', 'controller', ['founder']],
   ['Writer', 'pen', ['artist', 'filmmaker']], ['Comedian', 'mic', ['musician', 'filmmaker']], ['Designer', 'art', ['artist', 'fashion']],
 ];
-// Character progression: you start with one campaign; passing missions opens more slots (max 4).
-export const SLOTS = [0, 5, 10, 15];   // missions passed to open slots 2, 3, 4 (gym counts once a day)
+// Character progression: you start with one campaign; XP opens more slots (max 4).
+// Going somewhere is the big XP; the gym is momentum. Paced so slot 2 takes about 2 weeks of real play,
+// slot 3 about 6 weeks in, slot 4 about 3 months in. Nobody unlocks them in a day: missions are real, timed events.
+export const XP = { main: 300, side: 150, world: 400, explore: 100, spot: 25, district: 50, gym: 50, streakStep: 10, streakMax: 50 };
+export const SLOTS = [0, 2500, 7500, 15000];   // total XP that opens slots 2, 3, 4
 export const passed = S => Object.keys(S.done).filter(k => /^(scout|gym|mini|x):/.test(k)).length;
 import { TEST } from './store.js';
-export const slotsOpen = S => TEST ? 4 : SLOTS.filter(n => passed(S) >= n).length;
+export const slotsOpen = S => TEST ? 4 : SLOTS.filter(n => (S.xp || 0) >= n).length;
 export function picks(S) {              // saved campaigns, migrating the single-campaign save
   if (!S.campaigns) S.campaigns = S.campaign ? [S.campaign] : [];
   return S.campaigns;
