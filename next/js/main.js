@@ -24,6 +24,11 @@ function startGps() {
 }
 
 /* ---------------- map ---------------- */
+// GTA-style camera: the tilt follows the zoom. Zoomed out it's flat and top-down; zooming in it leans smoothly into 3D,
+// one continuous move, and it stops before the camera reaches the rooftops.
+const MAXZ = 17;
+let flat2d = false;   // 2D View: stay top-down at every zoom
+const pitchFor = z => { if (flat2d) return 0; const t = Math.min(1, Math.max(0, (z - 11) / 5)); return Math.round(58 * t * t * (3 - 2 * t) * 10) / 10; };
 // Light map = a clean illustration in the GTA 6 colour philosophy: lavender-grey land, periwinkle blocks,
 // bright turquoise water, mint parks, sand-yellow beaches, near-white roads. Close up it tilts into soft 3D blocks.
 const G = { land: '#c6c5d0', block: '#bcbccb', road: '#eceaf1', roadEdge: '#b2b1c0', minor: '#e1e0e8', bldg: '#8a9cc0', bldgFlat: '#a3b0cc',
@@ -53,15 +58,16 @@ async function boot() {
   if (LIGHT) style.layers.splice(style.layers.findIndex(l => l.id === 'waterway'), 0,
     { id: 'beach', type: 'fill', source: 'openmaptiles', 'source-layer': 'landcover', filter: ['==', ['get', 'class'], 'sand'], paint: { 'fill-color': G.sand } },
     { id: 'beach-use', type: 'fill', source: 'openmaptiles', 'source-layer': 'landuse', filter: ['==', ['get', 'class'], 'beach'], paint: { 'fill-color': G.sand } });
+  // GTA-soft skyline: low blocks true to size, towers squashed so the camera never ends up inside one
   style.layers.push({ id: 'building-3d', type: 'fill-extrusion', source: 'openmaptiles', 'source-layer': 'building', minzoom: 14,
-    paint: { 'fill-extrusion-color': LIGHT ? G.bldg : '#1b1d2a', 'fill-extrusion-vertical-gradient': true, 'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 8], 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0], 'fill-extrusion-opacity': LIGHT ? 1 : 0.85 } });
+    paint: { 'fill-extrusion-color': LIGHT ? G.bldg : '#1b1d2a', 'fill-extrusion-vertical-gradient': true, 'fill-extrusion-height': ['let', 'h', ['coalesce', ['get', 'render_height'], 8], ['case', ['<=', ['var', 'h'], 30], ['var', 'h'], ['+', 30, ['*', ['-', ['var', 'h'], 30], 0.3]]]], 'fill-extrusion-base': ['let', 'b', ['coalesce', ['get', 'render_min_height'], 0], ['case', ['<=', ['var', 'b'], 30], ['var', 'b'], ['+', 30, ['*', ['-', ['var', 'b'], 30], 0.3]]]], 'fill-extrusion-opacity': LIGHT ? 1 : 0.85 } });
   // keep the real points of interest loaded (invisible) so districts can be filled with spots
   style.layers.push({ id: 'poi-data', type: 'circle', source: 'openmaptiles', 'source-layer': 'poi', minzoom: 13, paint: { 'circle-radius': 1, 'circle-opacity': 0 } });
   style.projection = { type: 'globe' };
   style.sky = LIGHT ? { 'sky-color': '#8fc3ff', 'horizon-color': '#dcebff', 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.5, 'fog-color': '#eef3fa', 'fog-ground-blend': 0.25, 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5, 0.6, 9, 0] } : { 'sky-color': '#050814', 'horizon-color': '#1b2a52', 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.5, 'fog-color': '#0a1022', 'fog-ground-blend': 0.25,
     'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5, 0.6, 9, 0] };
   const intro = !sessionStorage.getItem('vm-intro'); sessionStorage.setItem('vm-intro', '1');
-  map = new maplibregl.Map({ container: 'map', style, center: [me.x, me.y], zoom: intro ? 1.4 : 14.3, pitch: intro ? 0 : 50, bearing: intro ? 0 : -18, maxPitch: 70, minZoom: 0.8,
+  map = new maplibregl.Map({ container: 'map', style, center: [me.x, me.y], zoom: intro ? 1.4 : 14.3, pitch: intro ? 0 : pitchFor(14.3), bearing: intro ? 0 : -18, maxPitch: 60, minZoom: 0.8, maxZoom: MAXZ,
     attributionControl: { compact: true }, pixelRatio: Math.min(devicePixelRatio || 1, 2), fadeDuration: 0 });
   map.on('load', () => { watchGl();
     addLayers(map, geo);
@@ -70,9 +76,13 @@ async function boot() {
     map.on('click', 'fog', e => { if (e.defaultPrevented || Date.now() < quietUntil) return; const f = byId(e.features[0].id); if (f) showDistrict(f); });
     map.on('click', e => { if (TEST && e.originalEvent.altKey) { me = { x: e.lngLat.lng, y: e.lngLat.lat, acc: 5, sim: true }; tick(); } });
     map.on('idle', () => { refreshMinis(); }); map.on('pitchend', () => map_moved()); map_moved(); bar();
+    // pinch/scroll zoom: lean the camera every frame without interrupting the gesture; animations carry their own pitch
+    map.touchPitch.disable();
+    map.on('zoom', () => { if (map.isEasing()) return; const p = pitchFor(map.getZoom()), t = map.transform; if (Math.abs(t.pitch - p) < 0.05) return; t.setPitch ? t.setPitch(p) : (t.pitch = p); map.triggerRepaint(); });
+    map.on('zoomend', () => { const p = pitchFor(map.getZoom()); if (Math.abs(map.getPitch() - p) > 0.5 && !map.isEasing()) map.easeTo({ pitch: p, duration: 300 }); });
     meMk = new maplibregl.Marker({ element: el('div', 'me' + (me.sim ? ' sim' : '')) }).setLngLat([me.x, me.y]).addTo(map);
     tick(); render();
-    if (intro) setTimeout(() => map.flyTo({ center: [me.x, me.y], zoom: 14.3, pitch: 50, bearing: -18, duration: 4200, curve: 1.6, essential: true }), 600);
+    if (intro) setTimeout(() => map.flyTo({ center: [me.x, me.y], zoom: 14.3, pitch: pitchFor(14.3), bearing: -18, duration: 4200, curve: 1.6, essential: true }), 600);
     if (!S.onboarded) setTimeout(onboarding, intro ? 4400 : 0);
     else if (!picks(S).length) setTimeout(() => chooseCampaign(() => toast(campaignOf(S).n + ' · campaign started')), intro ? 4400 : 400);
   });
@@ -178,7 +188,7 @@ function cinematic(f) {
   u.innerHTML = !a ? '<div><small>DISTRICT UNLOCKED</small><b>' + esc(dname(f)) + '</b>' + more + '</div>'
     : '<div><small class="du">DISTRICT UNLOCKED</small>' + '<img class="dart" src="assets/districts/' + a[1] + '.webp" width="390" height="260" alt="' + esc(dname(f)) + '">' + more + '</div>';
   u.hidden = false; buzz([30, 60, 30]);
-  const b = f.bb; map.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: 80, pitch: 55, duration: 1800 });
+  const b = f.bb; { const cam = map.cameraForBounds([[b[0], b[1]], [b[2], b[3]]], { padding: 80 }); map.flyTo({ ...cam, zoom: Math.min(cam.zoom, MAXZ), pitch: pitchFor(cam.zoom), duration: 1800 }); }
   setTimeout(() => { u.hidden = true; document.body.classList.remove('revealing'); minisFor(f, true); drawPins(); const n = (S.minis[f.id] || []).length; if (n) { const L = S.minis[f.id].map(z => ({ z, d: km(me, z) })).sort((a, b) => a.d - b.d), z = L[0].z, sp = miniSpec(z.c); focus = { id: 'mini:' + f.id + ':' + z.n, kind: 'mini', c: '#3fe0d0', k: 'You’re in · ' + n + ' spots to find', t: sp[2](z.n), h: sp[3], x: z.x, y: z.y, p: z.n, ic: sp[0], did: f.id }; drawMinis(); render(); } }, a ? 3800 : 2700);
 }
 
@@ -219,7 +229,7 @@ function refreshMinis() { // the whole map is open: fill spots for the districts
 
 function pinTime(m) { const g = m.win.go, now = new Date(); const h = g.toLocaleTimeString(undefined, { hour: 'numeric', minute: g.getMinutes() ? '2-digit' : undefined });
   return day(g) === day(now) ? h : g.toLocaleDateString(undefined, { weekday: 'short' }) + ' ' + h; }
-function fly(p) { map.flyTo({ center: [p.x, p.y], zoom: Math.max(map.getZoom(), 15), padding: { top: Math.round(innerHeight * 0.5), bottom: 30, left: 0, right: 0 }, duration: 900 }); }
+function fly(p) { const z = Math.min(MAXZ, Math.max(map.getZoom(), 15)); map.flyTo({ center: [p.x, p.y], zoom: z, pitch: pitchFor(z), padding: { top: Math.round(innerHeight * 0.5), bottom: 30, left: 0, right: 0 }, duration: 900 }); }
 
 /* ---------------- waypoint ---------------- */
 const line = () => { const m = S.way && [...list, focus].find(x => x && x.id === S.way); return { type: 'FeatureCollection', features: m ? [{ type: 'Feature', geometry: { type: 'LineString', coordinates: [[me.x, me.y], [m.x, m.y]] } }] : [] }; };
@@ -478,7 +488,7 @@ function woPanel(fly) {
     onToggle: () => { save(); if (D.ex.every(x => log.ok[x.n])) setTimeout(pass, 650); }, onCollapse: open => { log.open = open; save(); } });
   woMk = woP.mk; document.body.classList.add('working');
   clearInterval(clockT); clockT = setInterval(() => { if (!S.live) return clearInterval(clockT); woP && woP.tick(); }, 1000);
-  if (fly) map.easeTo({ center: [S.gym.x, S.gym.y], zoom: 16.4, pitch: 58, padding: { top: Math.round(innerHeight * 0.64), bottom: 20 }, duration: 1200 });
+  if (fly) map.easeTo({ center: [S.gym.x, S.gym.y], zoom: 16.4, pitch: pitchFor(16.4), padding: { top: Math.round(innerHeight * 0.64), bottom: 20 }, duration: 1200 });
 }
 // Directions. On iPhone/iPad, hand off with the maps:// scheme: the app stays put underneath.
 // (window.open from a Home Screen app left an empty white window behind when you came back.)
@@ -558,8 +568,8 @@ function profile() {
 }
 $('#me-btn').onclick = profile;
 $('#dist-pill').onclick = profile;
-$('#world').onclick = () => { if (!map) return; const out = map.getZoom() > 5; map.flyTo(out ? { center: [me.x, me.y], zoom: 1.6, pitch: 0, bearing: 0, duration: 2600, essential: true } : { center: [me.x, me.y], zoom: 14.3, pitch: 50, bearing: -18, duration: 3200, curve: 1.6, essential: true }); };
-$('#locate').onclick = () => map && map.flyTo({ center: [me.x, me.y], zoom: 15, pitch: 50, duration: 800 });
+$('#world').onclick = () => { if (!map) return; const out = map.getZoom() > 5; map.flyTo(out ? { center: [me.x, me.y], zoom: 1.6, pitch: 0, bearing: 0, duration: 2600, essential: true } : { center: [me.x, me.y], zoom: 14.3, pitch: pitchFor(14.3), bearing: -18, duration: 3200, curve: 1.6, essential: true }); };
+$('#locate').onclick = () => map && map.flyTo({ center: [me.x, me.y], zoom: 15, pitch: pitchFor(15), duration: 800 });
 /* ---------------- GTA chrome: top bar, left rail, corner hints ---------------- */
 function bar() {
   const n = unlockedCount(); $('#dist-n').textContent = n; $('#dist-pill i').textContent = n === 1 ? 'district' : 'districts';
@@ -570,8 +580,8 @@ function bar() {
 }
 setInterval(bar, 1000);
 $('#tabs').onclick = () => profile();
-$('#view2d').onclick = () => { if (!map) return; const flat = map.getPitch() < 10; map.easeTo({ pitch: flat ? 55 : 0, bearing: flat ? -18 : 0, duration: 700 }); };
-map_moved = () => { const b = $('#view2d'); if (b && map) { const flat = map.getPitch() < 10; b.firstChild.textContent = flat ? '3D View' : '2D View'; b.querySelector('i').textContent = flat ? '3D' : '2D'; } };
+$('#view2d').onclick = () => { if (!map) return; flat2d = !flat2d; map.easeTo({ pitch: pitchFor(map.getZoom()), bearing: flat2d ? 0 : -18, duration: 700 }); setTimeout(map_moved, 750); };
+map_moved = () => { const b = $('#view2d'); if (b && map) { const flat = flat2d; b.firstChild.textContent = flat ? '3D View' : '2D View'; b.querySelector('i').textContent = flat ? '3D' : '2D'; } };
 // Left rail: categories, like the GTA legend. Tap one to see that category's list and dim everything else on the map.
 const CATS = [['all', 'map', 'All'], ['career', 'star', 'Missions'], ['world', 'event', 'World Events'], ['spot', 'coffee', 'Spots'], ['gym', 'gym', 'Gym']];
 $('#rail').innerHTML = CATS.map(([k, ic, n]) => '<button data-cat="' + k + '" aria-label="' + n + '" class="' + (k === 'all' ? 'on' : '') + '">' + icon(ic) + '</button>').join('');
