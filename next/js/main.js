@@ -24,17 +24,37 @@ function startGps() {
 }
 
 /* ---------------- map ---------------- */
-let map, meMk, list = [], sel = 0, focus = null, extra = [];   // extra: moves you asked for ("Find a move here"); they stay until done or closed
+// Light map = a clean illustration in the GTA 6 colour philosophy: lavender-grey land, periwinkle blocks,
+// bright turquoise water, mint parks, sand-yellow beaches, near-white roads. Close up it tilts into soft 3D blocks.
+const G = { land: '#c6c5d0', block: '#bcbccb', road: '#eceaf1', roadEdge: '#b2b1c0', minor: '#e1e0e8', bldg: '#8a9cc0', bldgFlat: '#a3b0cc',
+  water: '#4cb8d6', ocean: '#2f97c2', park: '#86c4a0', wood: '#7cb995', sand: '#f1dc93', label: '#666a7c' };
+function gtaPaint(l) {
+  const id = l.id, P = l.paint || (l.paint = {});
+  if (/^park$|landcover_wood|landcover_grass/.test(id)) { P['fill-color'] = /wood/.test(id) ? G.wood : G.park; P['fill-opacity'] = 1; }
+  else if (id === 'landuse_residential') { P['fill-color'] = G.block; }
+  else if (id === 'waterway') P['line-color'] = G.water;
+  else if (id === 'building') { P['fill-color'] = G.bldgFlat; P['fill-outline-color'] = G.bldg; }
+  else if (/casing/.test(id) && l.type === 'line') P['line-color'] = G.roadEdge;
+  else if (/(major|motorway)_(inner|bridge_inner)|^highway_motorway_inner/.test(id)) P['line-color'] = G.road;
+  else if (/highway_minor|highway_path|subtle/.test(id)) P['line-color'] = G.minor;
+  else if (/^road_area_pier|^road_pier/.test(id)) P[l.type === 'fill' ? 'fill-color' : 'line-color'] = G.land;
+  else if (/^label_|highway-name|water_name|waterway_line_label/.test(id) && l.type === 'symbol') { P['text-color'] = /water/.test(id) ? '#1d6f8f' : G.label; P['text-halo-color'] = 'rgba(255,255,255,0.55)'; }
+}
+let map, meMk, list = [], sel = 0, focus = null, extra = [], map_moved = () => {};   // extra: moves you asked for ("Find a move here"); they stay until done or closed
  // focus: a mini spot or a district shown in the card instead of the moves
 async function boot() {
   const [geo, style] = await Promise.all([loadWorld(), fetch('https://tiles.openfreemap.org/styles/' + (LIGHT ? 'positron' : 'dark')).then(r => r.json()), loadScout()]);
   // darker, cleaner base + 3D buildings
   for (const l of style.layers) {
-    if (l.type === 'background') l.paint = { 'background-color': LIGHT ? '#f2f3f6' : '#0a0b12' };
-    if (l.id === 'water') l.paint['fill-color'] = LIGHT ? '#a9d3f0' : '#0b1a2e';
+    if (l.type === 'background') l.paint = { 'background-color': LIGHT ? G.land : '#0a0b12' };
+    if (l.id === 'water') l.paint['fill-color'] = LIGHT ? ['interpolate', ['linear'], ['zoom'], 8, G.ocean, 13, G.water] : '#0b1a2e';
+    if (LIGHT) gtaPaint(l);
   }
+  if (LIGHT) style.layers.splice(style.layers.findIndex(l => l.id === 'waterway'), 0,
+    { id: 'beach', type: 'fill', source: 'openmaptiles', 'source-layer': 'landcover', filter: ['==', ['get', 'class'], 'sand'], paint: { 'fill-color': G.sand } },
+    { id: 'beach-use', type: 'fill', source: 'openmaptiles', 'source-layer': 'landuse', filter: ['==', ['get', 'class'], 'beach'], paint: { 'fill-color': G.sand } });
   style.layers.push({ id: 'building-3d', type: 'fill-extrusion', source: 'openmaptiles', 'source-layer': 'building', minzoom: 14,
-    paint: { 'fill-extrusion-color': LIGHT ? '#e1e3ea' : '#1b1d2a', 'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 8], 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0], 'fill-extrusion-opacity': 0.85 } });
+    paint: { 'fill-extrusion-color': LIGHT ? G.bldg : '#1b1d2a', 'fill-extrusion-vertical-gradient': true, 'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 8], 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0], 'fill-extrusion-opacity': LIGHT ? 1 : 0.85 } });
   // keep the real points of interest loaded (invisible) so districts can be filled with spots
   style.layers.push({ id: 'poi-data', type: 'circle', source: 'openmaptiles', 'source-layer': 'poi', minzoom: 13, paint: { 'circle-radius': 1, 'circle-opacity': 0 } });
   style.projection = { type: 'globe' };
@@ -49,7 +69,7 @@ async function boot() {
     map.addLayer({ id: 'route', type: 'line', source: 'route', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#ffd23f', 'line-width': 4, 'line-dasharray': [0.1, 1.8], 'line-opacity': 0.95 } });
     map.on('click', 'fog', e => { if (e.defaultPrevented || Date.now() < quietUntil) return; const f = byId(e.features[0].id); if (f) showDistrict(f); });
     map.on('click', e => { if (TEST && e.originalEvent.altKey) { me = { x: e.lngLat.lng, y: e.lngLat.lat, acc: 5, sim: true }; tick(); } });
-    map.on('idle', () => { refreshMinis(); });
+    map.on('idle', () => { refreshMinis(); }); map.on('pitchend', () => map_moved()); map_moved(); bar();
     meMk = new maplibregl.Marker({ element: el('div', 'me' + (me.sim ? ' sim' : '')) }).setLngLat([me.x, me.y]).addTo(map);
     tick(); render();
     if (intro) setTimeout(() => map.flyTo({ center: [me.x, me.y], zoom: 14.3, pitch: 50, bearing: -18, duration: 4200, curve: 1.6, essential: true }), 600);
@@ -107,9 +127,12 @@ function arrival() {
   const f = districtAt(me.x, me.y);
   // Open the app inside a locked district (on foot, real GPS) and it unlocks right there, with its spots.
   if (f && !isUnlocked(f) && !moving() && (!me.sim || qs.get('sim')) && S.onboarded && $('#sheet').hidden && !document.querySelector('#unlock:not([hidden])')) { if (unlock(f)) { cinematic(f); return; } }
-  if (f && isUnlocked(f)) for (const s of S.minis[f.id] || []) {
+  // one spot at a time: the one you picked, or else the closest. Sitting in a food court doesn't clear six spots at once.
+  const cand = f ? (S.minis[f.id] || []).filter(z => near(z) && !S.done['mini:' + f.id + ':' + z.n]).sort((a, b) => km(me, a) - km(me, b)) : [];
+  const pick = cand.find(z => focus && focus.id === 'mini:' + f.id + ':' + z.n) || cand[0];
+  if (f) for (const s of S.minis[f.id] || []) {   // the whole map is open: spots count anywhere
     const id = 'mini:' + f.id + ':' + s.n;
-    if (!near(s)) { delete here[id]; continue; }
+    if (!near(s) || s !== pick) { delete here[id]; continue; }
     if (!S.done[id] && stayed(id, DWELL.spot)) { delete here[id]; S.done[id] = Date.now(); S.visits.push({ id, n: s.n, x: s.x, y: s.y, d: f.id, at: Date.now() }); save();
       const L = S.minis[f.id], n = L.filter(z => S.done['mini:' + f.id + ':' + z.n]).length;
       toast('Found ' + s.n + ' · ' + n + '/' + L.length + ' in ' + dname(f)); drawPins(); }
@@ -153,7 +176,7 @@ function drawPins() {
   pinMk.forEach(m => m.remove()); pinMk = [];
   list.forEach((m, i) => {
     const tm = m.win && !m.win.always && (!m.win.span || m.kind === 'world') ? (new Date() < m.win.go ? (m.kind === 'world' && day(m.win.go) !== day() ? m.win.go.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : pinTime(m)) : 'LIVE') : '';
-    const e = el('div', 'pw' + (i === sel && !focus ? ' main sel' : i === 0 ? ' main' : '') + (tm === 'LIVE' ? ' live' : '') + (m.state === 'up' ? ' up' : '') + (m.kind === 'gym' ? ' gym' : '') + (m.kind === 'world' ? ' world' : ''), '<div class="pin"><span>' + icon(m.ic) + '</span></div>' + (tm ? '<em>' + tm + '</em>' : ''));
+    const e = el('div', 'pw' + (i === sel && !focus ? ' main sel' : i === 0 ? ' main' : '') + (tm === 'LIVE' ? ' live' : '') + (m.state === 'up' ? ' up' : '') + (m.kind === 'gym' ? ' gym' : '') + (m.kind === 'world' ? ' world c-world' : m.kind === 'gym' ? ' c-gym' : ' c-career'), '<div class="pin"><span>' + icon(m.ic) + '</span></div>' + (tm ? '<em>' + tm + '</em>' : '') + (i === sel && !focus ? '<u>' + fmtKm(km(me, m)) + '</u>' : ''));
     e.style.setProperty('--c', m.c);
     e.onclick = ev => { ev.stopPropagation(); if (woMk && m.kind !== 'gym') woClose(); focus = null; sel = i; S.way = S.way; render(); drawPins(); fly(m); };
     pinMk.push(new maplibregl.Marker({ element: e, anchor: 'bottom' }).setLngLat([m.x, m.y]).addTo(map));
@@ -162,23 +185,26 @@ function drawPins() {
   drawMinis();
   if (S.live && S.live.d === day() && S.gym && S.prog && !woMk && atGym()) woPanel(false);   // a workout in progress comes back when you're at your gym
 }
+function spotFocus(id, s) { const sp = miniSpec(s.c); focus = { id: 'mini:' + id + ':' + s.n, kind: 'mini', c: '#3fe0d0', k: dname(byId(id)) + ' · spot', t: sp[2](s.n), h: sp[3], x: s.x, y: s.y, p: s.n, ic: sp[0], did: +id }; render(); drawMinis(); }
 function drawMinis() {
   miniMk.forEach(m => m.remove()); miniMk = [];
-  for (const id of Object.keys(S.unlocked)) for (const s of S.minis[id] || []) {
+  for (const id of Object.keys(S.minis)) for (const s of S.minis[id] || []) {
     const mid = 'mini:' + id + ':' + s.n, sp = miniSpec(s.c);
-    const e = el('div', 'mini' + (S.done[mid] ? ' done' : '') + (focus && focus.id === mid ? ' sel' : ''), S.done[mid] ? icon('check') : icon(sp[0]));
+    const e = el('div', 'mini c-spot' + (S.done[mid] ? ' done' : '') + (focus && focus.id === mid ? ' sel' : ''), S.done[mid] ? icon('check') : icon(sp[0]));
     e.style.setProperty('--c', '#3fe0d0');
-    e.onclick = ev => { ev.stopPropagation(); focus = { id: mid, kind: 'mini', c: '#3fe0d0', k: dname(byId(id)) + ' · spot', t: sp[2](s.n), h: sp[3], x: s.x, y: s.y, p: s.n, ic: sp[0], did: +id }; render(); drawMinis(); fly(s); };
+    e.onclick = ev => { ev.stopPropagation(); spotFocus(id, s); fly(s); };
     miniMk.push(new maplibregl.Marker({ element: e }).setLngLat([s.x, s.y]).addTo(map));
   }
 }
 let mt = 0;
-function refreshMinis() { // fill spots for unlocked districts once their tiles are on screen
-  if (Date.now() - mt < 4000) return; mt = Date.now();
-  let changed = false;
-  for (const id of Object.keys(S.unlocked)) { const f = byId(id); if (!f) continue; const had = (S.minis[id] || []).length; if (had < 3) { minisFor(f); if ((S.minis[id] || []).length !== had) changed = true; } }
+function refreshMinis() { // the whole map is open: fill spots for the districts on screen once you're zoomed in
+  if (Date.now() - mt < 4000 || !map || map.getZoom() < 14) return; mt = Date.now();
+  const b = map.getBounds(); let changed = false;
+  for (const f of DIST) { const [x0, y0, x1, y1] = f.bb; if (x1 < b.getWest() || x0 > b.getEast() || y1 < b.getSouth() || y0 > b.getNorth()) continue;
+    const had = (S.minis[f.id] || []).length; if (had < 3) { minisFor(f); if ((S.minis[f.id] || []).length !== had) changed = true; } }
   if (changed) drawMinis();
 }
+
 function pinTime(m) { const g = m.win.go, now = new Date(); const h = g.toLocaleTimeString(undefined, { hour: 'numeric', minute: g.getMinutes() ? '2-digit' : undefined });
   return day(g) === day(now) ? h : g.toLocaleDateString(undefined, { weekday: 'short' }) + ' ' + h; }
 function fly(p) { map.flyTo({ center: [p.x, p.y], zoom: Math.max(map.getZoom(), 15), padding: { top: Math.round(innerHeight * 0.5), bottom: 30, left: 0, right: 0 }, duration: 900 }); }
@@ -201,31 +227,30 @@ function render() {
   placeCard(m);
   if (!S.onboarded) { c.innerHTML = ''; return; }
   if (focus && focus.kind === 'district') return;
-  if (!m) { c.style.setProperty('--c', '#9aa0ae'); c.innerHTML = '<div class="k">' + icon('spark', 'ki') + 'Nothing for ' + esc((campaignOf(S) || { n: 'you' }).n) + ' yet</div><div class="t">No filler. Your next mission lands here.</div><div class="h">Only real, timed things for your campaign within a ' + (RANGES.find(r => r[0] === (S.range || 35)) || [0, '30 min'])[1] + ' drive show up. Widen your range or switch campaign in your profile.</div>'; return; }
+  if (!m) { c.style.setProperty('--c', '#9aa0ae'); c.innerHTML = '<div class="gp-h"><span class="gp-ic">' + icon('spark') + '</span><div class="gp-t">Nothing for ' + esc((campaignOf(S) || { n: 'you' }).n) + ' yet</div></div><div class="gp-hk">No filler. Your next mission lands here. Widen your range or switch campaign in your profile.</div>'; return; }
   const d = km(me, m), tl = timing(m), live = m.state === 'live' || (tl && tl.startsWith('Live'));
   if (S.way !== m.id) { S.way = m.id; save(); route(); }   // selecting a mission is setting its waypoint
-  const wo = S.live && S.live.d === day();
+  const wo = S.live && S.live.d === day(), W = m.kind === 'world', E = m.ev || {};
   const go = (m.kind === 'gym' && d > 0.25 && !wo ? '<button class="btn go nav sm2" data-a="dir" aria-label="Directions">' + icon('car') + '</button>' : '') + (m.kind === 'gym' ? '<button class="btn go plus" data-a="log" aria-label="Start workout">' + (wo ? '<span class="ptime">' + (clockLeft() < 0 ? '+' + mmss(-clockLeft()) : mmss(clockLeft())) + '</span>' : '+') + '</button>'
     : d > 0.25 ? '<button class="btn go nav" data-a="dir" aria-label="Directions">' + icon('car') + '</button>' : '');   // no directions when you're already there
-  c.style.setProperty('--c', m.c);
-  const badge = m.kind === 'world' ? 'World Event' : m.kind === 'mini' ? 'Spot' : m.state === 'up' ? 'Upcoming' : m.role === 'side' ? 'Side mission' : 'Main mission';
-  const sl = m.kind !== 'gym' && !S.done[m.id] ? stayLeft(m) : null, when = sl != null ? 'You’re here · ' + mmss(sl) + ' left' : m.state === 'up' ? (tl || '') : live ? 'Live now' : (tl || '');
-  const sub = m.kind === 'gym' ? '' : when, place = m.kind === 'gym' ? (S.gym ? S.gym.n : '') : m.t.includes((m.p || '').split(',')[0]) ? '' : (m.p || '').split(',')[0];   // always say where you're going
-  if (m.kind === 'world') { const e = m.ev;
-    c.innerHTML = '<div class="row2"><div class="txt"><div class="role world">' + icon(m.ic, 'ki') + 'World Event</div><div class="t">' + esc(m.t) + '</div>' +
-      '<div class="pl">' + icon('pin') + esc(m.p) + '</div><div class="s">' + (live ? '<i class="dot"></i>' : '') + esc(evWhen(m)) + ' · ' + howFar(d) + '</div></div>' + go + '</div>' +
-      '<div class="more"><div class="evl"><span>Entry</span>' + esc(e.cost || 'TBA') + '</div>' + (m.chk ? '<div class="chk">' + icon('clock') + esc(m.chk) + '</div>' : '') +
-      (e.link ? '<a class="btn ev-go" href="' + esc(e.link) + '" target="_blank" rel="noopener">' + (/rsvp/i.test(e.cost || '') ? 'RSVP' : 'Tickets & info') + ' · ' + esc(e.short || e.t) + ' ↗</a>' : '') +
-      (sel ? '<button class="nh" data-a="career">Back to ' + esc(list[0].t) + '</button>' : '') + '</div>' +
-      (list.length > 1 ? '<div class="dots">' + list.map((_, i) => '<b data-a="dot" data-i="' + i + '" class="' + (i === sel ? 'on' : '') + '"></b>').join('') + '</div>' : '');
-    return; }
-  c.innerHTML = '<div class="row2"><div class="txt"><div class="role ' + (m.kind === 'world' ? 'world' : m.state === 'up' ? 'up' : m.role || 'main') + '">' + icon(m.ic, 'ki') + badge + ' · ' + esc(m.kind === 'world' ? m.k.split(' · ')[1] : m.k.split(' · ')[0]) + '</div>' +
-    '<div class="t">' + esc(m.t) + '</div>' + (place ? '<div class="pl">' + icon('pin') + esc(place) + '</div>' : '') + '<div class="s">' + (live && m.kind !== 'gym' ? '<i class="dot"></i>' : '') + (sl != null ? '' : howFar(d)) + (sub ? (sl != null ? '' : ' · ') + esc(sub) : '') + '</div></div>' + go + '</div>' +
-    '<div class="more">' + (m.h && m.kind !== 'gym' ? '<div class="w"><b>' + esc(m.h) + '</b></div>' : '') + '<div class="w">' + esc(m.w || '') + '</div>' +
-    (m.kind === 'world' ? evInfo(m) : '') +
-    (m.chk ? '<div class="chk">' + icon('clock') + esc(m.chk) + '</div>' : '') +
-    '<div class="meta"><span>' + icon('pin') + esc(m.p) + ' · ' + fmtKm(d) + '</span>' + (m.src ? '<a href="' + esc(m.src) + '" target="_blank" rel="noopener">' + icon('check') + (m.ver ? 'Verified ' + new Date(m.ver + 'T12:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' · ' : '') + esc(m.srcn || 'Source') + ' ↗</a>' : '') + '</div>' +
-    (m.sid ? '<button class="nh" data-a="nh">Not happening? Tell us</button>' : '') + (focus ? '<div class="row"><button class="btn sm ghost" data-a="back">Back</button></div>' : m.kind === 'world' && sel ? '<div class="row"><button class="btn sm ghost" data-a="career">Back to ' + esc(list[0].t) + '</button></div>' : '') + '</div>' +
+  c.style.setProperty('--c', m.cc || m.c);
+  const role = W ? 'World Event · ' + m.k.split(' · ')[1] : m.kind === 'mini' ? m.k : (m.state === 'up' ? 'Upcoming' : m.role === 'side' ? 'Side mission' : 'Main mission') + ' · ' + m.k.split(' · ')[0];
+  const sl = m.kind !== 'gym' && !S.done[m.id] ? stayLeft(m) : null;
+  const place = m.kind === 'gym' ? (S.gym ? S.gym.n : '') : W ? m.p : m.t.includes((m.p || '').split(',')[0]) ? '' : (m.p || '').split(',')[0];
+  // the rows: when · entry · distance, values coloured like GTA's (green = good to go)
+  const when = sl != null ? ['You’re here · ' + mmss(sl) + ' left', 'ok'] : m.kind === 'gym' ? [wo ? 'Workout running' : 'Today', wo ? 'ok' : ''] : W ? [evWhen(m), live ? 'ok' : ''] : m.kind === 'mini' ? null : live ? [tl && tl.startsWith('Live') ? tl : 'Live now', 'ok'] : tl ? [tl, ''] : null;
+  const fee = W ? E.cost : m.need, entry = fee ? [/not announced/i.test(fee) ? 'TBA' : fee, /free/i.test(fee) ? 'ok' : /tba|not announced/i.test(fee) ? 'mu' : 'gold'] : null;
+  const row = (k, v) => v ? '<div><dt>' + k + '</dt><dd class="' + v[1] + '">' + esc(v[0]) + '</dd></div>' : '';
+  c.innerHTML = '<div class="gp-h"><span class="gp-ic">' + icon(m.ic) + '</span><div class="gp-tw"><div class="gp-t">' + esc(m.t) + '</div>' +
+      '<div class="gp-st">' + (live ? '<i class="dot"></i>' : '<i class="sq"></i>') + esc(role) + '</div></div>' + go + '</div>' +
+    (m.h && m.kind !== 'gym' && !W ? '<div class="gp-hk">' + esc(m.h) + '</div>' : '') +
+    (place ? '<div class="gp-pl">' + icon('pin') + esc(place) + '</div>' : '') +
+    '<dl class="gp-rows">' + row('When', when) + row('Entry', entry) + row('Distance', [howFar(d), '']) + '</dl>' +
+    '<div class="more">' + (m.w ? '<div class="gp-w">' + esc(m.w) + '</div>' : '') + (m.chk ? '<div class="chk">' + icon('clock') + esc(m.chk) + '</div>' : '') +
+      (W && E.link ? '<a class="btn ev-go" href="' + esc(E.link) + '" target="_blank" rel="noopener">' + (/rsvp/i.test(E.cost || '') ? 'RSVP' : 'Tickets & info') + ' · ' + esc(E.short || E.t) + ' ↗</a>'
+        : m.src ? '<a class="gp-src" href="' + esc(m.src) + '" target="_blank" rel="noopener">' + icon('check') + (m.ver ? 'Verified ' + new Date(m.ver + 'T12:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' · ' : '') + esc(m.srcn || 'Source') + ' ↗</a>' : '') +
+      (m.sid ? '<button class="nh" data-a="nh">Not happening? Tell us</button>' : '') +
+      (focus ? '<button class="nh" data-a="back">Back</button>' : sel && list[0] && list[0] !== m ? '<button class="nh" data-a="career">Back to ' + esc(list[0].t) + '</button>' : '') + '</div>' +
     (!focus && list.length > 1 ? '<div class="dots">' + list.map((_, i) => '<b data-a="dot" data-i="' + i + '" class="' + (i === sel ? 'on' : '') + '"></b>').join('') + '</div>' : '');
 }
 $('#card').addEventListener('click', e => {
@@ -520,7 +545,39 @@ $('#me-btn').onclick = profile;
 $('#dist-pill').onclick = profile;
 $('#world').onclick = () => { if (!map) return; const out = map.getZoom() > 5; map.flyTo(out ? { center: [me.x, me.y], zoom: 1.6, pitch: 0, bearing: 0, duration: 2600, essential: true } : { center: [me.x, me.y], zoom: 14.3, pitch: 50, bearing: -18, duration: 3200, curve: 1.6, essential: true }); };
 $('#locate').onclick = () => map && map.flyTo({ center: [me.x, me.y], zoom: 15, pitch: 50, duration: 800 });
-setInterval(() => { const n = unlockedCount(); $('#dist-n').textContent = n; $('#dist-pill small').textContent = n === 1 ? ' district' : ' districts'; }, 1000);
+/* ---------------- GTA chrome: top bar, left rail, corner hints ---------------- */
+function bar() {
+  const n = unlockedCount(); $('#dist-n').textContent = n; $('#dist-pill i').textContent = n === 1 ? 'district' : 'districts';
+  $('#xp-n').textContent = (S.xp || 0).toLocaleString();
+  $('#clock').textContent = new Date().toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }).toLowerCase();
+  const T = campaignsOf(S).map((c, i) => '<button class="' + (i === 0 ? 'on' : '') + '" data-a="camp" style="--c:' + c.c + '">' + esc(c.short || c.n) + '</button>').join('');
+  if ($('#tabs').innerHTML !== T) $('#tabs').innerHTML = T;
+}
+setInterval(bar, 1000);
+$('#tabs').onclick = () => profile();
+$('#view2d').onclick = () => { if (!map) return; const flat = map.getPitch() < 10; map.easeTo({ pitch: flat ? 55 : 0, bearing: flat ? -18 : 0, duration: 700 }); };
+map_moved = () => { const b = $('#view2d'); if (b && map) { const flat = map.getPitch() < 10; b.firstChild.textContent = flat ? '3D View' : '2D View'; b.querySelector('i').textContent = flat ? '3D' : '2D'; } };
+// Left rail: categories, like the GTA legend. Tap one to see that category's list and dim everything else on the map.
+const CATS = [['all', 'map', 'All'], ['career', 'star', 'Missions'], ['world', 'event', 'World Events'], ['spot', 'coffee', 'Spots'], ['gym', 'gym', 'Gym']];
+$('#rail').innerHTML = CATS.map(([k, ic, n]) => '<button data-cat="' + k + '" aria-label="' + n + '" class="' + (k === 'all' ? 'on' : '') + '">' + icon(ic) + '</button>').join('');
+function spotsNear() { const out = []; for (const id of Object.keys(S.minis)) for (const s of S.minis[id] || []) out.push({ id, s, d: km(me, s) }); return out.sort((a, b) => a.d - b.d).slice(0, 14); }
+function railList(k) {
+  document.body.dataset.f = k === 'all' ? '' : k;
+  $('#rail').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.cat === k));
+  const L = $('#rlist'); if (k === 'all') { L.hidden = true; return; }
+  const rows = k === 'spot' ? spotsNear().map(o => ({ a: 'spot', v: o.id + '|' + o.s.n, ic: miniSpec(o.s.c)[0], c: '#3fe0d0', n: o.s.n, d: o.d }))
+    : list.map((m, i) => ({ m, i })).filter(({ m }) => k === 'world' ? m.kind === 'world' : k === 'gym' ? m.kind === 'gym' : m.kind !== 'world' && m.kind !== 'gym')
+      .map(({ m, i }) => ({ a: 'pick', v: i, ic: m.ic, c: m.cc || m.c, n: m.t, d: km(me, m), sub: m.kind === 'world' ? evWhen(m) : timing(m) }));
+  L.innerHTML = '<h4>' + CATS.find(c => c[0] === k)[2] + '<button data-a="x" aria-label="Close">×</button></h4>' + (rows.length ? rows.map(r => '<button class="rr" data-a="' + r.a + '" data-v="' + esc(String(r.v)) + '" style="--c:' + r.c + '"><span>' + icon(r.ic) + '</span><b>' + esc(r.n) + (r.sub ? '<small>' + esc(r.sub) + '</small>' : '') + '</b><em>' + fmtKm(r.d) + '</em></button>').join('')
+    : '<p>' + (k === 'spot' ? 'Zoom into any neighbourhood and its spots appear.' : 'Nothing right now.') + '</p>');
+  L.hidden = false;
+}
+$('#rail').onclick = e => { const b = e.target.closest('[data-cat]'); if (!b) return; railList(b.classList.contains('on') && b.dataset.cat !== 'all' ? 'all' : b.dataset.cat); };
+$('#rlist').onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return;
+  if (b.dataset.a === 'x') return railList('all');
+  if (b.dataset.a === 'pick') { focus = null; sel = +b.dataset.v; drawPins(); render(); fly(list[sel]); }
+  if (b.dataset.a === 'spot') { const [id, n] = b.dataset.v.split('|'), s = (S.minis[id] || []).find(z => z.n === n); if (s) { spotFocus(id, s); fly(s); } }
+  $('#rlist').hidden = true; };
 
 setInterval(() => { if (map && document.visibilityState === 'visible' && !focus) render(); }, 15000);
 setInterval(() => { if (map && S.onboarded && Object.keys(here).length) { arrival(); if (!focus) render(); } }, 5000);   // dwell clocks tick even when GPS is quiet

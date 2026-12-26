@@ -357,3 +357,89 @@ body.revealing .maplibregl-marker{opacity:0!important;transition:opacity .4s}
 #card .ev-go{background:#FFD166!important;color:#2a1d00!important;border:0!important;padding:13px 14px!important;border-radius:14px}
 #card.float .txt .s{white-space:normal}
 #card.float .pl{white-space:normal;overflow:visible}
+
+/* ================= GTA 6 layer: panel, pins, chrome ================= */
+@font-face{font-family:'VMCond';font-weight:600;src:url(fonts/barlow-cond-600.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'VMCond';font-weight:700;src:url(fonts/barlow-cond-700.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'VMCond';font-weight:800;src:url(fonts/barlow-cond-800.woff2) format('woff2');font-display:swap}
+:root{--gp:rgba(22,24,38,.9);--ok:#5ee08f;--cond:'VMCond','Arial Narrow',sans-serif}
+/* the panel: dark slab, thin colour line on top, condensed caps title, short rows */
+#card,#card.float{background:var(--gp)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:0!important;border-top:3px solid var(--c)!important;border-radius:3px!important;
+  box-shadow:0 14px 34px #0007!important;color:#f4f5fa;padding:12px 14px 10px!important}
+#card.float:after{background:var(--gp)!important;border:0!important;width:14px;height:14px;bottom:-7px}
+#card .gp-h{display:flex;align-items:center;gap:10px}
+#card .gp-ic{width:30px;height:30px;flex:none;border-radius:6px;background:var(--c);display:grid;place-items:center;color:#fff}
+#card .gp-ic .ico{width:18px;height:18px;filter:drop-shadow(0 1px 1px #0006)}
+#card .gp-tw{flex:1;min-width:0}
+#card .gp-t{font-family:var(--cond);font-weight:800;font-size:23px;line-height:1.02;text-transform:uppercase;letter-spacing:.01em;color:#fff}
+#card .gp-st{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:12px;font-weight:700;color:#c9cbd8}
+#card .gp-st .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);animation:blink 1.2s infinite}
+#card .gp-st .sq{width:7px;height:7px;border-radius:2px;background:var(--c)}
+#card .gp-hk{margin-top:9px;font-size:14px;line-height:1.35;color:#e3e5ee;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#card .gp-pl{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:14px;font-weight:700;color:#fff}#card .gp-pl .ico{width:14px;height:14px;flex:none;color:var(--c)}
+#card dl.gp-rows{margin:9px 0 0;padding:0}
+#card dl.gp-rows>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:6px 0;border-top:1px solid #ffffff14}
+#card dl.gp-rows dt{font-family:var(--cond);font-weight:700;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:#d7d9e4}
+#card dl.gp-rows dd{margin:0;font-size:14px;font-weight:700;text-align:right;color:#fff}
+#card dd.ok{color:var(--ok)}#card dd.gold{color:#FFD166}#card dd.mu{color:#9da2b4}
+#card .gp-w{margin-top:8px;font-size:13.5px;line-height:1.4;color:#cfd2de}
+#card .gp-src{display:inline-flex;align-items:center;gap:5px;margin-top:8px;font-size:12px;color:#aeb3c6}#card .gp-src .ico{width:12px;height:12px}
+#card .nh{display:block;margin-top:8px;font-size:12px;color:#9da2b4;text-decoration:underline}
+#card .btn.go{border-radius:8px!important}
+#card .dots{margin-top:8px}
+/* pins: rounded-square badges, white glyph on solid colour */
+.pin{transform:none!important;border-radius:9px!important;width:36px!important;height:36px!important;background:var(--c)!important;border:2px solid #fff;
+  box-shadow:0 3px 8px #0005!important;animation:none!important}
+.pin span{transform:none!important}
+.pin .ico{width:19px!important;height:19px!important}
+.pw.main .pin::after{display:none}
+.pw.sel .pin{width:44px!important;height:44px!important;box-shadow:0 0 0 3px var(--c),0 6px 14px #0006!important}
+.pw.sel .pin .ico{width:23px!important;height:23px!important}
+.pw em{font-family:var(--cond);font-size:13px;font-weight:800;letter-spacing:.04em;padding:1px 6px;border-radius:4px;background:#161826e6!important;color:#fff!important;border:0}
+.pw.live em{background:var(--ok)!important;color:#0b1a10!important;animation:none}
+.pw u{text-decoration:none;font-family:var(--cond);font-weight:700;font-size:13px;color:#1c1f2e;text-shadow:0 0 3px #fff,0 0 3px #fff;margin-top:-3px}
+.pw.up .pin{filter:none;opacity:.85}
+.mini{width:26px!important;height:26px!important;border-radius:7px!important;background:var(--c)!important;color:#fff!important;border:1.5px solid #fff!important;box-shadow:0 2px 6px #0005!important}
+.mini .ico{width:15px!important;height:15px!important;color:#fff}
+.mini.done{background:#9aa0b0!important}
+.mini.sel{outline:none!important;box-shadow:0 0 0 3px #3fe0d0,0 4px 10px #0006!important;transform:scale(1.2)}
+/* top bar: time · campaign tabs · XP, on a thin dark strip */
+#hud{top:0!important;left:0!important;right:0!important;padding:calc(var(--st) + 8px) 12px 10px;gap:10px;justify-content:flex-start!important;
+  background:linear-gradient(180deg,rgba(20,22,36,.88),rgba(20,22,36,.72));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 1px 0 #ffffff12}
+#me-btn{width:30px;height:30px;flex:none}#me-btn img{width:30px;height:30px;border-radius:7px;display:block}
+#clock{font-size:14px;font-weight:600;color:#e7e8f0;white-space:nowrap}
+#tabs{flex:1;display:flex;justify-content:center;gap:14px;overflow:hidden}
+#tabs button{font-family:var(--cond);font-weight:700;font-size:17px;letter-spacing:.03em;text-transform:uppercase;color:#e9eaf2;white-space:nowrap}
+#tabs button.on{color:#ff6fb4}
+#dist-pill{display:flex;flex-direction:column;align-items:flex-end;line-height:1.05;background:none!important;border:0!important;box-shadow:none!important;height:auto;padding:0}
+#dist-pill b{font-family:var(--cond);font-weight:800;font-size:18px;color:#fff;letter-spacing:.02em}#dist-pill b span{color:#fff}
+#dist-pill small{font-family:var(--cond);font-weight:700;font-size:14px;color:#5ee08f}#dist-pill small span{color:#5ee08f}#dist-pill i{font-style:normal}
+.banner{top:calc(var(--st) + 58px)!important}
+/* left rail: category legend */
+#rail{position:fixed;left:8px;top:calc(var(--st) + 64px);z-index:5;display:flex;flex-direction:column;gap:2px;padding:4px;border-radius:4px;background:rgba(20,22,36,.86);box-shadow:0 8px 20px #0005}
+#rail button{width:38px;height:38px;display:grid;place-items:center;color:#fff;border-radius:3px;position:relative}
+#rail button .ico{width:20px;height:20px}
+#rail button.on{background:#fff;color:#161826}
+#rail button.on:before{content:'';position:absolute;left:-4px;top:6px;bottom:6px;width:3px;border-radius:2px;background:#ff6fb4}
+#rlist{position:fixed;left:56px;top:calc(var(--st) + 64px);z-index:7;width:min(72vw,300px);max-height:58vh;overflow-y:auto;background:rgba(20,22,36,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:3px;padding:10px 0 6px;box-shadow:0 14px 34px #0007;color:#fff}
+#rlist h4{margin:0 14px 6px;display:flex;justify-content:space-between;align-items:center;font-family:var(--cond);font-weight:800;font-size:22px;text-transform:uppercase;letter-spacing:.02em}
+#rlist h4 button{font-size:24px;color:#aeb2c4;font-family:inherit}
+#rlist .rr{display:flex;align-items:center;gap:10px;width:100%;padding:8px 14px;text-align:left;border-top:1px solid #ffffff10}
+#rlist .rr span{width:26px;height:26px;flex:none;border-radius:6px;background:var(--c);display:grid;place-items:center;color:#fff}#rlist .rr span .ico{width:15px;height:15px}
+#rlist .rr b{flex:1;min-width:0;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rlist .rr small{display:block;font-size:12px;font-weight:600;color:#a9adbf}
+#rlist .rr em{font-style:normal;font-family:var(--cond);font-weight:700;font-size:14px;color:#cfd2df}
+#rlist p{margin:6px 14px 8px;font-size:13px;color:#b3b7c8}
+body[data-f=career] .pw:not(.c-career),body[data-f=world] .pw:not(.c-world),body[data-f=gym] .pw:not(.c-gym),body[data-f=spot] .pw,
+body[data-f=career] .mini,body[data-f=world] .mini,body[data-f=gym] .mini{opacity:.18;pointer-events:none}
+/* corner hints: RECENTER · 2D VIEW · WORLD VIEW */
+#side{bottom:calc(var(--sb) + 26px)!important;right:10px;gap:8px!important;align-items:flex-end}
+body.card-tall #side{bottom:calc(var(--sb) + 26px)!important}
+#side .hint{display:flex;align-items:center;gap:8px;font-family:var(--cond);font-weight:800;font-size:16px;letter-spacing:.04em;text-transform:uppercase;color:#fff;
+  padding:5px 6px 5px 12px;border-radius:20px;background:rgba(20,22,36,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 4px 12px #0004}
+#side .hint i{width:24px;height:24px;border-radius:50%;border:1.5px solid #fff;display:grid;place-items:center;font-style:normal;font-size:10px;font-weight:800}
+#side .hint i svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2}
+/* panel tidy: icon aligned to the title, smaller go button */
+#card .gp-h{align-items:flex-start}#card .gp-ic{margin-top:2px}
+#card.float .btn.plus,#card.float .btn.nav{width:46px!important;height:46px!important;font-size:26px}
+#rlist .rr b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.mid .cardpin,.space .cardpin{display:none}

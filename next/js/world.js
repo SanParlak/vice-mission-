@@ -38,17 +38,26 @@ export const unlockedCount = () => Object.keys(S.unlocked).length;
 export function addLayers(m, geo) {
   map = m;
   m.addSource('dist', { type: 'geojson', data: geo, promoteId: 'id' });
-  m.addSource('dist-pt', { type: 'geojson', promoteId: 'id', data: { type: 'FeatureCollection', features: DIST.map(f => ({ type: 'Feature', properties: { id: f.id, n: dname(f).toUpperCase() }, geometry: { type: 'Point', coordinates: [f.properties.cx, f.properties.cy] } })) } });
+  m.addSource('dist-pt', { type: 'geojson', promoteId: 'id', data: { type: 'FeatureCollection', features: DIST.map(f => ({ type: 'Feature', properties: { id: f.id, n: dname(f) }, geometry: { type: 'Point', coordinates: [f.properties.cx, f.properties.cy] } })) } });
   const U = ['boolean', ['feature-state', 'u'], false], T = ['boolean', ['feature-state', 't'], false];
   const before = m.getLayer('building-3d') ? 'building-3d' : undefined;
   const L = document.documentElement.dataset.theme === 'light';
-  m.addLayer({ id: 'fog', type: 'fill', source: 'dist', paint: { 'fill-color': L ? '#c9ccd6' : '#03040a', 'fill-opacity': ['case', U, 0, T, L ? 0.3 : 0.42, L ? 0.5 : 0.62] } }, before);
-  m.addLayer({ id: 'glow', type: 'fill', source: 'dist', paint: { 'fill-color': '#ffd23f', 'fill-opacity': ['case', U, 0.05, 0] } }, before);
-  m.addLayer({ id: 'edge-lock', type: 'line', source: 'dist', paint: { 'line-color': L ? '#3a3f4d' : '#ffffff', 'line-width': 1, 'line-dasharray': [2, 2], 'line-opacity': ['case', U, 0, T, 0, 0.16] } });
-  m.addLayer({ id: 'edge-on', type: 'line', source: 'dist', paint: { 'line-color': ['case', T, '#ff4fa3', '#ffd23f'], 'line-width': ['case', T, 3, 2], 'line-blur': 0.5, 'line-opacity': ['case', U, 0.85, T, 1, 0] } });
+  m.addLayer({ id: 'fog', type: 'fill', source: 'dist', paint: { 'fill-color': '#000', 'fill-opacity': 0 } }, before);   // the whole world is open: invisible, only here so districts stay tappable
+  m.addLayer({ id: 'glow', type: 'fill', source: 'dist', paint: { 'fill-color': '#ffd23f', 'fill-opacity': 0 } }, before);
+  m.addLayer({ id: 'edge-lock', type: 'line', source: 'dist', paint: { 'line-color': L ? '#3a3f4d' : '#ffffff', 'line-width': 1, 'line-dasharray': [2, 2], 'line-opacity': 0 } });
+  m.addLayer({ id: 'edge-on', type: 'line', source: 'dist', paint: { 'line-color': ['case', T, '#ff4fa3', '#ffd23f'], 'line-width': ['case', T, 3, 2], 'line-blur': 0.5, 'line-opacity': ['case', T, 0.9, 0] } });
   m.addLayer({ id: 'dname', type: 'symbol', source: 'dist-pt', minzoom: 12.2,
-    layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 12, 10, 15, 13], 'text-letter-spacing': 0.18, 'text-max-width': 8, 'text-allow-overlap': false },
-    paint: { 'text-color': ['case', U, L ? '#b07d00' : '#ffd23f', T, L ? '#d12f80' : '#ff8cc6', L ? '#6b7080' : '#8b90a0'], 'text-halo-color': L ? '#fff' : '#000', 'text-halo-width': 1.4 } });
+    layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Regular'], 'text-size': ['interpolate', ['linear'], ['zoom'], 12, 12, 15, 15], 'text-letter-spacing': 0.02, 'text-max-width': 8, 'text-allow-overlap': false },
+    paint: { 'text-color': L ? '#5d6174' : '#a4a9b8', 'text-halo-color': L ? 'rgba(255,255,255,0.6)' : '#000', 'text-halo-width': 1.2 } });
+  // One set of place names, the map's own (they work anywhere on Earth). Zoomed out, the region gets the big title treatment.
+  m.setLayoutProperty('dname', 'visibility', 'none');
+  m.addSource('region', { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [-80.33, 25.74] } } });
+  m.addLayer({ id: 'region-big', type: 'symbol', source: 'region', minzoom: 7.2, maxzoom: 10.6,
+    layout: { 'text-field': 'M I A M I', 'text-font': ['Noto Sans Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 7.2, 26, 10.5, 60], 'text-letter-spacing': 0.5, 'text-offset': [0, -0.7], 'text-allow-overlap': true, 'text-ignore-placement': true },
+    paint: { 'text-color': '#ffffff', 'text-opacity': ['interpolate', ['linear'], ['zoom'], 7.2, 0.9, 10.2, 0.9, 10.6, 0], 'text-halo-color': 'rgba(30,38,80,0.55)', 'text-halo-width': 2, 'text-halo-blur': 2 } });
+  m.addLayer({ id: 'region-county', type: 'symbol', source: 'region', minzoom: 8.4, maxzoom: 10.6,
+    layout: { 'text-field': 'MIAMI-DADE COUNTY', 'text-font': ['Noto Sans Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 8.4, 14, 10.5, 24], 'text-letter-spacing': 0.06, 'text-offset': [0, 1.6], 'text-allow-overlap': true, 'text-ignore-placement': true },
+    paint: { 'text-color': '#ffffff', 'text-opacity': ['interpolate', ['linear'], ['zoom'], 8.4, 0.95, 10.2, 0.95, 10.6, 0], 'text-halo-color': 'rgba(20,25,50,0.55)', 'text-halo-width': 1.4, 'text-halo-blur': 1 } });
   paint();
 }
 let target = null;
