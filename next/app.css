@@ -451,3 +451,12 @@ body.card-tall #side{bottom:calc(var(--sb) + 26px)!important}
 #tabs{bottom:auto;top:calc(var(--st) + 8px);height:30px}
 .xp-pop{position:fixed;right:14px;top:calc(var(--st) + 50px);z-index:40;font-family:var(--cond);font-weight:800;font-size:22px;color:#5ee08f;text-shadow:0 2px 8px #000a;pointer-events:none;animation:xpup 2.2s ease-out forwards}
 @keyframes xpup{0%{opacity:0;transform:translateY(8px) scale(.9)}15%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+/* hourglass: sand drains top to bottom, flips, repeats */
+.gp-ic.hg svg{animation:hgflip 4s ease-in-out infinite}
+.gp-ic.hg .sand-t{transform-origin:12px 10px;animation:hgtop 4s linear infinite}
+.gp-ic.hg .sand-b{transform-origin:12px 19.5px;animation:hgbot 4s linear infinite}
+.gp-ic.hg .sand-s{stroke-dasharray:1 1.4;animation:hgstream .5s linear infinite}
+@keyframes hgtop{0%{transform:scale(1)}85%,100%{transform:scale(0)}}
+@keyframes hgbot{0%{transform:scaleY(.1)}85%,100%{transform:scaleY(1)}}
+@keyframes hgstream{to{stroke-dashoffset:-2.4}}
+@keyframes hgflip{0%,88%{transform:rotate(0)}100%{transform:rotate(180deg)}}

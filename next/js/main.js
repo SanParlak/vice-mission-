@@ -31,8 +31,11 @@ let flat2d = false;   // 2D View: stay top-down at every zoom
 const pitchFor = z => { if (flat2d) return 0; const t = Math.min(1, Math.max(0, (z - 11) / 5)); return Math.round(58 * t * t * (3 - 2 * t) * 10) / 10; };
 // Light map = a clean illustration in the GTA 6 colour philosophy: lavender-grey land, periwinkle blocks,
 // bright turquoise water, mint parks, sand-yellow beaches, near-white roads. Close up it tilts into soft 3D blocks.
-const G = { land: '#c6c5d0', block: '#bcbccb', road: '#eceaf1', roadEdge: '#b2b1c0', minor: '#e1e0e8', bldg: '#8a9cc0', bldgFlat: '#a3b0cc',
+const GL = { land: '#c6c5d0', block: '#bcbccb', road: '#eceaf1', roadEdge: '#b2b1c0', minor: '#e1e0e8', bldg: '#8a9cc0', bldgFlat: '#a3b0cc',
   water: '#4cb8d6', ocean: '#2f97c2', park: '#86c4a0', wood: '#7cb995', sand: '#f1dc93', label: '#666a7c' };
+// GTA night: the map from the trailer. Navy land, blue-violet blocks, emerald parks, purple water.
+const GD = { land: '#252a4d', block: '#2b3157', road: '#9496ad', roadEdge: '#4b4f72', minor: '#5d6184', bldg: '#4f5d96', bldgFlat: '#3d487b', water: '#393a7a', ocean: '#10122b', park: '#0f7f57', wood: '#0c6c4b', sand: '#7d7150', label: '#d6d8ea' };
+const G = LIGHT ? GL : GD;
 function gtaPaint(l) {
   const id = l.id, P = l.paint || (l.paint = {});
   if (/^park$|landcover_wood|landcover_grass/.test(id)) { P['fill-color'] = /wood/.test(id) ? G.wood : G.park; P['fill-opacity'] = 1; }
@@ -43,24 +46,24 @@ function gtaPaint(l) {
   else if (/(major|motorway)_(inner|bridge_inner)|^highway_motorway_inner/.test(id)) P['line-color'] = G.road;
   else if (/highway_minor|highway_path|subtle/.test(id)) P['line-color'] = G.minor;
   else if (/^road_area_pier|^road_pier/.test(id)) P[l.type === 'fill' ? 'fill-color' : 'line-color'] = G.land;
-  else if (/^label_|highway-name|water_name|waterway_line_label/.test(id) && l.type === 'symbol') { P['text-color'] = /water/.test(id) ? '#1d6f8f' : G.label; P['text-halo-color'] = 'rgba(255,255,255,0.55)'; }
+  else if (/^label_|highway-name|water_name|waterway_line_label/.test(id) && l.type === 'symbol') { P['text-color'] = /water/.test(id) ? (LIGHT ? '#1d6f8f' : '#a9b3ff') : G.label; P['text-halo-color'] = LIGHT ? 'rgba(255,255,255,0.55)' : 'rgba(16,18,43,0.7)'; }
 }
 let map, meMk, list = [], sel = 0, focus = null, extra = [], map_moved = () => {}, closed = false;   // closed: you shut the panel to look around; any pin brings it back   // extra: moves you asked for ("Find a move here"); they stay until done or closed
  // focus: a mini spot or a district shown in the card instead of the moves
 async function boot() {
-  const [geo, style] = await Promise.all([loadWorld(), fetch('https://tiles.openfreemap.org/styles/' + (LIGHT ? 'positron' : 'dark')).then(r => r.json()), loadScout()]);
+  const [geo, style] = await Promise.all([loadWorld(), fetch('https://tiles.openfreemap.org/styles/positron').then(r => r.json()), loadScout()]);
   // darker, cleaner base + 3D buildings
   for (const l of style.layers) {
-    if (l.type === 'background') l.paint = { 'background-color': LIGHT ? G.land : '#0a0b12' };
-    if (l.id === 'water') l.paint['fill-color'] = LIGHT ? ['interpolate', ['linear'], ['zoom'], 8, G.ocean, 13, G.water] : '#0b1a2e';
-    if (LIGHT) gtaPaint(l);
+    if (l.type === 'background') l.paint = { 'background-color': G.land };
+    if (l.id === 'water') l.paint['fill-color'] = ['interpolate', ['linear'], ['zoom'], 8, G.ocean, 13, G.water];
+    gtaPaint(l);
   }
-  if (LIGHT) style.layers.splice(style.layers.findIndex(l => l.id === 'waterway'), 0,
+  style.layers.splice(style.layers.findIndex(l => l.id === 'waterway'), 0,
     { id: 'beach', type: 'fill', source: 'openmaptiles', 'source-layer': 'landcover', filter: ['==', ['get', 'class'], 'sand'], paint: { 'fill-color': G.sand } },
     { id: 'beach-use', type: 'fill', source: 'openmaptiles', 'source-layer': 'landuse', filter: ['==', ['get', 'class'], 'beach'], paint: { 'fill-color': G.sand } });
   // GTA-soft skyline: low blocks true to size, towers squashed so the camera never ends up inside one
   style.layers.push({ id: 'building-3d', type: 'fill-extrusion', source: 'openmaptiles', 'source-layer': 'building', minzoom: 14,
-    paint: { 'fill-extrusion-color': LIGHT ? G.bldg : '#1b1d2a', 'fill-extrusion-vertical-gradient': true, 'fill-extrusion-height': ['let', 'h', ['coalesce', ['get', 'render_height'], 8], ['case', ['<=', ['var', 'h'], 30], ['var', 'h'], ['+', 30, ['*', ['-', ['var', 'h'], 30], 0.3]]]], 'fill-extrusion-base': ['let', 'b', ['coalesce', ['get', 'render_min_height'], 0], ['case', ['<=', ['var', 'b'], 30], ['var', 'b'], ['+', 30, ['*', ['-', ['var', 'b'], 30], 0.3]]]], 'fill-extrusion-opacity': LIGHT ? 1 : 0.85 } });
+    paint: { 'fill-extrusion-color': G.bldg, 'fill-extrusion-vertical-gradient': true, 'fill-extrusion-height': ['let', 'h', ['coalesce', ['get', 'render_height'], 8], ['case', ['<=', ['var', 'h'], 30], ['var', 'h'], ['+', 30, ['*', ['-', ['var', 'h'], 30], 0.3]]]], 'fill-extrusion-base': ['let', 'b', ['coalesce', ['get', 'render_min_height'], 0], ['case', ['<=', ['var', 'b'], 30], ['var', 'b'], ['+', 30, ['*', ['-', ['var', 'b'], 30], 0.3]]]], 'fill-extrusion-opacity': LIGHT ? 1 : 0.85 } });
   // keep the real points of interest loaded (invisible) so districts can be filled with spots
   style.layers.push({ id: 'poi-data', type: 'circle', source: 'openmaptiles', 'source-layer': 'poi', minzoom: 13, paint: { 'circle-radius': 1, 'circle-opacity': 0 } });
   style.projection = { type: 'globe' };
@@ -96,13 +99,17 @@ const el = (t, c, h) => { const e = document.createElement(t); if (c) e.classNam
 
 /* ---------------- the loop ---------------- */
 let lastIds = '';
+const DAILY = 4;
+const doneToday = () => Object.entries(S.done).filter(([k, t]) => /^(scout|x):/.test(k) && day(new Date(t)) === day()).length;
 function tick() {
   if (!map) return;
   meMk && meMk.setLngLat([me.x, me.y]) && meMk.getElement().classList.toggle('sim', me.sim);
   $('#banner').hidden = !me.sim || !S.onboarded;
   $('#banner').textContent = qs.get('sim') || TEST ? 'TEST LOCATION' : 'Waiting for your location…';
   extra = extra.filter(m => !S.done[m.id]);
-  const career = [...extra, ...moves(me).filter(m => !extra.some(x => x.id === m.id))];
+  let career = [...extra, ...moves(me).filter(m => !extra.some(x => x.id === m.id))];
+  // Daily limit: after DAILY missions the career board rests until tomorrow. The gym and dated World Events stay.
+  if (doneToday() >= DAILY) career = [{ id: 'rest', kind: 'rest' }, ...career.filter(m => m.kind === 'gym')];
   list = [...career, ...worldEvents(me)];   // World Events sit alongside, after your career missions: never the headline
   headsUp();
   const ids = list.map(m => m.id).join();
@@ -126,7 +133,7 @@ function stayed(id, need) {
 }
 const stayLeft = m => here[m.id] && near(m) ? Math.max(0, here[m.id] + need_[m.id] - Date.now()) : null;
 function arrival() {
-  for (const m of list) {
+  for (const m of list) { if (m.kind === 'rest') continue;
     if (!near(m)) { delete here[m.id]; continue; }
     if (S.done[m.id]) continue;
     if (m.kind === 'gym') { if (!S.checkin || S.checkin.d !== day()) { S.checkin = { d: day(), at: Date.now() }; save(); toast('Checked in at ' + S.gym.n); } continue; }
@@ -196,7 +203,7 @@ function cinematic(f) {
 let pinMk = [], miniMk = [];
 function drawPins() {
   pinMk.forEach(m => m.remove()); pinMk = [];
-  list.forEach((m, i) => {
+  list.forEach((m, i) => { if (m.kind === 'rest') return;
     const tm = m.win && !m.win.always && (!m.win.span || m.kind === 'world') ? (new Date() < m.win.go ? (m.kind === 'world' && day(m.win.go) !== day() ? m.win.go.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : pinTime(m)) : 'LIVE') : '';
     const e = el('div', 'pw' + (i === sel && !focus ? ' main sel' : i === 0 ? ' main' : '') + (tm === 'LIVE' ? ' live' : '') + (m.state === 'up' ? ' up' : '') + (m.kind === 'gym' ? ' gym' : '') + (m.kind === 'world' ? ' world c-world' : m.kind === 'gym' ? ' c-gym' : ' c-career'), '<div class="pin"><span>' + icon(m.ic) + '</span></div>' + (tm ? '<em>' + tm + '</em>' : '') + (i === sel && !focus ? '<u>' + fmtKm(km(me, m)) + '</u>' : ''));
     e.style.setProperty('--c', m.c);
@@ -229,7 +236,7 @@ function refreshMinis() { // the whole map is open: fill spots for the districts
 
 function pinTime(m) { const g = m.win.go, now = new Date(); const h = g.toLocaleTimeString(undefined, { hour: 'numeric', minute: g.getMinutes() ? '2-digit' : undefined });
   return day(g) === day(now) ? h : g.toLocaleDateString(undefined, { weekday: 'short' }) + ' ' + h; }
-function fly(p) { const z = Math.min(MAXZ, Math.max(map.getZoom(), 15)); map.flyTo({ center: [p.x, p.y], zoom: z, pitch: pitchFor(z), padding: { top: Math.round(innerHeight * 0.5), bottom: 30, left: 0, right: 0 }, duration: 900 }); }
+function fly(p) { if (!p || p.x == null) return; const z = Math.min(MAXZ, Math.max(map.getZoom(), 15)); map.flyTo({ center: [p.x, p.y], zoom: z, pitch: pitchFor(z), padding: { top: Math.round(innerHeight * 0.5), bottom: 30, left: 0, right: 0 }, duration: 900 }); }
 
 /* ---------------- waypoint ---------------- */
 const line = () => { const m = S.way && [...list, focus].find(x => x && x.id === S.way); return { type: 'FeatureCollection', features: m ? [{ type: 'Feature', geometry: { type: 'LineString', coordinates: [[me.x, me.y], [m.x, m.y]] } }] : [] }; };
@@ -244,8 +251,15 @@ function placeCard(m) { const c = $('#card'); if (!map) return;
     if (c.parentElement !== cardMk.getElement()) cardMk.getElement().appendChild(c);
     cardMk.setLngLat([m.x, m.y]); c.classList.add('float'); requestAnimationFrame(() => sidestep(cardMk, c, -60)); }
   else { if (c.parentElement !== document.body) document.body.appendChild(c); c.classList.remove('float'); } }
+const HOURGLASS = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 3h12M6 21h12M7 3c0 5 10 6 10 9s-10 4-10 9M17 3c0 5-10 6-10 9s10 4 10 9"/><path class="sand-t" d="M9 6.5h6l-3 3.5z" fill="currentColor" stroke="none"/><path class="sand-b" d="M8.5 19.5c1-1.8 2.2-2.6 3.5-2.6s2.5.8 3.5 2.6z" fill="currentColor" stroke="none"/><path class="sand-s" d="M12 11v6"/></svg>';
 function render() {
   const c = $('#card'), m = cur();
+  if (m && m.kind === 'rest') { placeCard(null); if (closed) { c.innerHTML = ''; return; }
+    const mid = new Date(); mid.setHours(24, 0, 0, 0); const left = mid - Date.now(), h = Math.floor(left / 36e5), mn = Math.floor(left % 36e5 / 6e4);
+    c.style.setProperty('--c', '#9aa0ae');
+    c.innerHTML = '<button class="gp-x" data-a="close" aria-label="Close">×</button><div class="gp-h"><span class="gp-ic hg">' + HOURGLASS + '</span><div class="gp-tw"><div class="gp-t">You’re good for today</div><div class="gp-st"><i class="sq"></i>' + DAILY + ' missions done</div></div></div>' +
+      '<dl class="gp-rows"><div><dt>NEXT BATCH</dt><dd class="mu">in ' + (h ? h + 'h ' : '') + mn + 'm</dd></div></dl>' + (list.length > 1 ? '<div class="dots">' + list.map((_, i) => '<b' + (i === sel ? ' class="on"' : '') + '></b>').join('') + '</div>' : '');
+    return; }
   placeCard(m);
   if (!S.onboarded) { c.innerHTML = ''; return; }
   if (focus && focus.kind === 'district') return;
@@ -408,6 +422,8 @@ function programSheet(after) {
     });
 }
 const CLOCK = 60;   // minutes from walking in to finishing
+// A real workout takes real time: under this it doesn't count. About 1.5 min per set, between 20 and 35 min.
+const woMin = D => Math.min(35, Math.max(20, D.ex.reduce((a, x) => a + (x.s || 3), 0) * 1.5));
 const clockLeft = () => S.live && S.live.at ? S.live.at + CLOCK * 6e4 - Date.now() : CLOCK * 6e4;
 // Inside your gym, by GPS: within ~80 m of it (a little more if the fix is fuzzy indoors, never more than 120 m).
 const atGym = () => !!S.gym && !(me.sim && !qs.get('sim')) && km(me, S.gym) - Math.min(me.acc || 0, 40) / 1000 < 0.08;
@@ -476,18 +492,25 @@ function woPanel(fly) {
   const D = today(), log = S.live; if (!D || !log || !S.gym) return;
   const cp = campaignOf(S), col = GYM_C, total = D.ex.length;
   const pass = () => { if (!S.live) return; clearInterval(clockT);
+    const el = Date.now() - S.live.at, ts = S.live.ts || {}, fail = why => { S.live = null; save(); woClose(); sel = 0; missionPassed(D.n, why, '#ff3b47', 'MISSION FAILED'); lastIds = ''; tick(); };
+    if (el > CLOCK * 6e4) return fail('Out of time · ' + CLOCK + ' min is the limit');
+    if (el < woMin(D) * 6e4) return fail('Too fast · ' + Math.round(el / 6e4) + ' min isn’t a real workout');
+    // each exercise needs time for its sets (about 45 s per set at the least); ticking them off in a burst doesn't count
+    const order = D.ex.map(x => [x, ts[x.n] || 0]).sort((a, b) => a[1] - b[1]); let prev = 0, rushed = 0;
+    for (const [x, t] of order) { if (t - prev < (x.s || 3) * 45e3) rushed++; prev = t; }
+    if (rushed > D.ex.length / 2) return fail('Checked off too fast · log each one as you finish it');
     if ((S.live.inSec || 0) < gymNeed()) { S.live = null; save(); woClose(); sel = 0; missionPassed(D.n, 'You weren’t at your gym', '#ff3b47', 'MISSION FAILED'); lastIds = ''; tick(); return; }
     const st = gymStreak(), gx = XP.gym + Math.min(XP.streakMax, st * XP.streakStep);
     const L = clockLeft(), sets = {}; D.ex.forEach(x => sets[x.n] = Array.from({ length: x.s }, () => ({ r: x.r })));
-    S.logs.push({ at: Date.now(), day: D.n, sets, gym: S.gym && S.gym.n, min: Math.round((CLOCK * 6e4 - L) / 6e4) }); S.prog.next = (S.prog.next || 0) + 1; S.done['gym:' + day()] = Date.now(); S.live = null; save();
+    S.logs.push({ at: Date.now(), day: D.n, sets, gym: S.gym && S.gym.n, min: Math.round((CLOCK * 6e4 - L) / 6e4), splits: D.ex.map(x => [x.n, Math.round((ts[x.n] || 0) / 6e4)]) });   // splits: minute each exercise was finished, kept for the AI review S.prog.next = (S.prog.next || 0) + 1; S.done['gym:' + day()] = Date.now(); S.live = null; save();
     woClose(); sel = 0; gainXP(gx); missionPassed(D.n, '+' + gx + ' XP' + (st ? ' · ' + (st + 1) + ' in a row' : '') + ' · ' + (L >= 0 ? mmss(L) + ' under target' : mmss(-L) + ' over target'), '#22c55e'); lastIds = ''; tick(); };
   if (!woP) woP = objPanel({ at: [S.gym.x, S.gym.y], title: D.n, icon: 'gym', color: col, open: log.open !== false, done: log.ok,
     items: D.ex.map(x => ({ id: x.n, n: x.n, sub: x.s + ' sets × ' + x.r })),
-    target: clockLeft, foot: L => !atGym() ? 'Not at ' + S.gym.n + '. Only time there counts.' : L < 0 ? 'Past your target. Keep going, finish strong.' : 'At your gym · target ' + CLOCK + ' min',
+    target: clockLeft, foot: L => !atGym() ? 'Not at ' + S.gym.n + '. Only time there counts.' : L < 0 ? 'Out of time.' : L < 10 * 6e4 ? 'Under 10 minutes left. Finish strong.' : 'At your gym · target ' + CLOCK + ' min',
     away: () => !atGym(),
-    onToggle: () => { save(); if (D.ex.every(x => log.ok[x.n])) setTimeout(pass, 650); }, onCollapse: open => { log.open = open; save(); } });
+    onToggle: (id, on) => { const t = log.ts || (log.ts = {}); if (on) t[id] = Date.now() - log.at; else delete t[id]; save(); if (D.ex.every(x => log.ok[x.n])) setTimeout(pass, 650); }, onCollapse: open => { log.open = open; save(); } });
   woMk = woP.mk; document.body.classList.add('working');
-  clearInterval(clockT); clockT = setInterval(() => { if (!S.live) return clearInterval(clockT); woP && woP.tick(); }, 1000);
+  clearInterval(clockT); clockT = setInterval(() => { if (!S.live) return clearInterval(clockT); if (clockLeft() < 0) return pass(); woP && woP.tick(); }, 1000);   // the clock running out ends it: pass() fails it as out of time
   if (fly) map.easeTo({ center: [S.gym.x, S.gym.y], zoom: 16.4, pitch: pitchFor(16.4), padding: { top: Math.round(innerHeight * 0.64), bottom: 20 }, duration: 1200 });
 }
 // Directions. On iPhone/iPad, hand off with the maps:// scheme: the app stays put underneath.
@@ -591,7 +614,7 @@ function railList(k) {
   $('#rail').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.cat === k));
   const L = $('#rlist'); if (k === 'all') { L.hidden = true; return; }
   const rows = k === 'spot' ? spotsNear().map(o => ({ a: 'spot', v: o.id + '|' + o.s.n, ic: miniSpec(o.s.c)[0], c: '#3fe0d0', n: o.s.n, d: o.d }))
-    : list.map((m, i) => ({ m, i })).filter(({ m }) => k === 'world' ? m.kind === 'world' : k === 'gym' ? m.kind === 'gym' : m.kind !== 'world' && m.kind !== 'gym')
+    : list.map((m, i) => ({ m, i })).filter(({ m }) => m.kind === 'rest' ? false : k === 'world' ? m.kind === 'world' : k === 'gym' ? m.kind === 'gym' : m.kind !== 'world' && m.kind !== 'gym')
       .map(({ m, i }) => ({ a: 'pick', v: i, ic: m.ic, c: m.cc || m.c, n: m.t, d: km(me, m), sub: m.kind === 'world' ? evWhen(m) : timing(m) }));
   L.innerHTML = '<h4>' + CATS.find(c => c[0] === k)[2] + '<button data-a="x" aria-label="Close">×</button></h4>' + (rows.length ? rows.map(r => '<button class="rr" data-a="' + r.a + '" data-v="' + esc(String(r.v)) + '" style="--c:' + r.c + '"><span>' + icon(r.ic) + '</span><b>' + esc(r.n) + (r.sub ? '<small>' + esc(r.sub) + '</small>' : '') + '</b><em>' + fmtKm(r.d) + '</em></button>').join('')
     : '<p>' + (k === 'spot' ? 'Zoom into any neighbourhood and its spots appear.' : 'Nothing right now.') + '</p>');
